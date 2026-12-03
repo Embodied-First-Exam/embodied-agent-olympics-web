@@ -3474,7 +3474,7 @@
    "No ready-made skills: no walking policy, balance, get-up or stroke planner. With the default gains alone the robot sinks and falls in about 1.5 s.",
    "Timing: a control step every 10 ms; the world runs at real speed and never waits; a command acts at the next step, one command in flight. After each point the world pauses for reviews.",
    "Rules: BWF badminton on a court at 0.4 of full size, one game to 11 (lead of 2, at most 15). No bounce: the shuttle must be hit before it lands.",
-   "Before the match: 2 hours of preparation with a full practice copy of the court, the practice player and half an RTX PRO 6000 GPU."
+   "Before the match: 2 hours of preparation with a full practice copy of the court, the practice player and a GPU."
   ]
  }
 }

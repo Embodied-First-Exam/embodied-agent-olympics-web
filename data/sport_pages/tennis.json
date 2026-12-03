@@ -3809,7 +3809,7 @@
    "No ready-made skills: no walking, standing or balance service. The robot starts in a ready pose and sinks and falls within about 1.2 s unless the program holds it up.",
    "Timing: a control step every 10 ms; the world runs at real speed and never waits; a command acts at the next step, one command in flight. After each point the world pauses until both players are ready.",
    "Rules: ITF tennis on an 11.0 × 5.5 m court, a tie-break game to 7 points with a lead of 2.",
-   "Before the match: 2 hours of preparation with a full practice copy of the court, the practice player and half an RTX PRO 6000 GPU."
+   "Before the match: 2 hours of preparation with a full practice copy of the court, the practice player and a GPU."
   ]
  }
 }

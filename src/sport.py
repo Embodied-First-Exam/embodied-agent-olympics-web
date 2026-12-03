@@ -213,8 +213,6 @@ def overview(site: Site, s: dict, d: dict) -> str:
     hz = band.get("control") or hz
     facts = [("Body", short_body(s)), ("Format", f'{fmt.get("name", "")} · {team}' if team else fmt.get("name")),
              ("Observation", sees), ("Action", action), ("Control", hz), ("Training", GPU_KIT.get(s["id"]))]
-    import home  # noqa: PLC0415  (the paper's format marks, Chi 12-03: the small balls beside every format name)
-    fmark = home.fmt_mark(d.get("format"), "fm sp-fm") if d.get("format") in home.FMT_BALLS else ""
     fold = sport_fold(site)
     if fold:                                   # compact facts (SPORTFOLD 11-26): short wording, full wording as the tooltip
         from pages import GPU_KIT_SHORT  # noqa: PLC0415
@@ -228,11 +226,10 @@ def overview(site: Site, s: dict, d: dict) -> str:
             # keep "every 10 ms", "× 11", "training kit" together and the "·" on the first line in the narrow cells
             val = re.sub(r"(?<=\d) (?=(?:ms|s|robots)\b)|(?<=every) (?=\d)|(?<=×) (?=\d)|(?<=time) (?=trial)| (?=· )",
                          "\u00a0", sv or v or "")
-            mk = fmark if k == "Format" else ""
-            cells.append(f'<div><dt class="kicker">{k}</dt><dd{tip}>{mk}{E(val) if val else "At release"}</dd></div>')
+            cells.append(f'<div><dt class="kicker">{k}</dt><dd{tip}>{E(val) if val else "At release"}</dd></div>')
         spec = "".join(cells)
     else:
-        spec = "".join(f'<div><dt class="kicker">{k}</dt><dd>{fmark if k == "Format" else ""}{E(v) if v else "At release"}</dd></div>' for k, v in facts)
+        spec = "".join(f'<div><dt class="kicker">{k}</dt><dd>{E(v) if v else "At release"}</dd></div>' for k, v in facts)
     fc = f" sp-fold sp-fold--{fold}" if fold else ""
     if s["clips"]:
         c = s["clips"][0]

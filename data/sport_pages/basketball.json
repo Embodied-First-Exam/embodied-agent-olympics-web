@@ -3725,7 +3725,7 @@
    "No walking or balance controller: standing, walking, dribbling, passing and shooting are built by the agent. A fallen robot stays down until the next check ball.",
    "Timing: the match runs at real speed and never waits for the agent; a command acts at the next 20 ms step. Commands for several robots sent together act on the same step.",
    "Rules: FIBA 3x3 on a half court; 16 check balls, 8 for each team; a basket from beyond the arc scores 2, from inside 1; more points after the 16th wins.",
-   "Before tip-off: 2 hours of preparation with a practice copy of the match world, the practice player and half an RTX PRO 6000 GPU."
+   "Before tip-off: 2 hours of preparation with a practice copy of the match world, the practice player and a GPU."
   ]
  }
 }
