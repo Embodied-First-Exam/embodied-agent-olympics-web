@@ -1,0 +1,135 @@
+{
+ "about": "Match replays counted by the replay Bradley-Terry fit of the paper's Overall figure (the replay ratings in overall_F2g.json): official matches with at least one counted replay game, the counted games, and games per replayed match (six planned: three new seeds, each in both seat orders). Copied by tools/replay_coverage.py from the analysis output that holds the fit (rg_facts.json, coverage.episodic_new / continual_new), after checking its ratings and match counts equal overall_F2g.json. Paper: appendix 'Replay coverage' (162 of 210 and 156 of 190 matches; 1,833 games, 926 and 907; all six count in 146 and 145).",
+ "episodic": {
+  "official_matches": 210,
+  "matches_with_replays": 162,
+  "replay_games": 926,
+  "games_planned_per_match": 6,
+  "seeds_per_match": 3,
+  "games_per_replayed_match": {
+   "1": 1,
+   "3": 13,
+   "5": 2,
+   "6": 146
+  },
+  "matches_all_six": 146,
+  "per_sport": {
+   "badminton_g1": {
+    "official_matches": 21,
+    "with_replays": 20,
+    "replay_games": 114
+   },
+   "tabletennis_g1": {
+    "official_matches": 21,
+    "with_replays": 17,
+    "replay_games": 99
+   },
+   "soccer_hsl": {
+    "official_matches": 21,
+    "with_replays": 21,
+    "replay_games": 120
+   },
+   "soccer_hsl_team": {
+    "official_matches": 21,
+    "with_replays": 20,
+    "replay_games": 120
+   },
+   "basketball_g1": {
+    "official_matches": 21,
+    "with_replays": 16,
+    "replay_games": 89
+   },
+   "amfootball": {
+    "official_matches": 21,
+    "with_replays": 18,
+    "replay_games": 108
+   },
+   "baseball_g1": {
+    "official_matches": 21,
+    "with_replays": 13,
+    "replay_games": 61
+   },
+   "curling_g1": {
+    "official_matches": 21,
+    "with_replays": 14,
+    "replay_games": 77
+   },
+   "billiards_g1": {
+    "official_matches": 21,
+    "with_replays": 4,
+    "replay_games": 24
+   },
+   "soccer_ssl": {
+    "official_matches": 21,
+    "with_replays": 19,
+    "replay_games": 114
+   }
+  }
+ },
+ "continual": {
+  "official_matches": 190,
+  "matches_with_replays": 156,
+  "replay_games": 907,
+  "games_planned_per_match": 6,
+  "seeds_per_match": 3,
+  "games_per_replayed_match": {
+   "2": 2,
+   "3": 6,
+   "5": 3,
+   "6": 145
+  },
+  "matches_all_six": 145,
+  "per_sport": {
+   "badminton_g1": {
+    "official_matches": 19,
+    "with_replays": 19,
+    "replay_games": 114
+   },
+   "tabletennis_g1": {
+    "official_matches": 19,
+    "with_replays": 17,
+    "replay_games": 102
+   },
+   "soccer_hsl": {
+    "official_matches": 19,
+    "with_replays": 18,
+    "replay_games": 108
+   },
+   "soccer_hsl_team": {
+    "official_matches": 19,
+    "with_replays": 10,
+    "replay_games": 54
+   },
+   "basketball_g1": {
+    "official_matches": 19,
+    "with_replays": 18,
+    "replay_games": 105
+   },
+   "amfootball": {
+    "official_matches": 19,
+    "with_replays": 19,
+    "replay_games": 114
+   },
+   "baseball_g1": {
+    "official_matches": 19,
+    "with_replays": 15,
+    "replay_games": 81
+   },
+   "curling_g1": {
+    "official_matches": 19,
+    "with_replays": 9,
+    "replay_games": 54
+   },
+   "billiards_g1": {
+    "official_matches": 19,
+    "with_replays": 12,
+    "replay_games": 61
+   },
+   "soccer_ssl": {
+    "official_matches": 19,
+    "with_replays": 19,
+    "replay_games": 114
+   }
+  }
+ }
+}

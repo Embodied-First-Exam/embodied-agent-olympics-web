@@ -1282,7 +1282,7 @@
    "Fouls: the javelin slung instead of thrown over the shoulder or let go more than 15° off its own axis, the back toward the arc at the release, touching the arc or the ground beyond it, a fall before standing still after the landing, a landing outside the sector or not tip first, and going over the robot's whole-body power cap (2.7 kW peak, 1 kW over a second).",
    "Timing: the world runs at real speed and never waits; a command acts at the next 10 ms step. After each trial the world freezes for up to 5 minutes for a review.",
    "Six trials; the result is the best valid mark. The medal series is three such matches.",
-   "Before the match: 2 hours of preparation with a full practice copy of the throw, a practice player and a GPU training kit (half an RTX PRO 6000)."
+   "Before the match: 2 hours of preparation with a full practice copy of the throw, a practice player and half an RTX PRO 6000 GPU."
   ]
  },
  "episodic_extra": {

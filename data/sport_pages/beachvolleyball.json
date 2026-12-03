@@ -3779,7 +3779,7 @@
    "No ready-made skills: no walking policy, hit or serve. On the default gains alone a robot falls within about 1.3 s. The ball rests on the server's left palm; the program tosses and strikes it within 5 s of the whistle.",
    "Timing: a control step every 10 ms; the match runs at real speed and never waits; commands for both robots sent together act on the same step.",
    "Rules: FIVB beach volleyball, 2 v 2 on an 8.4 × 4.2 m court, three hits a side, one set to 15 (at 16-all the next point wins), with wind.",
-   "Before the match: 2 hours of preparation with a full practice copy of the court, a practice opponent and a GPU training kit (half an RTX PRO 6000)."
+   "Before the match: 2 hours of preparation with a full practice copy of the court, the practice player and half an RTX PRO 6000 GPU."
   ]
  }
 }

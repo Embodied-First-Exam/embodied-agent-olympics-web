@@ -7,7 +7,7 @@
   "sports": {
     "beachvolleyball": {
       "en": {
-        "title": "Exhibition in this edition: serving decided the points.",
+        "title": "Exhibition in Season 1: serving decided the points",
         "points": [
           "In 690 points of the 31 official matches the ball never came back over the net: every point ended on the serve (a fault, an ace, or a receiver touch that did not go back). When both teams served well the order of serve fixed the score at 16:14; 8 of the 31 matches, the final BVB2-F18 among them, were decided that way.",
           "Receiving is physically possible: our practice player received 93% of the 435 legal serves the models hit in the official matches and sent 47% back over.",
@@ -27,7 +27,7 @@
     },
     "tennis": {
       "en": {
-        "title": "Exhibition in this edition: serving decided the points.",
+        "title": "Exhibition in Season 1: serving decided the points",
         "points": [
           "Of 258 legal serves in the official matches, 14 (5.4%) came back over the net and no rally went past the return; the server won 80% of points. Five matches reached 10:10 and went to a coin toss, semi-final TEN2-F17 among them.",
           "Receiving is physically possible: our practice player returned 83% of real model serves replayed from the official matches (204 of 245).",
@@ -85,7 +85,7 @@
       ],
       [
         "baseball",
-        "48 of 345 runs came from batted balls; a side that never pitched won 20:20 ties on fewer walks (fixed next edition).",
+        "48 of 345 runs came from batted balls; a side that never pitched won 20:20 ties on fewer walks (to be fixed in a later release).",
         "345 分里 48 分来自击出的球；不投球的一方在 20:20 时按保送少判胜（下一届修正）。"
       ]
     ],

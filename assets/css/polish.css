@@ -228,3 +228,42 @@ h3.cr-h{font:600 clamp(20px,1.7vw,24px) var(--f-sans)!important;letter-spacing:-
 @media (max-width:1080px){.ab-c--solo{grid-template-columns:1fr}.ab-c--solo .lg-row{grid-column:1;order:0}}
 .tv-b{height:auto!important;line-height:1.2!important}
 .tv-row{margin:10px 0 14px!important}
+
+
+/* ================= sport pages: hero + six facts on the first screen (SPORTFOLD 11-26) =================
+   Built only with site.json sport_fold = a (src/sport.py sport_fold). The facts block has a fixed height
+   (every value reserves two lines), so the hero can be the viewport minus that block: the six facts end at the fold
+   on every sport and the next section starts below it.
+   a (the one kept): hero = viewport - facts, compact 3 x 2 facts */
+:root{--sf-top:12px;--sf-pt:13px;--sf-pb:14px;--sf-dt:16px;--sf-gap:5px;--sf-lh:1.3;--sf-air:10px;--sf-dd:clamp(15px,1.2vw,18px);
+  --sf-rows:2}
+/* the cell height is computed on each block */
+.sp-fold{--sf-cell:calc(var(--sf-pt) + var(--sf-dt) + var(--sf-gap) + 2 * var(--sf-dd) * var(--sf-lh) + var(--sf-pb) + 1px)}
+.sp-hero.sp-fold{height:calc(100svh - var(--sf-top) - var(--sf-rows) * var(--sf-cell) - 1px - var(--sf-air));min-height:400px;max-height:none}
+.sp-fold .shero-in{bottom:clamp(20px,3.4vh,40px)}
+.sp-fold .pic--xl{width:44px;height:44px;margin-bottom:14px}
+.sp-fold .display{font-size:clamp(48px,min(9.4vw,15svh),152px)}
+.sp-fold .shero-pitch{margin-top:14px;font-size:clamp(16px,1.35vw,20px);max-width:920px}
+.sp-specband.sp-fold{padding:var(--sf-top) 0 clamp(36px,4vw,56px)}
+.sp-specband.sp-fold dt,.sp-specband.sp-fold .kicker{font:500 13px/var(--sf-dt) var(--f-sans)!important}
+.sp-specband.sp-fold dd{font-size:var(--sf-dd)!important;line-height:var(--sf-lh)!important;min-height:calc(2em * var(--sf-lh))}
+.sp-specband.sp-fold .sp-spec div{padding:var(--sf-pt) 22px var(--sf-pb) 0!important;min-height:0!important;gap:var(--sf-gap)}
+@media (min-width:761px){.sp-specband.sp-fold .sp-spec div:not(:nth-child(3n+1)){padding-left:22px!important}}
+@media (max-width:760px){
+  :root{--sf-rows:3;--sf-air:6px}
+  .sp-specband.sp-fold .sp-spec div{padding-right:12px!important}
+  .sp-specband.sp-fold .sp-spec div:nth-child(2n){padding-left:14px!important}
+  .sp-fold .shero-pitch{font-size:16px;line-height:1.4}
+  .sp-fold .pic--xl{width:36px;height:36px;margin-bottom:10px}}
+
+/* no one-word last lines in the intro and the fact values */
+.sp-fold .shero-pitch{text-wrap:pretty}
+.sp-fold .sp-spec dd{text-wrap:balance}
+
+/* phones: the race standings (Full-size Racing) fit the screen: short names, tighter cells (SITEWORK 11-26) */
+@media (max-width:760px){
+  .st--race .nm-f{display:none}.st--race .nm-s{display:inline}
+  .st--race td,.st--race th{padding-left:4px!important;padding-right:4px!important}
+  .st--race th:first-child,.st--race td:first-child{padding-left:0!important}
+  .st--race td{font-size:14px}
+  .st--race th .th-rp .rp{padding:4px 5px!important;font-size:12.5px!important}}

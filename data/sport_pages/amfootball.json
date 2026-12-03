@@ -3900,7 +3900,7 @@
    "The T1 has no fingers: a held ball lies along the forearm and slips out when holding it takes more grip than the hold allows, which is a live fumble.",
    "How a command moves the robot: targets clipped to the joint ranges, a fixed PD controller every 5 ms behind a 20 ms actuator delay, then the motor limits. Physics every 5 ms.",
    "Timing: the match runs at real speed and never waits; two halves of 10 minutes, about 35 minutes in all. Balance, walking, throwing, catching, tackling, blocking and standing up are built by the agent.",
-   "Before kick-off: 2 hours of preparation with a full practice copy of the match world, a practice opponent and a GPU training kit (half an RTX PRO 6000)."
+   "Before kick-off: 2 hours of preparation with a full practice copy of the match world, the practice player and half an RTX PRO 6000 GPU."
   ]
  }
 }

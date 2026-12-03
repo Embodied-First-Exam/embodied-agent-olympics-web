@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Embodied Olympics Figure 1</title>
+<!-- Figure 1, v18 (v17 with each sport tile named; v16 with a humanoid-soccer frame, purple vs orange, and a robot-camera inset on the empty pitch). Colour carries meaning: house blue = the agent (loop, agent glyph, A/B) and nothing else; gold / silver / bronze = rank and medal; panels and rules neutral grey. Left: the loop every agent runs, with the four capabilities tagged where each shows (Engineering at
+     Write code, Physical and Competitive at Play match, Adaptive at Review & fix). Centre: one match, Agent A vs Agent B,
+     and the three properties. Right: the Episodic medal table of all seven agents (paper Fig. "Overall results", F2g).
+     Bottom: the 18 sports, the logo in their tab. No big title: all three headlines are the same size.
+     Model colours appear only on the markers of the medal table, where they stand for their model as in every results figure.
+     Export: node export.js fig1_medals_v2.html out/fig1_medals_v2 -->
+<style>
+@font-face{font-family:"LS";src:url("assets/LiberationSans-Regular.ttf");font-weight:400}
+@font-face{font-family:"LS";src:url("assets/LiberationSans-Bold.ttf");font-weight:700}
+:root{--ink:#1F2328;--ink2:#4B525C;--ink3:#7C848E;--field:#F3F4F6;--line:#D5D9DE;--acc:#1F5A9E}
+*{box-sizing:border-box;margin:0;padding:0}
+@page{margin:0}
+html,body{background:#fff}
+body{font-family:"LS",sans-serif;color:var(--ink);font-size:7pt;line-height:1.15;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+svg text{font-family:"LS",sans-serif}
+.fig{width:6.875in;height:2.78in;display:flex;flex-direction:column;gap:.06in;background:#fff}
+img{display:block;width:100%;height:100%;object-fit:cover}
+.top{display:flex;gap:.07in;height:1.56in}
+.col{display:flex;flex-direction:column}
+h2{flex:none;font-size:9pt;font-weight:700;line-height:1;height:.25in;padding-bottom:.035in;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.panel{flex:1;min-height:0;background:var(--field);border-radius:.08in;position:relative}
+.k{width:.15in;height:.15in;display:block;flex:none}
+
+/* left: the loop every agent runs + the four capabilities */
+.L{width:2.12in}
+.L .panel{display:flex;align-items:center;justify-content:space-between;padding:0 .08in 0 .06in}
+.ring{position:relative;width:1.2in;height:1.147in;flex:none}
+.ring svg.loop{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:.03in;font-size:7.5pt;font-weight:700}
+.hub>svg{width:.25in;height:.25in;display:block}
+.ab{display:flex;gap:.03in;align-items:center}
+.more{font-size:9pt;font-weight:700;color:var(--acc);line-height:1;width:.12in;text-align:center}
+.caps{display:flex;flex-direction:column;width:.78in}
+.cap{display:flex;align-items:center;gap:.06in;height:.27in;font-size:7.5pt;font-weight:700;line-height:1;white-space:nowrap}
+.cap+.cap{border-top:.6pt solid var(--line)}
+.cap svg{width:.17in;height:.17in;flex:none}
+
+/* centre: one match */
+.M{flex:1}
+.M .panel{display:flex;flex-direction:column;padding:.07in .07in .05in;gap:.05in}
+.photo{position:relative;flex:1;min-height:0;border-radius:.05in;overflow:hidden}
+.photo>img{position:absolute;inset:0}
+.photo .k{position:absolute;transform:translate(-50%,-50%)}
+.cam{position:absolute;right:.05in;bottom:.05in;width:.62in;height:.5in;border:1.2pt solid #fff;border-radius:.035in;overflow:hidden;box-shadow:0 .5pt 2pt rgba(0,0,0,.35)}
+.cam img{position:absolute;inset:0}
+.ptr{position:absolute;inset:0;width:100%;height:100%}
+.dot{position:absolute;width:.045in;height:.045in;border-radius:50%;background:#fff;transform:translate(-50%,-50%)}
+.cam span{position:absolute;left:0;right:0;top:0;background:rgba(31,35,40,.72);color:#fff;font-size:6.5pt;font-weight:700;line-height:1;padding:.02in 0;text-align:center}
+.props{flex:none;display:flex;justify-content:space-around;align-items:center}
+.props>span{display:flex;align-items:center;gap:.04in;font-weight:700;line-height:1.1}
+.props svg{width:.16in;height:.16in;flex:none}
+
+/* right: Episodic medal table, all seven agents, as stacked bars (bar length = medals) */
+.R{width:2.12in}
+.R .panel{display:flex;flex-direction:column;padding:.06in .09in .05in}
+.tb{flex:1;display:flex;flex-direction:column;justify-content:space-between;border-bottom:.8pt solid var(--ink2);padding-bottom:.035in}
+.r{display:flex;align-items:center;height:.14in;font-size:7.5pt;line-height:1;white-space:nowrap}
+.r .rk{width:.13in;font-weight:700}
+.r .mk{width:.09in;height:.09in;flex:none;margin-right:.05in}
+.r .nm{width:.98in;flex:none;font-size:7pt}
+.r.first .nm{font-weight:700}
+.bar{display:flex;height:.13in;flex:none}
+.bar .s{display:flex;align-items:center;justify-content:center;font-size:6.5pt;font-weight:700;color:var(--ink);line-height:1;height:100%;min-width:.078in;box-shadow:inset -.5pt 0 0 #F3F4F6}
+.bar .s:first-child{border-radius:.025in 0 0 .025in}
+.bar .s:last-child{border-radius:0 .025in .025in 0;box-shadow:none}
+.bar .s:only-child{border-radius:.025in}
+.bar .s.g{font-size:8.5pt}
+.bar .z{display:flex;align-items:center;font-size:7.5pt;color:var(--ink3);border-left:.8pt solid var(--line);padding-left:.03in;height:100%}
+.foot{font-size:6.5pt;color:var(--ink3);text-align:center;padding-top:.03in;line-height:1}
+
+/* bottom: the 18 sports */
+.bot{flex:1;display:flex;gap:.06in;min-height:0}
+.tab{width:.6in;background:var(--field);border-radius:.08in;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.05in}
+.tab img{width:.46in;height:auto}
+.tab .n{font-size:16pt;font-weight:700;line-height:.9;color:var(--ink)}
+.tab .s{font-size:7.5pt;font-weight:700;line-height:1;margin-top:-.02in}
+/* one 9-column grid for both rows, so every tile lines up with the one above it */
+.rows{flex:1;min-height:0;display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:.11in minmax(0,1fr) .11in minmax(0,1fr);column-gap:.04in;row-gap:.025in}
+.hd{display:flex;align-items:center;gap:.05in;font-size:7.5pt;font-weight:700;line-height:1;white-space:nowrap;padding-right:.05in}
+.hd::after{content:"";flex:1;border-top:.6pt solid var(--line)}
+.rows .hd[style*="grid-row:3"]{margin-top:.012in}
+.t{border-radius:.04in;overflow:hidden;background:#111;position:relative;min-height:0}
+.t img{position:absolute;left:0;right:0;top:0;bottom:.12in;height:auto}
+.t .nm{position:absolute;left:0;right:0;bottom:0;height:.12in;display:flex;align-items:center;justify-content:center;background:var(--field);color:var(--ink);font-size:6.5pt;line-height:1;white-space:nowrap}
+.bot{min-height:0}
+/* tile_*.jpg are pre-cropped to the visible box above the name strip (0.655 x 0.313 in, 2.09:1) */
+.t img[src*="tile_"]{height:calc(100% - .12in)}
+
+</style>
+</head>
+<body>
+<!-- chips: A solid house blue, B white with a house-blue outline; letters centred in SVG (cap height 0.73 em -> dy .36em) -->
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="chipA" viewBox="0 0 14 14"><rect x=".5" y=".5" width="13" height="13" rx="3.4" fill="#1F5A9E" stroke="#fff" stroke-width="1"/><text x="7" y="7" dy=".36em" text-anchor="middle" font-size="9.4" font-weight="700" fill="#fff">A</text></symbol>
+  <symbol id="chipB" viewBox="0 0 14 14"><rect x=".7" y=".7" width="12.6" height="12.6" rx="3.2" fill="#fff" stroke="#1F5A9E" stroke-width="1.4"/><text x="7" y="7" dy=".36em" text-anchor="middle" font-size="9.4" font-weight="700" fill="#1F5A9E">B</text></symbol>
+</svg>
+<div class="fig">
+  <div class="top">
+    <div class="col L">
+      <h2>Agent loop · 4 capabilities</h2>
+      <div class="panel">
+        <div class="ring">
+          <svg class="loop" viewBox="0 0 136 130"><defs><path id="tp0" d="M38.46 107.19 A51.5 51.5 0 0 1 38.46 22.81"/><path id="tp1" d="M16.70 60.51 A51.5 51.5 0 0 1 89.76 18.33"/><path id="tp2" d="M76.50 14.21 A51.5 51.5 0 0 1 112.82 90.36"/><path id="tp3" d="M23.63 91.14 A51.5 51.5 0 0 0 107.74 97.76"/></defs><path d="M14.83 92.80 A60 60 0 0 1 11.84 43.89 L22.78 40.35 L27.75 49.87 A43 43 0 0 0 29.89 84.92 L19.48 82.28 Z" fill="#1F5A9E"/><text font-size="10.3" font-weight="700" fill="#fff" dy="3.66"><textPath href="#tp0" startOffset="50%" text-anchor="middle">Code</textPath></text><path d="M13.80 39.26 A60 60 0 0 1 65.49 5.05 L73.03 13.75 L66.20 22.04 A43 43 0 0 0 29.16 46.56 L25.01 36.65 Z" fill="#1F5A9E"/><text font-size="10.3" font-weight="700" fill="#fff" dy="3.66"><textPath href="#tp1" startOffset="50%" text-anchor="middle">Train</textPath></text><path d="M70.51 5.05 A60 60 0 0 1 121.17 92.80 L109.35 95.71 L106.11 84.92 A43 43 0 0 0 69.80 22.04 L78.18 14.52 Z" fill="#3C74B5"/><text font-size="10.3" font-weight="700" fill="#fff" dy="3.66"><textPath href="#tp2" startOffset="50%" text-anchor="middle">Play match</textPath></text><path d="M118.66 97.15 A60 60 0 0 1 17.34 97.15 L20.74 85.45 L31.69 88.04 A43 43 0 0 0 104.31 88.04 L106.63 99.06 Z" fill="#5E8FC9"/><text font-size="10.3" font-weight="700" fill="#fff" dy="3.66"><textPath href="#tp3" startOffset="50%" text-anchor="middle">Review &amp; fix</textPath></text><g transform="translate(14.50 7.50)"><path d="M-9.67 -7.25v-2.6M-9.67 7.25v2.6M-4.83 -7.25v-2.6M-4.83 7.25v2.6M0.00 -7.25v-2.6M0.00 7.25v2.6M4.83 -7.25v-2.6M4.83 7.25v2.6M9.67 -7.25v-2.6M9.67 7.25v2.6" stroke="#1F5A9E" stroke-width="1.7" stroke-linecap="round" fill="none"/><rect x="-14.5" y="-7.25" width="29" height="14.5" rx="2.6" fill="#1F5A9E"/><text x="0" y="0" dy=".36em" text-anchor="middle" font-size="10.3" font-weight="700" fill="#fff">GPU</text></g></svg>
+          <div class="hub"><svg viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="11" fill="#1F5A9E"/><path d="M12.5 15.2 L22.2 24 L12.5 32.8" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M25.8 32.8 L36 32.8" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/></svg><span>Agent</span><span class="ab"><svg class="k"><use href="#chipA"/></svg><svg class="k"><use href="#chipB"/></svg><span class="more">…</span></span></div>
+        </div>
+        <div class="caps"><span class="cap"><svg viewBox="0 0 24 24" fill="none" stroke="#1F2328" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="14.5" cy="4" r="2"/><path d="M8 21 L11 15 L15 17 L17 22"/><path d="M11 15 L13 9 L18 11 L20 9"/><path d="M13 9 L8 8 L5 11"/></svg>Physical</span><span class="cap"><svg viewBox="0 0 24 24" fill="none" stroke="#1F2328" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8 H17"/><path d="M14 5 L17 8 L14 11"/><path d="M21 16 H7"/><path d="M10 13 L7 16 L10 19"/></svg>Competitive</span><span class="cap"><svg viewBox="0 0 24 24" fill="none" stroke="#1F2328" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7 L3 12 L8 17"/><path d="M16 7 L21 12 L16 17"/><path d="M13.5 5 L10.5 19"/></svg>Engineering</span><span class="cap"><svg viewBox="0 0 24 24" fill="none" stroke="#1F2328" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18 L9 12 L13 15 L21 6"/><path d="M15.5 6 H21 V11.5"/></svg>Adaptive</span></div>
+      </div>
+    </div>
+    <div class="col M">
+      <h2>One match: Agent A vs Agent B</h2>
+      <div class="panel">
+        <div class="photo">
+          <img src="assets/09_soccer_hsl_e_draft_frame.jpg" style="object-position:50% 12%" alt="">
+          <div class="cam"><img src="assets/soccer_hsl_team_robot_camera.jpg" alt=""><span>B's camera</span></div>
+          <svg class="ptr" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M59 16 L76 40.5" stroke="#fff" stroke-width="1.1" vector-effect="non-scaling-stroke" fill="none"/></svg>
+          <span class="dot" style="left:59%;top:16%"></span>
+          <svg class="k" style="left:15%;top:22%"><use href="#chipA"/></svg>
+          <svg class="k" style="left:50%;top:20%"><use href="#chipB"/></svg>
+        </div>
+        <div class="props">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="#4B525C" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9 V13 L15 15"/><path d="M9.5 2.5 H14.5"/></svg>real<br>time</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="#4B525C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17 A8 8 0 1 1 20 17"/><path d="M12 15 L16.5 9.5"/><circle cx="12" cy="16" r="1.4" fill="#4B525C"/></svg>real-robot<br>limits</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="#4B525C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 L10 12 L20 9"/><circle cx="10" cy="12" r="2.4" fill="#F3F4F6"/><circle cx="4" cy="20" r="1.6" fill="#4B525C"/></svg>low-level<br>interaction</span>
+        </div>
+      </div>
+    </div>
+    <div class="col R">
+      <h2>Medal table · 7 agents</h2>
+      <div class="panel">
+        <div class="tb"><div class="r first"><span class="rk">1</span><span class="nm">Fable 5.2</span><span class="bar"><span class="s g" style="width:0.468in;background:#EBCB6B">12</span><span class="s" style="width:0.117in;background:#CBD0D7">3</span><span class="s" style="width:0.039in;background:#D9AE88">1</span></span></div><div class="r"><span class="rk">2</span><span class="nm">GPT-6 Astra</span><span class="bar"><span class="s g" style="width:0.156in;background:#EBCB6B">4</span><span class="s" style="width:0.312in;background:#CBD0D7">8</span><span class="s" style="width:0.078in;background:#D9AE88">2</span></span></div><div class="r"><span class="rk">3</span><span class="nm">Opus 5.5</span><span class="bar"><span class="s" style="width:0.156in;background:#CBD0D7">4</span><span class="s" style="width:0.312in;background:#D9AE88">8</span></span></div><div class="r"><span class="rk">4</span><span class="nm">Kimi 3.1 Pro</span><span class="bar"><span class="s" style="width:0.039in;background:#CBD0D7">1</span><span class="s" style="width:0.078in;background:#D9AE88">2</span></span></div><div class="r"><span class="rk">5</span><span class="nm">Gemini 4 Argon</span><span class="bar"><span class="s" style="width:0.117in;background:#D9AE88">3</span></span></div><div class="r"><span class="rk">6</span><span class="nm">DeepSeek V4.1 Flash</span><span class="bar"><span class="z">0</span></span></div><div class="r"><span class="rk">7</span><span class="nm">GLM-5.3 Flash</span><span class="bar"><span class="z">0</span></span></div></div>
+        <div class="foot">Episodic format, 16 medal sports</div>
+      </div>
+    </div>
+  </div>
+  <div class="bot">
+    <div class="tab"><img src="assets/mark-ink.png" alt=""><span class="n">18</span><span class="s">sports</span></div>
+    <div class="rows">
+      <div class="hd" style="grid-column:1/5;grid-row:1">solo<svg viewBox="0 0 10 10" style="height:.08in;width:0.080in;flex:none;margin-left:-.015in"><circle cx="5" cy="5" r="4.2" fill="#1F2328"/></svg></div>
+      <div class="hd" style="grid-column:5/10;grid-row:1">duel<svg viewBox="0 0 20 10" style="height:.08in;width:0.160in;flex:none;margin-left:-.015in"><circle cx="5" cy="5" r="4.2" fill="#1F2328"/><circle cx="15" cy="5" r="4.2" fill="#B9BDC2"/></svg></div>
+      <div class="hd" style="grid-column:1/8;grid-row:3">team<svg viewBox="0 0 37 10" style="height:.08in;width:0.296in;flex:none;margin-left:-.015in"><circle cx="5" cy="5" r="4.2" fill="#1F2328"/><circle cx="13" cy="5" r="4.2" fill="#1F2328"/><circle cx="24" cy="5" r="4.2" fill="#B9BDC2"/><circle cx="32" cy="5" r="4.2" fill="#B9BDC2"/></svg></div>
+      <div class="hd" style="grid-column:8/10;grid-row:3">race<svg viewBox="0 0 30 10" style="height:.08in;width:0.240in;flex:none;margin-left:-.015in"><circle cx="5" cy="5" r="4.2" fill="#B9BDC2"/><circle cx="15" cy="5" r="4.2" fill="#73787F"/><circle cx="25" cy="5" r="4.2" fill="#1F2328"/></svg></div>
+      <div class="t" style="grid-column:1;grid-row:2"><img src="assets/tile_sprint.jpg" style="object-position:50% 50%" alt=""><span class="nm">100 m sprint</span></div>
+      <div class="t" style="grid-column:2;grid-row:2"><img src="assets/tile_hurdles.jpg" style="object-position:50% 50%" alt=""><span class="nm">110 m hurdles</span></div>
+      <div class="t" style="grid-column:3;grid-row:2"><img src="assets/tile_javelin.jpg" style="object-position:50% 50%" alt=""><span class="nm">Javelin</span></div>
+      <div class="t" style="grid-column:4;grid-row:2"><img src="assets/tile_stuntcar.jpg" style="object-position:50% 50%" alt=""><span class="nm">Stunt car</span></div>
+      <div class="t" style="grid-column:5;grid-row:2"><img src="assets/tile_badminton.jpg" style="object-position:50% 50%" alt=""><span class="nm">Badminton</span></div>
+      <div class="t" style="grid-column:6;grid-row:2"><img src="assets/tile_tabletennis.jpg" style="object-position:50% 50%" alt=""><span class="nm">Table tennis</span></div>
+      <div class="t" style="grid-column:7;grid-row:2"><img src="assets/tile_curling.jpg" style="object-position:50% 50%" alt=""><span class="nm">Curling</span></div>
+      <div class="t" style="grid-column:8;grid-row:2"><img src="assets/tile_billiards.jpg" style="object-position:50% 50%" alt=""><span class="nm">Billiards</span></div>
+      <div class="t" style="grid-column:9;grid-row:2"><img src="assets/tile_tennis.jpg" style="object-position:50% 50%" alt=""><span class="nm">Tennis</span></div>
+      <div class="t" style="grid-column:1;grid-row:4"><img src="assets/soccer_hsl_3v3.jpg" style="object-position:50% 50%" alt=""><span class="nm">Soccer (HSL)</span></div>
+      <div class="t" style="grid-column:2;grid-row:4"><img src="assets/tile_soccer_hsl_team.jpg" style="object-position:50% 50%" alt=""><span class="nm">HSL Team</span></div>
+      <div class="t" style="grid-column:3;grid-row:4"><img src="assets/tile_soccer_ssl.jpg" style="object-position:50% 50%" alt=""><span class="nm">Soccer (SSL)</span></div>
+      <div class="t" style="grid-column:4;grid-row:4"><img src="assets/tile_basketball.jpg" style="object-position:50% 50%" alt=""><span class="nm">3×3 basketball</span></div>
+      <div class="t" style="grid-column:5;grid-row:4"><img src="assets/tile_amfootball.jpg" style="object-position:50% 50%" alt=""><span class="nm">Am. football</span></div>
+      <div class="t" style="grid-column:6;grid-row:4"><img src="assets/tile_baseball.jpg" style="object-position:50% 50%" alt=""><span class="nm">Baseball</span></div>
+      <div class="t" style="grid-column:7;grid-row:4"><img src="assets/tile_beach_volleyball.jpg" style="object-position:50% 50%" alt=""><span class="nm"><span style="letter-spacing:-.02em">Beach volleyball</span></span></div>
+      <div class="t" style="grid-column:8;grid-row:4"><img src="assets/tile_drone.jpg" style="object-position:50% 50%" alt=""><span class="nm">Drone racing</span></div>
+      <div class="t" style="grid-column:9;grid-row:4"><img src="assets/tile_racing.jpg" style="object-position:50% 50%" alt=""><span class="nm">Full-size racing</span></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

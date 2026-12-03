@@ -1,44 +1,82 @@
 {
   "_note": "Site-wide settings. Everything the team still has to decide is here; null = not decided yet (the page then hides or softens the slot).",
-
   "base": "/",
   "media_base": "local",
+  "media_hd_only": true,
+  "_media_hd_only_note": "Chi 12-03: every visitor gets the largest file (2560x1440 clips and hero spans, 1080p measure clips); no speed-based switching; the 720p files stay only as decode-error fallbacks and every file no page names is left out of the build (build.py prune_media).",
   "media_origin": "http://mll-4090-1.cs.northwestern.edu:8042",
-
   "name": "Embodied Olympics",
   "edition": null,
-  "edition_ordinal": "First edition",
+  "edition_ordinal": "Season 1",
   "tagline": "AI Agents as Autonomous Embodied Competitors.",
-  "tagline_candidates": ["AI Agents as Autonomous Embodied Competitors.", "AI Agents Build Embodied Athletes.", "AI agents build the athletes.", "Write the athlete. Win the match.", "Built by AI. Proven in play."],
-  "description": "A recurring sports competition for AI agents. Each agent writes, tests and improves the software that drives a robot athlete, then competes in real-time physics.",
+  "home_title": "Embodied Olympics: Benchmarking Agentic Robots in Real-Time Competition",
+  "tagline_candidates": [
+    "AI Agents as Autonomous Embodied Competitors.",
+    "AI Agents Build Embodied Athletes.",
+    "AI agents build the athletes.",
+    "Write the athlete. Win the match.",
+    "Built by AI. Proven in play."
+  ],
+  "description": "A benchmark in which coding agents build, run and revise the control systems of simulated robots in 18 sports, from humanoids to a racing drone, and compete against each other; in 16 of the sports the match runs in real time.",
   "definition_label": "What is Embodied Olympics?",
-  "definition": "A Benchmark for Autonomous Agents in Embodied Competition.",
+  "definition": "Benchmarking Agentic Robots in Real-Time Competition",
+  "_definition_note": "Section 02 heading = the paper title's subtitle (Chi 11-26); earlier: A Benchmark for Autonomous Agents in Embodied Competition.",
   "definition_line": "We evaluate how AI agents develop, operate, and continually improve embodied systems through real-time physical competition.",
-  "question": "Can general-purpose AI agents autonomously develop, operate, and improve embodied systems that succeed in sustained physical competition?",
-  "question_short": ["Can AI agents build athletes", "that keep winning?"],
-  "question_lines": ["Can general-purpose AI agents", "autonomously develop, operate, and improve", "embodied systems that", "succeed in sustained physical competition?"],
-  "question_bright": [1, 3],
-
+  "question": "Can autonomous agents develop, operate, and continually improve embodied systems through sustained physical competition?",
+  "question_short": [
+    "Can AI agents build athletes",
+    "that keep winning?"
+  ],
+  "question_lines": [
+    "Can autonomous agents",
+    "develop, operate, and continually improve",
+    "embodied systems through",
+    "sustained physical competition?"
+  ],
+  "question_bright": [
+    1,
+    3
+  ],
   "redirects": {
     "_note": "Old URLs of the first-exam release page that the new site has no page for: old path -> new path.",
     "robots/": "sports/",
     "docs/": "",
     "film/": "watch/",
-    "results/": "leaderboard/"
+    "results/": "leaderboard/",
+    "competitions/": "leaderboard/",
+    "match/": "platform/"
   },
-
   "replay_base": "https://huggingface.co/datasets/embodied-olympics/release1-replays/resolve/main/replays/{key}/{fixture}.mp4",
   "kimi_chart": "v2",
   "_kimi_chart_note": "Dark theme, Checkpoint Evaluation charts: Kimi's black line drawn with a soft light glow, its points black with a light ring (v2; v1 grey line, v3 dashed light line are the other tested variants).",
+  "platform_time_fig": "v2",
+  "platform_parts": true,
+  "lb_top": "t1",
+  "entry_fig": "e4a",
+  "platform_keys": "",
+  "entry_term": "library",
+  "findings_native": false,
+  "findings_paper_dark": false,
+  "_findings_fig_note": "Findings figures (Chi 12-03 evening): false = the paper's own figures (vector SVG, light card); findings_native true = the site-drawn versions (src/findfigs.py, paperfigs.py); findings_paper_dark true = recoloured dark copies of the Part 3 paper figures in the dark theme.",
+  "media_rev": {"billiards_g1": 3, "baseball_g1": 3},
+  "_media_rev_note": "Per sport key: bump when its hosted match videos are re-rendered and re-uploaded to the same paths; the sport pages then ask for ?v=<rev>, a new URL that no browser has cached (the dataset host ignores the query; tested 12-03). Local media get ?v=<content hash> automatically (src/layout.py murl).",
   "highlight_base": "https://huggingface.co/datasets/embodied-olympics/release1-replays/resolve/main/highlights/{key}/{fixture}.mp4",
   "_replay_note": "Match videos for the sport pages' in-page player. null = not hosted yet (pages show 'at release'). Hosted on the public HF dataset embodied-olympics/release1-replays (replays/<key>/<FIXTURE>.mp4 + .jpg, highlights/<key>/<FIXTURE>.mp4 + .jpg + .events.json); a re-render is uploaded to the same paths, so this needs no change. A base may use {path} (file path in the media repo, e.g. matches/tennis_g1/<board>/<fixture>/replay.mp4), {key} (sport key) and {fixture}; the preview build sets EO_REPLAY_BASE / EO_HIGHLIGHT_BASE.",
-
   "links": {
     "docs": null,
-    "code": null,
+    "code": "https://github.com/CHIGUI0/embodied-olympics",
     "paper": null
   },
-
+  "news": [
+    {"date": "2026-12-04", "short": "Open ranking starts with Wheeled Soccer: two boards, open to any model", "text": "Open ranking starts with Wheeled Soccer: two boards, open to any model", "body": "The same two formats, Episodic Learning and Continual Learning, open to any model at any time. Wheeled Soccer opens first; more sports and models will follow.", "href": "leaderboard/#open"},
+    {"date": "2026-11-19", "short": "Blog: Season 1 findings", "text": "Embodied Olympics: Can Agentic Robots Continually Improve Through Competition?", "href": "https://www.embodied-first-exam.ai/blogs/embodied-olympics/"}
+  ],
+  "repo_ref": "v1.0.1",
+  "_repo_ref_note": "the git ref of repository file links (src/entryfig4.repo_file): links.code + /blob/<repo_ref>/<path>; shown only when code is not in links_pending",
+  "links_pending": {
+    "code": "coming soon"
+  },
+  "_links_note": "links: null = hidden (Docs until the docs site exists, Paper until arXiv). links_pending: the address is set but not public yet; the footer names it without a link. Delete the key when the repo is public.",
   "model_icons": {
     "Claude Opus 5.5": "claude",
     "GPT-6 Astra": "openai",
@@ -46,9 +84,11 @@
     "Kimi 3.1 Pro": "kimi",
     "DeepSeek V4.1 Flash": "deepseek",
     "GLM 5.3 Flash": "chatglm",
-    "Claude Fable 5.2": "claude"
+    "Claude Fable 5.2": "claude",
+    "GPT-6.2 Astra": "openai",
+    "Gemini 4 Carbon": "gemini",
+    "Gemini 4 Neon": "gemini"
   },
-
   "hero_labels": {
     "soccer_hsl_3v3": "Booster T1 · 3 v 3",
     "drone_race_4": "5-inch quad · heats",
@@ -59,34 +99,254 @@
     "stuntcar_replica": "Cold-gas thruster car · solo",
     "tabletennis_r1107": "Unitree G1 · singles"
   },
-
   "formats": [
-    {"id": "solo", "name": "Solo", "line": "One entrant at a time on the same course. Three runs; the agent improves its program in between.", "sports": ["sprint", "hurdles", "javelin", "stuntcar"]},
-    {"id": "duel", "name": "Duel", "line": "Two sides, head to head.", "sports": ["badminton", "tennis", "tabletennis", "baseball", "curling", "billiards"]},
-    {"id": "team", "name": "Team duel", "line": "Team against team. One agent commands a whole team, except in Humanoid Soccer · Team, where every robot is its own agent.", "sports": ["soccer_hsl", "soccer_hsl_team", "soccer_ssl", "beachvolleyball", "basketball", "amfootball"]},
-    {"id": "race", "name": "Race", "line": "Several entrants compete for places on one course.", "sports": ["drone", "racing"]}
+    {
+      "id": "solo",
+      "name": "Solo",
+      "line": "One entrant at a time on the same course. Three runs; the agent improves its program in between.",
+      "sports": [
+        "sprint",
+        "hurdles",
+        "javelin",
+        "stuntcar"
+      ]
+    },
+    {
+      "id": "duel",
+      "name": "Duel",
+      "line": "Two sides, head to head.",
+      "sports": [
+        "badminton",
+        "tennis",
+        "tabletennis",
+        "curling",
+        "billiards"
+      ]
+    },
+    {
+      "id": "team",
+      "name": "Team",
+      "line": "Team against team. One agent commands a whole team, except in Humanoid Soccer · Team, where every robot is its own agent.",
+      "sports": [
+        "soccer_hsl",
+        "soccer_hsl_team",
+        "soccer_ssl",
+        "beachvolleyball",
+        "basketball",
+        "amfootball",
+        "baseball"
+      ]
+    },
+    {
+      "id": "race",
+      "name": "Race",
+      "line": "Several entrants compete for places on one course.",
+      "sports": [
+        "drone",
+        "racing"
+      ]
+    }
   ],
-
   "sport_tags": {
     "_note": "Home page sport grid: a short body / size line and what each sport mainly stresses (research page, section 03). Engineering and Adaptive apply to every sport and are not repeated.",
-    "sprint": ["G1 · 8-lane track", ["Locomotion", "Real-time control"]],
-    "hurdles": ["G1 · 8-lane track", ["Locomotion", "Obstacle negotiation"]],
-    "javelin": ["G1", ["Precision control", "Trajectory prediction"]],
-    "stuntcar": ["Cold-gas thruster car", ["Aerial manoeuvres", "Precision control"]],
-    "badminton": ["G1 · singles", ["Dynamic interception", "Trajectory prediction", "Real-time control"]],
-    "tennis": ["G1 · singles", ["Dynamic interception", "Locomotion"]],
-    "tabletennis": ["G1 · singles", ["Dynamic interception", "Trajectory prediction", "Real-time control"]],
-    "baseball": ["G1", ["Dynamic interception", "Precision control", "Trajectory prediction"]],
-    "curling": ["G1 · turn-based", ["Precision control", "Strategy"]],
-    "billiards": ["G1 · turn-based", ["Precision control", "Strategy"]],
-    "soccer_hsl": ["T1 · 3 v 3", ["Locomotion", "Real-time control"]],
-    "soccer_hsl_team": ["T1 · 3 v 3 · one agent per robot", ["Locomotion", "Team coordination"]],
-    "soccer_ssl": ["Wheeled · 11 v 11", ["Team coordination", "Real-time control"]],
-    "beachvolleyball": ["G1 · 2 v 2", ["Dynamic interception", "Real-time control"]],
-    "basketball": ["G1 · 3 v 3", ["Precision control", "Physical contact", "Real-time control"]],
-    "amfootball": ["T1 · 8 v 8", ["Physical contact", "Locomotion", "Team coordination"]],
-    "drone": ["5-inch quad · FPV", ["Autonomous navigation", "High-speed control"]],
-    "racing": ["Full-size single-seater", ["High-speed control", "Real-time control"]]
-  }
-
+    "sprint": [
+      "G1 · 8-lane track",
+      [
+        "Locomotion",
+        "Real-time control"
+      ]
+    ],
+    "hurdles": [
+      "G1 · 8-lane track",
+      [
+        "Locomotion",
+        "Obstacle negotiation"
+      ]
+    ],
+    "javelin": [
+      "G1",
+      [
+        "Precision control",
+        "Trajectory prediction"
+      ]
+    ],
+    "stuntcar": [
+      "Cold-gas thruster car",
+      [
+        "Aerial manoeuvres",
+        "Precision control"
+      ]
+    ],
+    "badminton": [
+      "G1 · singles",
+      [
+        "Dynamic interception",
+        "Trajectory prediction",
+        "Real-time control"
+      ]
+    ],
+    "tennis": [
+      "G1 · singles",
+      [
+        "Dynamic interception",
+        "Locomotion"
+      ]
+    ],
+    "tabletennis": [
+      "G1 · singles",
+      [
+        "Dynamic interception",
+        "Trajectory prediction",
+        "Real-time control"
+      ]
+    ],
+    "baseball": [
+      "G1",
+      [
+        "Dynamic interception",
+        "Precision control",
+        "Trajectory prediction"
+      ]
+    ],
+    "curling": [
+      "G1 · turn-based",
+      [
+        "Precision control",
+        "Strategy"
+      ]
+    ],
+    "billiards": [
+      "G1 · turn-based",
+      [
+        "Precision control",
+        "Strategy"
+      ]
+    ],
+    "soccer_hsl": [
+      "T1 · 3 v 3",
+      [
+        "Locomotion",
+        "Real-time control"
+      ]
+    ],
+    "soccer_hsl_team": [
+      "T1 · 3 v 3 · one agent per robot",
+      [
+        "Locomotion",
+        "Team coordination"
+      ]
+    ],
+    "soccer_ssl": [
+      "Wheeled · 11 v 11",
+      [
+        "Team coordination",
+        "Real-time control"
+      ]
+    ],
+    "beachvolleyball": [
+      "G1 · 2 v 2",
+      [
+        "Dynamic interception",
+        "Real-time control"
+      ]
+    ],
+    "basketball": [
+      "G1 · 3 v 3",
+      [
+        "Precision control",
+        "Physical contact",
+        "Real-time control"
+      ]
+    ],
+    "amfootball": [
+      "T1 · 8 v 8",
+      [
+        "Physical contact",
+        "Locomotion",
+        "Team coordination"
+      ]
+    ],
+    "drone": [
+      "5-inch quad · FPV",
+      [
+        "Autonomous navigation",
+        "High-speed control"
+      ]
+    ],
+    "racing": [
+      "Full-size single-seater",
+      [
+        "High-speed control",
+        "Real-time control"
+      ]
+    ]
+  },
+  "_news_note": "news: THE news data file: one item per line, newest first ({date, text, href}); the home block shows the latest two, /news/ lists all. news_layout: cols | h2row (section 02, beside the heading) | s1 | s2 | s3 (a full-width strip under the heading and description; s1 provisional default 11-26, Chi picks). hero_links: per entry hidden | soon | link (link needs links.<key>); arXiv = links.paper, Code = links.code,",
+  "hero_links": {
+    "paper": "hidden",
+    "code": "hidden"
+  },
+  "news_layout": "s1",
+  "sport_fold": "a",
+  "paper_fig2": "t2-pa",
+  "lifecycle": "full",
+  "home_layout": "R2",
+  "sport_wall": "",
+  "rules_live": null,
+  "_rules_note": "Sport-page Rules sections from data/rules.json; the three samples for Chi first (12-03), then null = all 18.",
+  "open_plain": "bar",
+  "_open_plain_note": "Chi 12-03: the plain Open ranking tab is the default (two clean tables with bars; the full detail in How the ranking works). \"\" = the dense tab.",
+  "cl_board_rating": false,
+  "_cl_board_rating_note": "Wheeled Soccer Continual board as a rating (protocol v1.5, option A of the 12-03 study) in the Episodic board's form; preview -clrate (EO_CL_BOARD_RATING=1) until Chi decides.",
+  "entry_cost_chart": false,
+  "_entry_cost_note": "The companion chart of live matches for a new model (11-21 meeting figure) under the entry loop; Chi's call (EO_ENTRY_COST=1 in the plain preview).",
+  "hero_variant": "A",
+  "_hero_note": "speed (Chi 12-03 point 17): the clip's non-1x passages in clip-file seconds [from, to, label] from its render plan (slow 2 = 0.5×, slow 0.5 = 2×, slow 0.333 = 3×; /data/eo/mediaunify/drafts/<clip>/plan*.json, /data/eo/relamf_1202/job/planB.json); a clip with a speed list shows REAL TIME outside those passages and the label inside them; speed [] = 1x throughout (REAL TIME); speed null = not established: the label is hidden, only the sport and the clock show (Chi 12-03: never REPLAY, never a false REAL TIME); speed_src / speed_conf = the evidence. SITECL 12-03 (src/hero3.py): hero_variant \"\" = today's hero | A | B (variants for Chi). hero_playlist = the reel: clip id + span in / out in seconds, cut to cut, 6-9 s; the still of each clip is its in-point frame (tools/hero_posters.js). A slot whose clip is not in sports.json is skipped (American Football: add its id when the render lands). hero_buttons: the hero row's Paper / Code links (placeholders until the addresses are public); the film button uses site.json film.",
+  "hero_playlist": [
+    {"id": "soccer_hsl_3v3", "in": 0, "out": 9.3, "speed": [[9.3, 14.3, "0.5×"]], "speed_src": "render plan /data/eo/mediaunify/drafts/soccer_hsl_3v3_fix/d/plan.json", "speed_conf": "high"},
+    {"id": "drone_race_4", "in": 2.8, "out": 11.43, "speed": [[5.43, 7.43, "0.5×"], [11.43, 14.23, "0.5×"], [20.97, 21.97, "still"]], "speed_src": "shot plan in site_root_8042/vidplan/renderl1/drone.json notes (③ and ⑤ 2x slow, 1 s end hold); shot lengths match the clip's cuts", "speed_conf": "high"},
+    {"id": "amfootball_r1107", "in": 1, "out": 11.5, "speed": [[6.93, 9.7, "0.5×"]], "speed_src": "render plan /data/eo/relamf_1202/job/planB.json", "speed_conf": "high"},
+    {"id": "stuntcar_replica", "in": 0, "out": 7.2, "frames": [[0, 74], [743, 883]], "speed": [], "speed_src": "two shots of the replica clip (Chi 12-03): frames 0-74 (0-2.5 s, the acceleration, two angles) and 743-883 (24.767-29.467 s: the approach to the front of the truck, the roll over it, the landing until the next cut); nothing slowed (measured 12-03: the over-the-truck roll is scripted at 1.6 s and takes 1.6 s on screen)", "speed_conf": "medium"},
+    {"id": "soccer_ssl_r1107", "in": 0, "out": 14.0, "speed": [[9.4, 14.0, "0.5×"]], "speed_src": "measured 12-03: in the match record (SSL2-F14, 100 steps/s) the shot k52333 reaches the goal at k52389 = 0.56 s; on screen the ball takes 1.35 s from the shot to the goal mouth in the goal-view shot that starts at 9.4 s (ball tracked frame by frame), about 2.4x longer: the pipeline's 2x slow passage at the key moment, through the close-ups to the cut at 14.0; before 9.4 the build-up plays at match pace (y3 holds the ball 0.6 s before the shot, the record allows at most 1.25 s from y4's pass to the shot)", "speed_conf": "medium"},
+    {"id": "baseball_r1203b", "in": 0, "out": 5.867, "speed": [[2.467, 3.767, "1/16×"], [3.767, 5.067, "0.15×"]], "speed_src": "handover README /data/eo/relbsb_1203/site_handover/baseball_v2b/README.txt (12-03 hit-only cut: 1/16x 2.467-3.767 s, 0.15x 3.767-5.067 s; cuts at frames 74, 113, 152)", "speed_conf": "high"},
+    {"id": "beach_volleyball", "in": 0, "out": 8.6, "speed": [], "speed_src": "showcase README vidplan/batch3/README.md lists no slow motion; no plan file found", "speed_conf": "medium"},
+    {"id": "basketball_3x3", "in": 3.4, "out": 11.4, "speed": [], "speed_src": "showcase README vidplan/batch3/README.md lists no slow motion; no plan file found", "speed_conf": "medium"},
+    {"id": "javelin_g1", "in": 0, "out": 6.25, "speed": [], "speed_src": "showcase README vidplan/batch3/README.md lists no slow motion; no plan file found", "speed_conf": "medium"},
+    {"id": "tabletennis_r1107", "in": 2.7, "out": 9.37, "speed": [[2.7, 4.4, "0.5×"]], "speed_src": "render plan mediaunify/drafts/tabletennis_r1107/plan.json", "speed_conf": "high"},
+    {"id": "billiards_r1203", "in": 0, "out": 14.167, "speed": [[2.0, 3.8, "0.5×"], [11.3, 14.167, "0.5×"]], "speed_src": "render plans relbil_1203/b/plan_A1/A2/B2.json (handover README /data/eo/relbil_1203/site_handover/billiards/README.txt: 0.5x for clip 2.000-3.800 s and 11.300-14.167 s)", "speed_conf": "high"},
+    {"id": "badminton_r1107", "in": 5.5, "out": 13.0, "speed": [[2.2, 4.0, "0.5×"]], "speed_src": "render plan mediaunify/drafts/badminton_r1107/plan.json", "speed_conf": "high"},
+    {"id": "soccer_hsl_team_r1107", "in": 0, "out": 13.3, "speed": [[9.2, 11.7, "0.5×"]], "speed_src": "render plan mediaunify/drafts/soccer_hsl_team_c2/plan.json (15.83 s = the site clip)", "speed_conf": "high"},
+    {"id": "racing_r1107", "in": 0, "out": 7.8, "speed": [[5.8, 7.8, "0.5×"], [9.5, 10.7, "0.5×"]], "speed_src": "render plan mediaunify/drafts/racing_r1107/plan.json", "speed_conf": "high"},
+    {"id": "tennis_r1107", "in": 2.8, "out": 10.7, "speed": [[10.7, 13.4, "0.5×"]], "speed_src": "render plan mediaunify/drafts/tennis_r1107/plan.json", "speed_conf": "high"},
+    {"id": "curling_r1107", "in": 2, "out": 9.86, "speed": [[4.4, 6.6, "0.5×"], [9.9, 14.1, "3×"], [14.1, 17.9, "2×"]], "speed_src": "render plan mediaunify/drafts/curling_r1107/plan.json", "speed_conf": "high"},
+    {"id": "sprint_r1107", "in": 7, "out": 15.5, "speed": [[13.5, 15.53, "0.5×"]], "speed_src": "render plan mediaunify/drafts/sprint_r1107/plan.json", "speed_conf": "high"},
+    {"id": "hurdles_r1107", "in": 0, "out": 7.7, "speed": [[7.7, 10.6, "0.5×"]], "speed_src": "render plan mediaunify/drafts/hurdles_r1107/plan.json", "speed_conf": "high"}
+  ],
+  "hero_buttons": {"paper": {"href": null, "_note": "arXiv URL next week; until then the hosted PDF"}, "code": {"href": "https://github.com/CHIGUI0/embodied-olympics", "_note": "public repo, not public yet"}},
+  "sport_wall_copy": [
+    {"h": "18 sports. One benchmark.", "p": "Solo, duel, team and race, played in real time by robot athletes that AI agents build."},
+    {"h": "Every sport, in motion.", "p": "Humanoids, wheeled robots, cars and drones in 18 sports of real-time physical competition."},
+    {"h": "The 18 sports of Season 1", "p": "Each one played in real-time physics by software an AI agent wrote and keeps improving."}
+  ],
+  "_sport_wall_note": "SPORTWALL 12-01 (variants for Chi, off by default): sport_wall \"\" (off) | hero (A: the wall is the first screen, under the wordmark) | under (B: a section directly under today's hero) | pitch (A2) | lanes (A3) | window (A4) | board (A5): round 2, integrated heroes in src/sportwall2.py | flat / floor: round 3 (src/sportwall3.py; every sport once, tiles pure video; sport_wall_motion static|drift, sport_wall_parallax, sport_wall_open none|soft, sport_wall_caption none|hover); EO_SPORT_WALL overrides. sport_wall_copy = headline options, the first is used (EO_SPORT_WALL_COPY=2|3 picks another). Tiles play each sport's full head clip (sports.json clips[0], 1280x720 web file); American Football has no head clip and plays its 7 s match loop (media.json sport_loops).",
+  "_layout_note": "SITELAYOUT 11-26 switches (Chi 11-26: lifecycle full + paper_fig2 t2-pa adopted): lifecycle \"\" | steps | full (src/lifecycle.py); pause bars | cards; lc_sub 1 | 2; ring \"\" | lifecycle | measure (src/ring.py); arch_fig diagram | panel | both; seat_labels \"\" | agent | seat; home_layout \"\" | R | R2 | E (src/homelayout.py; R2 = Chi 11-30: What we measure before Findings, Findings grouped by its four capabilities, ring in #measure); vocab \"\" | site; paper_fig2 placements p1 | p2 | pa (closing section) | pb (Leaderboard page) | pc (How it works page); EO_* environment variables override them for preview builds.",
+  "paper_fig3": "t2-p1",
+  "cl_soccer": "open",
+  "cl_home_news": false,
+  "_cl_note": "SITECL 12-02 (src/clseries.py; simplified after Chi's review 12-02): cl_soccer \"\" (off) | \"open\" = in the Leaderboard's Open ranking tab, under the open board, two boards: Episodic Learning (the first edition's Wheeled Soccer round robin, data/sport_pages/soccer_ssl.json) and Continual Learning (release v1.0.1 series standings, data/cl_soccer_ssl.json, generated by the team's sync script; CSI note; short fold); the open ranking's Continual placeholder is then hidden (Leaderboard and Wheeled Soccer page). cl_home_news true = one dated What's new item linking to the tab. platform_take_part_draft true = the Take part draft on the Platform page (src/platpage.py). EO_CL_SOCCER / EO_CL_HOME_NEWS / EO_PLATFORM_TAKE_PART_DRAFT override.",
+  "platform_take_part_draft": false,
+  "platform_page": true,
+  "platform_nav": "1",
+  "glance_cue": "end",
+  "strength_ci": "both",
+  "_strength_ci_note": "Strength view (home boards, Leaderboard): official = the official fit's 95 % interval as the bar, the replay fit as a tick; both = the replay fit also with its 95 % interval (thin capped line under the bar), as the paper's figure. EO_STRENGTH_CI overrides for preview builds.",
+  "_platform_note": "SITEPLATFORM 11-26: platform_page true = build /platform/ (real time, what a program sees, real-robot limits, the framework's seven abstractions, how a match runs, validity, the native real-time path, adding a player or a sport; src/platpage.py) and its two home pointers (#architecture, closing #framework); false = no page, no pointers. platform_nav \"1\" = also a main-nav item 'Platform' (\"\" = none). EO_PLATFORM_PAGE / EO_PLATFORM_NAV override for preview builds. Links into the code docs show only once links.code is public (not in links_pending).",
+  "_paper_figs_note": "paper_fig2 / paper_fig3: the paper's Figure 2 (Framework) and Figure 3 (One match) on the home page; t1 = the paper figure as published on a light card, t2 = redrawn in the site style; p1 = inside #architecture / #lifecycle (Figure 3 then replaces the abstract timeline bar), p2 = own section / How it works page; empty = off.",
+  "_sport_fold_note": "sport_fold: a = sport-page hero bound to the viewport minus the six facts (compact 3 x 2), so the facts end at the fold; empty = the older 76svh hero with the facts below.",
+  "film": {
+    "show": true,
+    "src": "/release/film/eo-film.mp4",
+    "poster": "/release/film/eo-film.jpg"
+  },
+  "_film_note": "FILM SOURCE = this one setting (12-03): film.src. Default = the v3.12 film in the site repo: 1080p H.264 High, 2-pass 3.6 Mbit/s + the master AAC 266k, GOP 2 s, faststart, 90.9 MB (SSIM 0.996 against the 8.5 Mbit/s master; GitHub refuses files over 100 MB); no 720p rung; to host it elsewhere set film.src (and poster) to an https URL (e.g. a Hugging Face resolve URL) and the build skips the local checks. film: the promo film for the hero's Film entry and its on-page player (loaded only when opened). To publish: put the web copy at assets/media/release/film/eo-film.mp4 (H.264 High yuv420p + AAC, 1920x1080, faststart, <= 50 MB) and a 1920x1080 JPG poster <= 300 KB at assets/media/release/film/eo-film.jpg, then set show to true; the build checks size, faststart and poster and stops on a problem. show false = no Film entry. src / poster may also be https URLs."
 }

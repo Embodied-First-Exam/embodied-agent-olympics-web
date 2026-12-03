@@ -1,0 +1,115 @@
+{
+ "about": "Panel (a): funnel = all Episodic seat-matches pooled over agents (fig8/data.json all.within, snapshot 2026-11-14): n seat-matches, k[j] = seat-matches on rung j (notice how the opponent plays, analyze it correctly, field a changed program, field a change that scores); a rung counts only when the previous one holds. Panel (b): rows[].cells.collab = SSL goals that follow an assist / SSL goals, per model, copied from fig5/data.json (cells.om is kept for reference and is not drawn; its k sum to the last rung). Panel (c): as in fig5_v2/data.json.  regulation goals per match of two SSL duel series played 11-15/16 outside the official boards, workspaces carried from match to match; margin = the named agent's goals minus Astra's; end = how the match ended (SHOOTOUT = level after regulation). From sslduel_1115/series2/results.json (Opus 5.5 vs Astra) and sslduel_1115/results.json (Fable 5.2 vs Astra). prep_from = the first match before which Astra's preparation aims at Opus (series2/reading.json).",
+ "snapshot": "2026-11-14",
+ "cols": [
+  "collab"
+ ],
+ "rows": [
+  {
+   "model": "Fable 5.2",
+   "cells": {
+    "om": {
+     "k": 4,
+     "n": 60
+    },
+    "collab": {
+     "k": 10,
+     "n": 39
+    }
+   }
+  },
+  {
+   "model": "Astra",
+   "cells": {
+    "om": {
+     "k": 11,
+     "n": 77
+    },
+    "collab": {
+     "k": 5,
+     "n": 52
+    }
+   }
+  },
+  {
+   "model": "Opus 5.5",
+   "cells": {
+    "om": {
+     "k": 5,
+     "n": 78
+    },
+    "collab": {
+     "k": 3,
+     "n": 66
+    }
+   }
+  },
+  {
+   "model": "Gemini",
+   "cells": {
+    "om": {
+     "k": 1,
+     "n": 67
+    },
+    "collab": {
+     "k": 21,
+     "n": 77
+    }
+   }
+  },
+  {
+   "model": "Kimi",
+   "cells": {
+    "om": {
+     "k": 0,
+     "n": 78
+    },
+    "collab": {
+     "k": 3,
+     "n": 21
+    }
+   }
+  },
+  {
+   "model": "DeepSeek",
+   "cells": {
+    "om": {
+     "k": 0,
+     "n": 79
+    },
+    "collab": {
+     "k": 0,
+     "n": 4
+    }
+   }
+  },
+  {
+   "model": "GLM",
+   "cells": {
+    "om": {
+     "k": 0,
+     "n": 76
+    },
+    "collab": {
+     "k": 0,
+     "n": 6
+    }
+   }
+  }
+ ],
+ "funnel": {
+  "n": 515,
+  "k": [
+   387,
+   342,
+   136,
+   21
+  ],
+  "rungs": [
+   "notice the opponent",
+   "analyze it correctly",
+   "field a change",
+   "change that wins more points"
+  ]
+ }
+}

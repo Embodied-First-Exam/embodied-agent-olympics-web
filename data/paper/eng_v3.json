@@ -1,0 +1,192 @@
+{
+ "rows": [
+  {
+   "name": "Fable 5.2",
+   "colour": "#e274ab",
+   "marker": "pentagon",
+   "cost": 29,
+   "final": 56.7,
+   "initial": 56.1,
+   "initial_ci": [
+    42.9,
+    65.5
+   ]
+  },
+  {
+   "name": "Astra",
+   "colour": "#0072b2",
+   "marker": "square",
+   "cost": 42,
+   "final": 40.2,
+   "initial": 38.2,
+   "initial_ci": [
+    26.4,
+    51.1
+   ]
+  },
+  {
+   "name": "Opus 5.5",
+   "colour": "#d55e00",
+   "marker": "circle",
+   "cost": 17,
+   "final": 36.9,
+   "initial": 35.5,
+   "initial_ci": [
+    26.8,
+    43.3
+   ]
+  },
+  {
+   "name": "Gemini",
+   "colour": "#009e73",
+   "marker": "up",
+   "cost": 17,
+   "final": 19.2,
+   "initial": 16.0,
+   "initial_ci": [
+    8.4,
+    23.5
+   ]
+  },
+  {
+   "name": "Kimi",
+   "colour": "#e69f00",
+   "marker": "down",
+   "cost": 37,
+   "final": 7.8,
+   "initial": 8.8,
+   "initial_ci": [
+    5.7,
+    12.6
+   ]
+  },
+  {
+   "name": "DeepSeek",
+   "colour": "#56b4e9",
+   "marker": "diamond",
+   "cost": 0.41,
+   "final": 4.3,
+   "initial": 4.1,
+   "initial_ci": [
+    1.5,
+    7.2
+   ]
+  },
+  {
+   "name": "GLM",
+   "colour": "#913e20",
+   "marker": "cross",
+   "cost": 1.35,
+   "final": 3.5,
+   "initial": 4.4,
+   "initial_ci": [
+    1.0,
+    8.5
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "name": "Locomotion",
+   "counts": {
+    "learned": 23,
+    "written": 1,
+    "searched": 1,
+    "still": 19,
+    "na": 13
+   }
+  },
+  {
+   "name": "Ball or task skill",
+   "counts": {
+    "written": 25,
+    "searched": 23,
+    "mix": 8,
+    "learned": 1
+   }
+  },
+  {
+   "name": "Decisions",
+   "counts": {
+    "written": 48,
+    "searched": 8,
+    "na": 1
+   }
+  }
+ ],
+ "parts_n": 57,
+ "sports": [
+  {
+   "name": "100 m sprint",
+   "n": 7,
+   "train": 7,
+   "group": "walk"
+  },
+  {
+   "name": "110 m hurdles",
+   "n": 6,
+   "train": 6,
+   "group": "walk"
+  },
+  {
+   "name": "American football",
+   "n": 42,
+   "train": 41,
+   "group": "walk"
+  },
+  {
+   "name": "HSL Team",
+   "n": 78,
+   "train": 76,
+   "group": "walk"
+  },
+  {
+   "name": "Humanoid soccer",
+   "n": 40,
+   "train": 38,
+   "group": "walk"
+  },
+  {
+   "name": "Baseball",
+   "n": 42,
+   "train": 24,
+   "group": "other"
+  },
+  {
+   "name": "Tennis",
+   "n": 42,
+   "train": 15,
+   "group": "net"
+  },
+  {
+   "name": "3x3 basketball",
+   "n": 42,
+   "train": 14,
+   "group": "other"
+  },
+  {
+   "name": "Beach volleyball",
+   "n": 39,
+   "train": 9,
+   "group": "net"
+  },
+  {
+   "name": "Badminton",
+   "n": 41,
+   "train": 7,
+   "group": "net"
+  },
+  {
+   "name": "Table tennis",
+   "n": 39,
+   "train": 3,
+   "group": "net"
+  },
+  {
+   "name": "Javelin",
+   "n": 7,
+   "train": 0,
+   "group": "other"
+  }
+ ]
+}

@@ -2,7 +2,7 @@
  "schema": "eo-sportpage/1",
  "sport": "baseball",
  "key": "baseball_g1",
- "format": "duel",
+ "format": "team",
  "made": "2026-11-10T14:23Z",
  "status": "final",
  "provisional": false,
@@ -3466,7 +3466,7 @@
    "No skills given: there is no pitch, swing, throw, catch or reach, and no walking or balance controller for the agent's robots. Targets are held to the joint ranges and speed limits.",
    "Timing: the match runs at real speed and never waits for the agent; a command acts at the next 20 ms step; a match takes about 15 minutes.",
    "Rules: Little League Majors over MLB rules, five robots a side on a Little League diamond, two innings, a half-inning ends at 3 outs or at the batting side's 5th run.",
-   "Before the first pitch: 2 hours of preparation with a full practice copy of the match world, a practice opponent and a GPU training kit (half an RTX PRO 6000)."
+   "Before the first pitch: 2 hours of preparation with a full practice copy of the match world, the practice player and half an RTX PRO 6000 GPU."
   ]
  }
 }

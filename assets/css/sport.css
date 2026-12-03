@@ -480,3 +480,16 @@ html[data-kc="v3"]:not([data-theme="light"]) .lg[data-lg="Kimi 3.1 Pro"] i{backg
 .cgrid--one{grid-template-columns:minmax(0,820px)}
 .ab-c--solo{margin-top:clamp(16px,2vw,28px)}
 .ab-c--solo .cr-rule{max-width:820px}
+/* Rules (Chi 12-03): summary in view, the rest folded */
+.sp-rules{padding:clamp(28px,4vw,48px) 0 0}
+.rules-sum{max-width:820px;font-size:clamp(16px,1.25vw,19px);line-height:1.5;color:var(--fg);margin:10px 0 6px}
+.rules-dl{display:grid;gap:12px;margin:14px 0 0;max-width:860px}
+.rules-dl>div{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;padding-top:12px;border-top:1px solid var(--hair)}
+.rules-dl dt{font:500 12px/1.4 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg-3)}
+.rules-dl dd{font-size:15px;line-height:1.55;color:var(--fg-2);margin:0}
+.rules-dl ul{margin:0;padding-left:18px}.rules-dl li{margin:2px 0}
+@media (max-width:700px){.rules-dl>div{grid-template-columns:1fr;gap:4px}}
+.rules-src{max-width:860px;font-size:15px;line-height:1.5;color:var(--fg-2);margin:0 0 6px}
+/* the way back at the end of a sport page (Chi 12-03): one "All sports" button, the home section-exit style */
+.sp-end{padding-top:clamp(40px,6vw,72px);padding-bottom:clamp(56px,8vw,96px)}
+.sp-end .btn.hfz-all{margin:0}

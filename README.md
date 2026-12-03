@@ -29,6 +29,7 @@ python3 build.py                  # build only, into ./dist
 | `assets/css/site.css`, `story.css` | Design tokens (night and day themes) and components |
 | `assets/js/site.js`, `home.js` | Interactions; every page also reads fine without JavaScript |
 | `assets/media/` | Web clips (720p), posters, stills; `release/full/` holds the 1440p versions used for HD |
+| `assets/media/release/film/` | The promo film's web copy `eo-film.mp4` (H.264 + AAC, 1920x1080, faststart, <= 50 MB) and poster `eo-film.jpg` (<= 300 KB); the hero's Film entry appears when site.json `film.show` is true, and the build checks both files |
 | `assets/icons/`, `assets/models/` | Sport pictograms; model logos (see `assets/models/SOURCE.txt`) |
 | `tools/fetch_media.py` | Pulls any media file named in `data/` that is not in `assets/media/` yet (campus network or VPN) |
 
