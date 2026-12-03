@@ -58,6 +58,12 @@ def build(base: str | None = None) -> int:
     import boards  # noqa: PLC0415
     importlib.reload(boards)
     importlib.reload(medals)
+    import openrank  # noqa: PLC0415
+    import paperfigs  # noqa: PLC0415
+    importlib.reload(paperfigs)
+    import findings  # noqa: PLC0415
+    importlib.reload(findings)
+    importlib.reload(openrank)
     importlib.reload(howboard)
     importlib.reload(home)
     import sport  # noqa: PLC0415
@@ -74,24 +80,54 @@ def build(base: str | None = None) -> int:
     cfg["_v"] = h.hexdigest()[:10]
     if os.environ.get("EO_KIMI_CHART"):  # preview variants of the dark-theme Kimi chart line (v1 / v2 / v3)
         cfg["kimi_chart"] = os.environ["EO_KIMI_CHART"]
+    if os.environ.get("EO_PREVIEW_MAXQ"):  # preview builds: the largest file of every video and still (src/maxq.py)
+        cfg["preview_max_quality"] = os.environ["EO_PREVIEW_MAXQ"]
     for k in ("replay_base", "highlight_base"):  # a preview build can point the player at local copies
         if os.environ.get(f"EO_{k.upper()}"):
             cfg[k] = os.environ[f"EO_{k.upper()}"]
     site = layout.Site(cfg, load("data/sports.json")["sports"], load("data/models.json")["models"],
                 load("data/media.json"), load("data/results.json"))
     medals.apply_exhibition(site)  # exhibition sports (data/exhibition.json) leave the medal tables and win rates
+    import clseries  # noqa: PLC0415
+    importlib.reload(clseries)
+    clseries.apply_news(site)  # site.json cl_home_news: one dated What's new item for the Continual Wheeled Soccer run
+    paper_check(site)
+    film_check(site)
 
-    out = [home.home(site), pages.sports_index(site), pages.match(site), pages.competitions(site),
-           pages.results(site), pages.watch(site), pages.not_found(site)]
+    # /match/ and /competitions/ (old pages, no links left, outdated text; SITECL 12-02) redirect via site.json redirects
+    out = [home.home(site), pages.sports_index(site), pages.results(site), pages.watch(site), pages.not_found(site)]
     out += [pages.sport_page(site, i) for i in range(len(site.sports))]
+    out += [findings.findings_page(site), home.news_page(site)]
+    import paperfig  # noqa: PLC0415
+    hw = paperfig.how_page(site)  # the paper's Figure 3 on its own page (site.json paper_fig3 = t*-p2)
+    if hw:
+        out.append(hw)
+    import platpage  # noqa: PLC0415
+    importlib.reload(platpage)
+    pp = platpage.platform_page(site)  # the Platform page (site.json platform_page)
+    if pp:
+        out.append(pp)
 
     if DIST.exists():
         shutil.rmtree(DIST)
+    import homelayout  # noqa: PLC0415
+    if homelayout.vocab_on(site):  # the site's words on every page (home layout variants, site.json vocab "site")
+        out = [(p, homelayout.vocab(h)) for p, h in out]
+    import maxq  # noqa: PLC0415
+    if maxq.on(cfg):  # preview only: every page asks for the largest files; /hd-check/ lists them
+        mlog: dict = {}
+        out = [(p, maxq.rewrite(h, mlog)) for p, h in out]
+        out.append(maxq.check_page(site, out, mlog))
+    elif maxq.hd_only(cfg):  # production (Chi 12-03): HD for everyone, 720p kept only as decode-error fallback
+        mlog = {}
+        out = [(p, maxq.rewrite(h, mlog, keep_fallback=True)) for p, h in out]
     for path, html in out:
         target = DIST / path if path.endswith(".html") else DIST / path / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(html, encoding="utf-8")
     shutil.copytree(ROOT / "assets", DIST / "assets", ignore=shutil.ignore_patterns("icons"))
+    if maxq.hd_only(cfg):  # ship only the media the pages name (old spans, stills, film rungs and test files stay in the repo)
+        prune_media(out)
     if (ROOT / "data/timelines").is_dir():  # match timelines for the replay player's scoreboard overlay
         shutil.copytree(ROOT / "data/timelines", DIST / "timelines")
     for old, new in cfg.get("redirects", {}).items():  # old URLs keep working
@@ -103,9 +139,68 @@ def build(base: str | None = None) -> int:
         page.write_text(f'<!doctype html><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="{target}">'
                         f'<script>location.replace("{target}"+location.hash)</script>'
                         f'<meta http-equiv="refresh" content="0; url={target}"><a href="{target}">Moved here</a>\n', encoding="utf-8")
+    if (ROOT / "favicon.ico").is_file():  # browsers ask the site root for /favicon.ico (16/32/48 px)
+        shutil.copy(ROOT / "favicon.ico", DIST / "favicon.ico")
+    (DIST / "robots.txt").write_text("User-agent: *\nAllow: /\n", encoding="utf-8")  # every page may be indexed
     if (ROOT / "CNAME").is_file():  # custom domain for GitHub Pages
         shutil.copy(ROOT / "CNAME", DIST / "CNAME")
     return len(out)
+
+
+def paper_check(site) -> None:
+    """The paper edition's medal tables must equal the paper's (data/paper_edition.json expect_*): stop the build otherwise."""
+    exp = medals.paper(site)
+    got_e = {r["model"]: [r["gold"], r["silver"], r["bronze"]] for r in medals.episodic_medals(site)["table"]}
+    got_c = {r["model"]: [r["gold"], r["silver"], r["bronze"]] for r in site.results.get("medal_table", [])}
+    for name, want, got in (("Episodic", exp.get("expect_episodic_medals"), got_e), ("Continual", exp.get("expect_continual_medals"), got_c)):
+        if want and want != {k: v for k, v in got.items() if k in want}:
+            raise SystemExit(f"{name} medal table differs from the paper: site {got} v paper {want}")
+
+
+FILM_MAX_MB = 95        # the film in the site repo (GitHub refuses files over 100 MB; 12-03: 1080p 2-pass at ~91 MB)
+POSTER_MAX_KB = 300
+
+
+def prune_media(out) -> None:
+    """Delete from DIST/assets/media every file no page, script or stylesheet names (production with media_hd_only)."""
+    import re as _re  # noqa: PLC0415
+    texts = [h for _, h in out] + [p.read_text(encoding="utf-8", errors="ignore") for p in (DIST / "assets").rglob("*")
+                                   if p.suffix in (".js", ".css") and "/media/" not in str(p)]
+    used = set()
+    for t in texts:
+        used |= set(_re.findall(r'assets/media/([A-Za-z0-9_./@%-]+?\.(?:mp4|jpg|jpeg|png|webp|svg|vtt|json|webm))', t))
+    media = DIST / "assets" / "media"
+    gone = 0
+    for p in sorted(media.rglob("*")):
+        if p.is_file() and str(p.relative_to(media)) not in used:
+            gone += p.stat().st_size
+            p.unlink()
+    print(f"media: {len(used)} files named by the pages; {gone / 1e6:.0f} MB of unnamed files left out of the build")
+
+
+def film_check(site) -> None:
+    """site.json film.show = true needs the web copy and its poster in assets/media (film.src / film.poster): present,
+    MP4 with the index at the front (faststart, so playback starts before the whole file is loaded), <= 50 MB, poster
+    <= 300 KB. Stops the build otherwise; with film.show false nothing is checked and the hero has no Film entry."""
+    f = home.film_cfg(site)
+    if not f.get("show") or str(f.get("src") or "").startswith("http"):
+        return
+    if not f.get("src"):
+        raise SystemExit("film.show is on but film.src is empty")
+    path = ROOT / ("assets/media" + f["src"])
+    if not path.is_file():
+        raise SystemExit(f"film.show is on but the film is missing: {path.relative_to(ROOT)}")
+    mb = path.stat().st_size / 1e6
+    if mb > FILM_MAX_MB:
+        raise SystemExit(f"film web copy is {mb:.1f} MB (limit {FILM_MAX_MB} MB): re-encode it")
+    head = path.open("rb").read(1 << 16)
+    moov, mdat = head.find(b"moov"), head.find(b"mdat")
+    if moov < 0 or (0 <= mdat < moov):
+        raise SystemExit("film web copy is not faststart (moov after mdat): re-encode with -movflags +faststart")
+    if f.get("poster"):
+        pp = ROOT / ("assets/media" + f["poster"])
+        if not pp.is_file() or pp.stat().st_size > POSTER_MAX_KB * 1024:
+            raise SystemExit(f"film poster missing or over {POSTER_MAX_KB} KB: {pp.relative_to(ROOT)}")
 
 
 def mtime() -> float:

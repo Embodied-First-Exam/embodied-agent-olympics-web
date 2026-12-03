@@ -1,0 +1,126 @@
+{
+ "rows": [
+  {
+   "name": "Fable 5.2",
+   "colour": "#e274ab",
+   "marker": "pentagon",
+   "n": 66,
+   "pp": 61,
+   "self_or_none": 3,
+   "none": 2,
+   "init": 60,
+   "init_ex": 37,
+   "play": 142,
+   "play_ex": 21
+  },
+  {
+   "name": "Astra",
+   "colour": "#0072b2",
+   "marker": "square",
+   "n": 70,
+   "pp": 58,
+   "self_or_none": 9,
+   "none": 3,
+   "init": 68,
+   "init_ex": 32,
+   "play": 243,
+   "play_ex": 14
+  },
+  {
+   "name": "Opus 5.5",
+   "colour": "#d55e00",
+   "marker": "circle",
+   "n": 67,
+   "pp": 66,
+   "self_or_none": 1,
+   "none": 0,
+   "init": 64,
+   "init_ex": 36,
+   "play": 217,
+   "play_ex": 23
+  },
+  {
+   "name": "Gemini",
+   "colour": "#009e73",
+   "marker": "up",
+   "n": 66,
+   "pp": 30,
+   "self_or_none": 3,
+   "none": 33,
+   "init": 55,
+   "init_ex": 3,
+   "play": 196,
+   "play_ex": 1
+  },
+  {
+   "name": "Kimi",
+   "colour": "#e69f00",
+   "marker": "down",
+   "n": 70,
+   "pp": 61,
+   "self_or_none": 7,
+   "none": 2,
+   "init": 67,
+   "init_ex": 32,
+   "play": 360,
+   "play_ex": 8
+  },
+  {
+   "name": "DeepSeek",
+   "colour": "#56b4e9",
+   "marker": "diamond",
+   "n": 69,
+   "pp": 30,
+   "self_or_none": 26,
+   "none": 13,
+   "init": 66,
+   "init_ex": 27,
+   "play": 264,
+   "play_ex": 26
+  },
+  {
+   "name": "GLM",
+   "colour": "#913e20",
+   "marker": "cross",
+   "n": 70,
+   "pp": 21,
+   "self_or_none": 26,
+   "none": 23,
+   "init": 60,
+   "init_ex": 18,
+   "play": 209,
+   "play_ex": 26
+  }
+ ],
+ "funnel": [
+  [
+   "GPU seat-matches",
+   447
+  ],
+  [
+   "PPO training script",
+   249
+  ],
+  [
+   "trained policy fielded",
+   216
+  ]
+ ],
+ "read": {
+  "n": 54,
+  "fielded": 46,
+  "works": 15,
+  "part": 19,
+  "fails": 4,
+  "other": 8
+ },
+ "all": {
+  "n": 478,
+  "practises": 402,
+  "pp": 327,
+  "init": 440,
+  "init_ex": 185,
+  "play": 1631,
+  "play_ex": 119
+ }
+}

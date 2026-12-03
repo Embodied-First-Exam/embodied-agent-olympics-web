@@ -1058,81 +1058,80 @@
     "standings": [
      {
       "rank": 1,
-      "model": "Claude Opus 5.5",
-      "played": 5,
-      "won": 5,
+      "model": "Claude Fable 5.2",
+      "won": 6,
       "drawn": 0,
       "lost": 0,
-      "points": 15,
-      "for": 30,
-      "against": 3,
-      "diff": 27,
-      "note": "5-0-0, score 30:3"
+      "for": 49,
+      "against": 2,
+      "diff": 47,
+      "points": 18
      },
      {
       "rank": 2,
-      "model": "Gemini 4 Argon",
-      "played": 5,
+      "model": "Claude Opus 5.5",
       "won": 4,
-      "drawn": 0,
+      "drawn": 1,
       "lost": 1,
-      "points": 12,
-      "for": 30,
-      "against": 6,
-      "diff": 24,
-      "note": "4-0-1, score 30:6"
-     },
-     {
-      "rank": 3,
-      "model": "GPT-6 Astra",
-      "played": 5,
-      "won": 3,
-      "drawn": 0,
-      "lost": 2,
-      "points": 9,
       "for": 30,
       "against": 7,
       "diff": 23,
-      "note": "3-0-2, score 30:7"
+      "points": 13
+     },
+     {
+      "rank": 3,
+      "model": "Gemini 4 Argon",
+      "won": 4,
+      "drawn": 1,
+      "lost": 1,
+      "for": 31,
+      "against": 15,
+      "diff": 16,
+      "points": 13
      },
      {
       "rank": 4,
-      "model": "GLM 5.3 Flash",
-      "played": 5,
-      "won": 1,
+      "model": "GPT-6 Astra",
+      "won": 3,
       "drawn": 0,
-      "lost": 4,
-      "points": 3,
-      "for": 0,
-      "against": 23,
-      "diff": -23,
-      "note": "1-0-4, score 0:23"
+      "lost": 3,
+      "for": 31,
+      "against": 13,
+      "diff": 18,
+      "points": 9
      },
      {
       "rank": 5,
-      "model": "Kimi 3.1 Pro",
-      "played": 5,
-      "won": 1,
-      "drawn": 0,
+      "model": "GLM 5.3 Flash",
+      "won": 0,
+      "drawn": 2,
       "lost": 4,
-      "points": 3,
       "for": 0,
-      "against": 25,
-      "diff": -25,
-      "note": "1-0-4, score 0:25"
+      "against": 33,
+      "diff": -33,
+      "points": 2
      },
      {
       "rank": 6,
-      "model": "DeepSeek V4.1 Flash",
-      "played": 5,
-      "won": 1,
-      "drawn": 0,
+      "model": "Kimi 3.1 Pro",
+      "won": 0,
+      "drawn": 2,
       "lost": 4,
-      "points": 3,
       "for": 0,
-      "against": 26,
-      "diff": -26,
-      "note": "1-0-4, score 0:26"
+      "against": 35,
+      "diff": -35,
+      "points": 2
+     },
+     {
+      "rank": 7,
+      "model": "DeepSeek V4.1 Flash",
+      "won": 0,
+      "drawn": 2,
+      "lost": 4,
+      "for": 0,
+      "against": 36,
+      "diff": -36,
+      "points": 2
      }
     ],
     "matches": [
@@ -1213,9 +1212,9 @@
         ]
        }
       ],
-      "winner": "Claude Opus 5.5",
-      "decided_by": "shootout",
-      "note": "Level; penalty shoot-out 2:1",
+      "winner": null,
+      "decided_by": "draw",
+      "note": "Level: a draw on this board (the shoot-out played does not count)",
       "shootout": {
        "Claude Opus 5.5": 2,
        "Gemini 4 Argon": 1
@@ -1584,9 +1583,9 @@
         ]
        }
       ],
-      "winner": "GLM 5.3 Flash",
-      "decided_by": "sudden_death",
-      "note": "Level; penalty shoot-out 3:2",
+      "winner": null,
+      "decided_by": "draw",
+      "note": "Level: a draw on this board (the shoot-out played does not count)",
       "shootout": {
        "GLM 5.3 Flash": 3,
        "DeepSeek V4.1 Flash": 2
@@ -1633,9 +1632,9 @@
         ]
        }
       ],
-      "winner": "Kimi 3.1 Pro",
-      "decided_by": "shootout",
-      "note": "Level; penalty shoot-out 2:0",
+      "winner": null,
+      "decided_by": "draw",
+      "note": "Level: a draw on this board (the shoot-out played does not count)",
       "shootout": {
        "Kimi 3.1 Pro": 2,
        "GLM 5.3 Flash": 0
@@ -1682,9 +1681,9 @@
         ]
        }
       ],
-      "winner": "DeepSeek V4.1 Flash",
-      "decided_by": "shootout",
-      "note": "Level; penalty shoot-out 1:0",
+      "winner": null,
+      "decided_by": "draw",
+      "note": "Level: a draw on this board (the shoot-out played does not count)",
       "shootout": {
        "DeepSeek V4.1 Flash": 1,
        "Kimi 3.1 Pro": 0
@@ -1699,6 +1698,234 @@
        "highlight": false
       },
       "status": "resolved"
+     },
+     {
+      "id": "HSTF-F01",
+      "labels": {
+       "order": 1,
+       "pair": "opus vs fable52-cc322",
+       "seed_index": 1
+      },
+      "sides": [
+       {
+        "seat": "A",
+        "entrant": "opus",
+        "model": "Claude Opus 5.5",
+        "score": 0,
+        "seats": [
+         "A1",
+         "A2",
+         "A3"
+        ]
+       },
+       {
+        "seat": "B",
+        "entrant": "fable52-cc322",
+        "model": "Claude Fable 5.2",
+        "score": 4,
+        "seats": [
+         "B1",
+         "B2",
+         "B3"
+        ]
+       }
+      ],
+      "shootout": null,
+      "replay": null,
+      "note": null,
+      "status": "resolved",
+      "winner": "Claude Fable 5.2",
+      "decided_by": "goals"
+     },
+     {
+      "id": "HSTF-F02",
+      "labels": {
+       "order": 1,
+       "pair": "astra-sub vs fable52-cc322",
+       "seed_index": 1
+      },
+      "sides": [
+       {
+        "seat": "A",
+        "entrant": "astra-sub",
+        "model": "GPT-6 Astra",
+        "score": 1,
+        "seats": [
+         "A1",
+         "A2",
+         "A3"
+        ]
+       },
+       {
+        "seat": "B",
+        "entrant": "fable52-cc322",
+        "model": "Claude Fable 5.2",
+        "score": 6,
+        "seats": [
+         "B1",
+         "B2",
+         "B3"
+        ]
+       }
+      ],
+      "shootout": null,
+      "replay": null,
+      "note": null,
+      "status": "resolved",
+      "winner": "Claude Fable 5.2",
+      "decided_by": "goals"
+     },
+     {
+      "id": "HSTF-F03",
+      "labels": {
+       "order": 1,
+       "pair": "gemini vs fable52-cc322",
+       "seed_index": 1
+      },
+      "sides": [
+       {
+        "seat": "A",
+        "entrant": "gemini",
+        "model": "Gemini 4 Argon",
+        "score": 1,
+        "seats": [
+         "A1",
+         "A2",
+         "A3"
+        ]
+       },
+       {
+        "seat": "B",
+        "entrant": "fable52-cc322",
+        "model": "Claude Fable 5.2",
+        "score": 9,
+        "seats": [
+         "B1",
+         "B2",
+         "B3"
+        ]
+       }
+      ],
+      "shootout": null,
+      "replay": null,
+      "note": null,
+      "status": "resolved",
+      "winner": "Claude Fable 5.2",
+      "decided_by": "goals"
+     },
+     {
+      "id": "HSTF-F04",
+      "labels": {
+       "order": 1,
+       "pair": "fable52-cc322 vs kimi",
+       "seed_index": 1
+      },
+      "sides": [
+       {
+        "seat": "A",
+        "entrant": "fable52-cc322",
+        "model": "Claude Fable 5.2",
+        "score": 10,
+        "seats": [
+         "A1",
+         "A2",
+         "A3"
+        ]
+       },
+       {
+        "seat": "B",
+        "entrant": "kimi",
+        "model": "Kimi 3.1 Pro",
+        "score": 0,
+        "seats": [
+         "B1",
+         "B2",
+         "B3"
+        ]
+       }
+      ],
+      "shootout": null,
+      "replay": null,
+      "note": null,
+      "status": "resolved",
+      "winner": "Claude Fable 5.2",
+      "decided_by": "goals"
+     },
+     {
+      "id": "HSTF-F05",
+      "labels": {
+       "order": 1,
+       "pair": "fable52-cc322 vs deepseek-flash-sh",
+       "seed_index": 1
+      },
+      "sides": [
+       {
+        "seat": "A",
+        "entrant": "fable52-cc322",
+        "model": "Claude Fable 5.2",
+        "score": 10,
+        "seats": [
+         "A1",
+         "A2",
+         "A3"
+        ]
+       },
+       {
+        "seat": "B",
+        "entrant": "deepseek-flash-sh",
+        "model": "DeepSeek V4.1 Flash",
+        "score": 0,
+        "seats": [
+         "B1",
+         "B2",
+         "B3"
+        ]
+       }
+      ],
+      "shootout": null,
+      "replay": null,
+      "note": null,
+      "status": "resolved",
+      "winner": "Claude Fable 5.2",
+      "decided_by": "goals"
+     },
+     {
+      "id": "HSTF-F06",
+      "labels": {
+       "order": 1,
+       "pair": "fable52-cc322 vs glm-flash-sh",
+       "seed_index": 1
+      },
+      "sides": [
+       {
+        "seat": "A",
+        "entrant": "fable52-cc322",
+        "model": "Claude Fable 5.2",
+        "score": 10,
+        "seats": [
+         "A1",
+         "A2",
+         "A3"
+        ]
+       },
+       {
+        "seat": "B",
+        "entrant": "glm-flash-sh",
+        "model": "GLM 5.3 Flash",
+        "score": 0,
+        "seats": [
+         "B1",
+         "B2",
+         "B3"
+        ]
+       }
+      ],
+      "shootout": null,
+      "replay": null,
+      "note": null,
+      "status": "resolved",
+      "winner": "Claude Fable 5.2",
+      "decided_by": "goals"
      },
      {
       "id": "HSTQ-F03",
@@ -1848,52 +2075,27 @@
       "status": "resolved"
      }
     ],
-    "rule": "Win 3, draw 1, loss 0; ties by score difference, then head to head."
+    "rule": "Win 3, draw 1, loss 0; a level match is a draw; ties by score difference. As in the paper."
    }
   ],
-  "played": 15,
+  "played": 21,
   "pending": 0,
   "knockout_planned": false,
   "ranking": [
-   {
-    "rank": 1,
-    "model": "Claude Opus 5.5",
-    "note": "5-0-0, score 30:3"
-   },
-   {
-    "rank": 2,
-    "model": "Gemini 4 Argon",
-    "note": "4-0-1, score 30:6"
-   },
-   {
-    "rank": 3,
-    "model": "GPT-6 Astra",
-    "note": "3-0-2, score 30:7"
-   },
-   {
-    "rank": 4,
-    "model": "GLM 5.3 Flash",
-    "note": "1-0-4, score 0:23"
-   },
-   {
-    "rank": 5,
-    "model": "Kimi 3.1 Pro",
-    "note": "1-0-4, score 0:25"
-   },
-   {
-    "rank": 6,
-    "model": "DeepSeek V4.1 Flash",
-    "note": "1-0-4, score 0:26"
-   }
+   "Claude Fable 5.2",
+   "Claude Opus 5.5",
+   "Gemini 4 Argon",
+   "GPT-6 Astra",
+   "GLM 5.3 Flash",
+   "Kimi 3.1 Pro",
+   "DeepSeek V4.1 Flash"
   ],
   "notes": [],
   "as_of": "2026-11-09T11:55:56Z",
   "board": "rel-soccer-hsl-team-arena",
   "complete": true,
   "status_line": "Complete",
-  "did_not_enter": [
-   "Claude Fable 5.2"
-  ]
+  "did_not_enter": []
  },
  "agents": {
   "per_model": {
@@ -3385,7 +3587,7 @@
    "Commands: a row of 23 joint targets for the next 20 ms step, a plan of up to 50 rows (one second), or hold the current row. Targets are clipped to the joint ranges, then a fixed PD controller runs every 5 ms behind a 20 ms actuator delay, then the motor limits apply.",
    "Timing: the match runs at real speed and never waits; a command acts at the next 20 ms step; a match lasts about 30 minutes.",
    "No ready-made skills: balance, walking, kicking and standing up are built by the agent. A fallen robot returns to play only after it gets up by itself.",
-   "Before kick-off: 2 hours of preparation per agent with a full practice copy of the match world, a practice opponent and its own GPU (half an RTX PRO 6000)."
+   "Before kick-off: 2 hours of preparation per agent with a full practice copy of the match world, the practice player and its own GPU (half an RTX PRO 6000)."
   ]
  }
 }

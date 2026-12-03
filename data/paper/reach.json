@@ -1,0 +1,78 @@
+{
+ "about": "Reach (panel e of F_physical): share of the balls beyond standing reach that the robot gets to, badminton, k of n balls per player.",
+ "badminton_g1": {
+  "definition": "n = legal incoming shuttles whose hittable path (live, own half, height 0.15-2.6 m) stays farther than R from the pelvis frozen at the opponent's hit (d_start > R); k = those where the actual pelvis came within R of the shuttle (d_now <= R). R = p95 of pelvis-to-shuttle distance at all racket contacts.",
+  "R_m": 1.0754,
+  "players": {
+   "deepseek-flash-sh": {
+    "k": 0,
+    "n": 12,
+    "pct": 0.0,
+    "wilson95": [
+     0.0,
+     24.2
+    ]
+   },
+   "practice_player": {
+    "k": 112,
+    "n": 116,
+    "pct": 96.6,
+    "wilson95": [
+     91.5,
+     98.7
+    ]
+   },
+   "kimi": {
+    "k": 9,
+    "n": 44,
+    "pct": 20.5,
+    "wilson95": [
+     11.2,
+     34.5
+    ]
+   },
+   "glm-flash-sh": {
+    "k": 0,
+    "n": 0,
+    "pct": null,
+    "wilson95": null
+   },
+   "astra-sub": {
+    "k": 5,
+    "n": 142,
+    "pct": 3.5,
+    "wilson95": [
+     1.5,
+     8.0
+    ]
+   },
+   "opus": {
+    "k": 3,
+    "n": 72,
+    "pct": 4.2,
+    "wilson95": [
+     1.4,
+     11.5
+    ]
+   },
+   "fable": {
+    "k": 2,
+    "n": 166,
+    "pct": 1.2,
+    "wilson95": [
+     0.3,
+     4.3
+    ]
+   },
+   "gemini": {
+    "k": 0,
+    "n": 25,
+    "pct": 0.0,
+    "wilson95": [
+     0.0,
+     13.3
+    ]
+   }
+  }
+ }
+}

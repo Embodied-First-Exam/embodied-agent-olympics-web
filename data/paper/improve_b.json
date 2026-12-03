@@ -1,0 +1,141 @@
+{
+ "about": "Paper Figure 'Self-improvement over a season and against the champion software', panel b (fig/F_improve.pdf): score of the version each series agent saves after each match against the champion software, eight offline games per version, mean with 95 % percentile bootstrap interval. Values from the paper's own figure code (arxiv/figure_scripts/series1130/F_improve.py + lib.py Table.mean_ci, branch arxiv/consistency-1202 f28ebc1) on the released offline games; no new computation.",
+ "agents": [
+  {
+   "name": "GPT-6.2 Astra",
+   "key": "gpt62",
+   "v": [
+    [
+     0.062,
+     0.0,
+     0.188
+    ],
+    [
+     0.125,
+     0.0,
+     0.375
+    ],
+    [
+     0.062,
+     0.0,
+     0.188
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.062,
+     0.0,
+     0.188
+    ],
+    [
+     0.25,
+     0.0,
+     0.625
+    ],
+    [
+     0.5,
+     0.188,
+     0.812
+    ]
+   ]
+  },
+  {
+   "name": "Claude Fable 5.2",
+   "key": "fable52",
+   "v": [
+    [
+     0.188,
+     0.062,
+     0.375
+    ],
+    [
+     0.188,
+     0.0,
+     0.438
+    ],
+    [
+     0.125,
+     0.0,
+     0.312
+    ],
+    [
+     0.125,
+     0.0,
+     0.312
+    ],
+    [
+     0.312,
+     0.125,
+     0.438
+    ],
+    [
+     0.375,
+     0.125,
+     0.625
+    ],
+    [
+     0.25,
+     0.062,
+     0.438
+    ]
+   ]
+  },
+  {
+   "name": "Gemini 4 Carbon",
+   "key": "carbon",
+   "v": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.062,
+     0.0,
+     0.188
+    ],
+    [
+     0.25,
+     0.0,
+     0.625
+    ],
+    [
+     0.062,
+     0.0,
+     0.188
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.125,
+     0.0,
+     0.312
+    ],
+    [
+     0.062,
+     0.0,
+     0.188
+    ]
+   ]
+  }
+ ],
+ "live_gpt62": {
+  "_note": "GPT-6.2 Astra's seven live matches against the champion software (the paper's series; Fig. 'GPT-6.2 Astra against the champion software', top; text: loses five, then wins 2:0 and 4:1). From the official board, with-series-feed run.",
+  "scores": [
+   "0:6",
+   "0:6",
+   "1:3",
+   "0:4",
+   "1:4",
+   "2:0",
+   "4:1"
+  ],
+  "results": "LLLLLWW"
+ }
+}

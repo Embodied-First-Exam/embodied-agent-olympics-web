@@ -37,7 +37,9 @@ def media_paths() -> set[str]:
         walk(json.loads((ROOT / f).read_text(encoding="utf-8")))
     for f in (ROOT / "src").glob("*.py"):  # literal media paths in the templates
         found |= set(re.findall(r'"(/eo/[^"]+\.(?:jpg|png|mp4))"', f.read_text(encoding="utf-8")))
-    return {p for p in found if not p.startswith("/exam-media/masters/")}
+    # f-string templates in the source (e.g. "/eo/media/hero/{id}_{in}-{out}.mp4") are not files: the hero spans and
+    # stills they name come from site.json hero_playlist (checked by the build itself)
+    return {p for p in found if not p.startswith("/exam-media/masters/") and "{" not in p}
 
 
 def main() -> int:

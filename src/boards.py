@@ -76,9 +76,7 @@ def sport_card(site: Site, s: dict, rows: list, unit: str, href: str | None = No
     disc = {1: "g", 2: "s", 3: "b"}
     items = []
     for rank, name, v, label in rows:
-        m = by.get(name)
-        if not m:
-            continue
+        m = by.get(name) or {"name": name, "colour": "var(--neutral-mark)"}  # an entrant of an extended board only
         w = max(0.0, min(1.0, (v or 0) / top)) if isinstance(v, (int, float)) else 0
         r = (f'<i class="mdisc mdisc--{disc[rank]}"></i>' if medals and rank in disc else f'<span class="bc-r">{E(str(rank))}</span>')
         items.append(

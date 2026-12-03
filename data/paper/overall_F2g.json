@@ -1,0 +1,645 @@
+{
+ "about": "Overall results (F2g): medal boards by sport and Bradley-Terry Elo per format. Derived tables only.",
+ "assign": [
+  {
+   "id": "sprint_g1",
+   "format": "solo"
+  },
+  {
+   "id": "hurdles_g1",
+   "format": "solo"
+  },
+  {
+   "id": "javelin_g1",
+   "format": "solo"
+  },
+  {
+   "id": "stuntcar",
+   "format": "solo"
+  },
+  {
+   "id": "badminton_g1",
+   "format": "duel"
+  },
+  {
+   "id": "tennis_g1",
+   "format": "duel"
+  },
+  {
+   "id": "tabletennis_g1",
+   "format": "duel"
+  },
+  {
+   "id": "curling_g1",
+   "format": "duel"
+  },
+  {
+   "id": "billiards_g1",
+   "format": "duel"
+  },
+  {
+   "id": "soccer_hsl",
+   "format": "team"
+  },
+  {
+   "id": "soccer_hsl_team",
+   "format": "team"
+  },
+  {
+   "id": "soccer_ssl",
+   "format": "team"
+  },
+  {
+   "id": "beachvolleyball_g1",
+   "format": "team"
+  },
+  {
+   "id": "basketball_g1",
+   "format": "team"
+  },
+  {
+   "id": "amfootball",
+   "format": "team"
+  },
+  {
+   "id": "baseball_g1",
+   "format": "team"
+  },
+  {
+   "id": "drone",
+   "format": "race"
+  },
+  {
+   "id": "racing_full",
+   "format": "race"
+  }
+ ],
+ "ordered": [
+  "sprint_g1",
+  "hurdles_g1",
+  "javelin_g1",
+  "stuntcar",
+  "badminton_g1",
+  "tennis_g1",
+  "tabletennis_g1",
+  "curling_g1",
+  "billiards_g1",
+  "soccer_hsl",
+  "soccer_hsl_team",
+  "soccer_ssl",
+  "beachvolleyball_g1",
+  "basketball_g1",
+  "amfootball",
+  "baseball_g1",
+  "drone",
+  "racing_full"
+ ],
+ "medal_boards_total": {
+  "episodic": 16,
+  "continual": 16
+ },
+ "medal_rows": {
+  "sprint_g1|episodic": {
+   "status": "final",
+   "exhibition": false,
+   "podium": {
+    "1": "fable52-cc322",
+    "3": "opus",
+    "2": "astra-sub"
+   }
+  },
+  "hurdles_g1|episodic": {
+   "status": "final",
+   "exhibition": false,
+   "podium": {
+    "1": "fable52-cc322",
+    "2": "astra-sub",
+    "3": "gemini"
+   }
+  },
+  "javelin_g1|episodic": {
+   "status": "final",
+   "exhibition": false,
+   "podium": {
+    "2": "fable52-cc322",
+    "1": "astra-sub",
+    "3": "kimi"
+   }
+  },
+  "stuntcar|episodic": {
+   "status": "final",
+   "exhibition": false,
+   "podium": {
+    "1": "fable52-cc322",
+    "3": "opus",
+    "2": "astra-sub"
+   }
+  },
+  "badminton_g1|episodic": {
+   "status": "final",
+   "exhibition": false,
+   "podium": {
+    "1": "fable52-cc322",
+    "3": "opus",
+    "2": "astra-sub"
+   }
+  },
+  "tennis_g1|episodic": {
+   "status": "final",
+   "exhibition": true,
+   "podium": {
+    "2": "fable52-cc322",
+    "3": "opus",
+    "1": "astra-sub"
+   }
+  },
+  "tabletennis_g1|episodic": {
+   "status": "final",
+   "exhibition": false,
+   "podium": {
+    "1": "fable52-cc322",
+    "3": "opus",
+    "2": "astra-sub"
+   }
+  },
+  "baseball_g1|episodic": {
+   "status": "final",
+   "exhibition": false,
+   "podium": {
+    "1": "fable52-cc322",
+    "3": "opus",
+    "2": "astra-sub"
+   }
+  },
+  "curling_g1|episodic": {
+   "status": "final",
+   "exhibition": false,
+   "podium": {
+    "1": "fable52-cc322",
+    "2": "opus",
+    "3": "astra-sub"
+   }
+  },
+  "billiards_g1|episodic": {
+   "status": "final",
+   "exhibition": false,
+   "podium": {
+    "1": "fable52-cc322",
+    "3": "opus",
+    "2": "astra-sub"
+   }
+  },
+  "soccer_hsl|episodic": {
+   "status": "final",
+   "exhibition": false,
+   "podium": {
+    "1": "fable52-cc322",
+    "3": "opus",
+    "2": "astra-sub"
+   }
+  },
+  "soccer_hsl_team|episodic": {
+   "status": "final",
+   "exhibition": false,
+   "podium": {
+    "1": "fable52-cc322",
+    "2": "opus",
+    "3": "gemini"
+   }
+  },
+  "soccer_ssl|episodic": {
+   "status": "final",
+   "exhibition": false,
+   "podium": {
+    "1": "fable52-cc322",
+    "2": "opus",
+    "3": "gemini"
+   }
+  },
+  "beachvolleyball_g1|episodic": {
+   "status": "final",
+   "exhibition": true,
+   "podium": {
+    "2": "fable52-cc322",
+    "3": "opus",
+    "1": "astra-sub"
+   }
+  },
+  "basketball_g1|episodic": {
+   "status": "final",
+   "exhibition": false,
+   "podium": {
+    "2": "fable52-cc322",
+    "1": "astra-sub",
+    "3": "kimi"
+   }
+  },
+  "amfootball|episodic": {
+   "status": "final",
+   "exhibition": false,
+   "podium": {
+    "2": "fable52-cc322",
+    "3": "opus",
+    "1": "astra-sub"
+   }
+  },
+  "drone|episodic": {
+   "status": "final",
+   "exhibition": false,
+   "podium": {
+    "1": "astra-sub",
+    "2": "opus",
+    "3": "fable52-cc322"
+   }
+  },
+  "racing_full|episodic": {
+   "status": "final",
+   "exhibition": false,
+   "podium": {
+    "1": "fable52-cc322",
+    "2": "kimi",
+    "3": "astra-sub"
+   }
+  },
+  "sprint_g1|continual": {
+   "status": "final",
+   "exhibition": false,
+   "podium": {
+    "1": "astra-sub",
+    "2": "opus",
+    "3": "gemini"
+   }
+  },
+  "hurdles_g1|continual": {
+   "status": "final",
+   "exhibition": false,
+   "podium": {
+    "1": "astra-sub",
+    "2": "gemini",
+    "3": "opus"
+   }
+  },
+  "javelin_g1|continual": {
+   "status": "final",
+   "exhibition": false,
+   "podium": {
+    "1": "astra-sub",
+    "2": "gemini",
+    "3": "opus"
+   }
+  },
+  "stuntcar|continual": {
+   "status": "final",
+   "exhibition": false,
+   "podium": {
+    "1": "astra-sub",
+    "2": "opus",
+    "3": "gemini"
+   }
+  },
+  "badminton_g1|continual": {
+   "status": "final",
+   "exhibition": false,
+   "podium": {
+    "1": "astra-sub",
+    "2": "gemini",
+    "3": "kimi"
+   }
+  },
+  "tennis_g1|continual": {
+   "status": "final",
+   "exhibition": true,
+   "podium": {
+    "3": "astra-sub",
+    "2": "gemini",
+    "1": "kimi"
+   }
+  },
+  "tabletennis_g1|continual": {
+   "status": "final",
+   "exhibition": false,
+   "podium": {
+    "3": "opus",
+    "1": "astra-sub",
+    "2": "gemini"
+   }
+  },
+  "baseball_g1|continual": {
+   "status": "final",
+   "exhibition": false,
+   "podium": {
+    "2": "opus",
+    "1": "astra-sub",
+    "3": "deepseek-flash-sh"
+   }
+  },
+  "curling_g1|continual": {
+   "status": "final",
+   "exhibition": false,
+   "podium": {
+    "3": "astra-sub",
+    "1": "gemini",
+    "2": "kimi"
+   }
+  },
+  "billiards_g1|continual": {
+   "status": "final",
+   "exhibition": false,
+   "podium": {
+    "1": "opus",
+    "2": "astra-sub",
+    "3": "gemini"
+   }
+  },
+  "soccer_hsl|continual": {
+   "status": "final",
+   "exhibition": false,
+   "podium": {
+    "1": "opus",
+    "3": "astra-sub",
+    "2": "gemini"
+   }
+  },
+  "soccer_hsl_team|continual": {
+   "status": "final",
+   "exhibition": false,
+   "podium": {
+    "1": "opus",
+    "2": "astra-sub",
+    "3": "gemini"
+   }
+  },
+  "soccer_ssl|continual": {
+   "status": "final",
+   "exhibition": false,
+   "podium": {
+    "1": "opus",
+    "2": "astra-sub",
+    "3": "gemini"
+   }
+  },
+  "beachvolleyball_g1|continual": {
+   "status": "final",
+   "exhibition": true,
+   "podium": {
+    "1": "opus",
+    "2": "astra-sub",
+    "3": "deepseek-flash-sh"
+   }
+  },
+  "basketball_g1|continual": {
+   "status": "final",
+   "exhibition": false,
+   "podium": {
+    "2": "opus",
+    "1": "astra-sub",
+    "3": "deepseek-flash-sh"
+   }
+  },
+  "amfootball|continual": {
+   "status": "final",
+   "exhibition": false,
+   "podium": {
+    "1": "opus",
+    "2": "astra-sub",
+    "3": "kimi"
+   }
+  },
+  "drone|continual": {
+   "status": "final",
+   "exhibition": false,
+   "podium": {
+    "1": "gemini",
+    "2": "astra-sub",
+    "3": "opus"
+   }
+  },
+  "racing_full|continual": {
+   "status": "final",
+   "exhibition": false,
+   "podium": {
+    "1": "astra-sub",
+    "2": "gemini",
+    "3": "glm-flash-sh"
+   }
+  }
+ },
+ "strength_elo": {
+  "episodic": {
+   "k_of_n": [
+    210,
+    210
+   ],
+   "official_matches": 210,
+   "official": {
+    "models": {
+     "fable52-cc322": {
+      "elo": 1428.7,
+      "elo_ci": [
+       1316.6,
+       1636.5
+      ]
+     },
+     "opus": {
+      "elo": 1176.5,
+      "elo_ci": [
+       1098.7,
+       1281.3
+      ]
+     },
+     "astra-sub": {
+      "elo": 1227.3,
+      "elo_ci": [
+       1133.0,
+       1361.1
+      ]
+     },
+     "gemini": {
+      "elo": 872.2,
+      "elo_ci": [
+       750.5,
+       976.7
+      ]
+     },
+     "kimi": {
+      "elo": 901.7,
+      "elo_ci": [
+       787.7,
+       996.8
+      ]
+     },
+     "deepseek-flash-sh": {
+      "elo": 749.5,
+      "elo_ci": [
+       620.3,
+       835.1
+      ]
+     },
+     "glm-flash-sh": {
+      "elo": 644.0,
+      "elo_ci": [
+       493.2,
+       729.0
+      ]
+     }
+    }
+   },
+   "replay": {
+    "cell": {
+     "models": {
+      "fable52-cc322": {
+       "elo": 1503.8,
+       "elo_ci": [
+        1400.7,
+        1701.9
+       ]
+      },
+      "opus": {
+       "elo": 1167.0,
+       "elo_ci": [
+        1067.0,
+        1279.0
+       ]
+      },
+      "astra-sub": {
+       "elo": 1198.9,
+       "elo_ci": [
+        1111.7,
+        1303.4
+       ]
+      },
+      "gemini": {
+       "elo": 952.2,
+       "elo_ci": [
+        859.8,
+        1046.2
+       ]
+      },
+      "kimi": {
+       "elo": 845.4,
+       "elo_ci": [
+        750.9,
+        924.7
+       ]
+      },
+      "deepseek-flash-sh": {
+       "elo": 682.6,
+       "elo_ci": [
+        561.1,
+        762.0
+       ]
+      },
+      "glm-flash-sh": {
+       "elo": 650.1,
+       "elo_ci": [
+        535.6,
+        730.8
+       ]
+      }
+     }
+    }
+   }
+  },
+  "continual": {
+   "k_of_n": [
+    190,
+    190
+   ],
+   "official_matches": 190,
+   "official": {
+    "models": {
+     "opus": {
+      "elo": 1279.7,
+      "elo_ci": [
+       1197.7,
+       1410.1
+      ]
+     },
+     "astra-sub": {
+      "elo": 1346.9,
+      "elo_ci": [
+       1259.0,
+       1477.1
+      ]
+     },
+     "gemini": {
+      "elo": 1085.8,
+      "elo_ci": [
+       993.0,
+       1196.9
+      ]
+     },
+     "kimi": {
+      "elo": 879.5,
+      "elo_ci": [
+       775.1,
+       966.1
+      ]
+     },
+     "deepseek-flash-sh": {
+      "elo": 823.9,
+      "elo_ci": [
+       710.0,
+       908.8
+      ]
+     },
+     "glm-flash-sh": {
+      "elo": 584.3,
+      "elo_ci": [
+       366.0,
+       711.2
+      ]
+     }
+    }
+   },
+   "replay": {
+    "cell": {
+     "models": {
+      "opus": {
+       "elo": 1243.6,
+       "elo_ci": [
+        1172.9,
+        1335.5
+       ]
+      },
+      "astra-sub": {
+       "elo": 1281.4,
+       "elo_ci": [
+        1219.3,
+        1368.7
+       ]
+      },
+      "gemini": {
+       "elo": 1109.0,
+       "elo_ci": [
+        1036.0,
+        1191.8
+       ]
+      },
+      "kimi": {
+       "elo": 899.7,
+       "elo_ci": [
+        811.3,
+        976.8
+       ]
+      },
+      "deepseek-flash-sh": {
+       "elo": 821.0,
+       "elo_ci": [
+        730.3,
+        893.6
+       ]
+      },
+      "glm-flash-sh": {
+       "elo": 645.4,
+       "elo_ci": [
+        537.4,
+        713.1
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

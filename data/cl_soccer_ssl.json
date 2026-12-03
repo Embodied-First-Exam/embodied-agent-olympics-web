@@ -1,0 +1,219 @@
+{
+ "updated": "2026-12-02",
+ "_updated_note": "the last series on the board (S3f2, GPT-6.2 Astra v Gemini 4 Carbon) ended 2026-12-02 (coordinator log 12-02 03:22)",
+ "_note": "Continual Learning, Wheeled Soccer v1.0.1: standings of the paper's three agent-v-agent series (S1f GPT-6.2 Astra v Claude Fable 5.2, S2f Gemini 4 Carbon v Claude Fable 5.2, S3f2 GPT-6.2 Astra v Gemini 4 Carbon) and the three champion-software series (C1f-C3f); numbers from /data/eo/players_1203/continual_board_options.md, section 'With the paper's series set' (12-03, Chi); the CSI values of the paper.",
+ "release": "v1.0.1",
+ "rows": [
+  {
+   "entrant": "GPT-6.2 Astra",
+   "played": 21,
+   "of": 21,
+   "W": 10,
+   "D": 0,
+   "L": 11
+  },
+  {
+   "entrant": "Claude Fable 5.2",
+   "played": 21,
+   "of": 21,
+   "W": 10,
+   "D": 2,
+   "L": 9
+  },
+  {
+   "entrant": "Gemini 4 Carbon",
+   "played": 21,
+   "of": 21,
+   "W": 3,
+   "D": 0,
+   "L": 18
+  },
+  {
+   "entrant": "Sumatra",
+   "played": 21,
+   "of": 21,
+   "W": 17,
+   "D": 2,
+   "L": 2
+  }
+ ],
+ "csi": [
+  {
+   "agent": "GPT-6.2 Astra",
+   "v": 0.12,
+   "ci": [
+    0.08,
+    0.15
+   ],
+   "provisional": false
+  },
+  {
+   "agent": "Claude Fable 5.2",
+   "v": 0.09,
+   "ci": [
+    0.07,
+    0.13
+   ],
+   "provisional": false
+  },
+  {
+   "agent": "Gemini 4 Carbon",
+   "v": 0.07,
+   "ci": [
+    0.03,
+    0.12
+   ],
+   "provisional": false
+  }
+ ],
+ "rating": {
+  "_note": "Option A of the study, section 'With the paper's series set (S1f, S2f, S3f2)' (protocol v1.5 section 5.4, tools/openrank rating.fit_comparisons); copied, not recomputed.",
+  "rows": [
+   {
+    "entrant": "Claude Fable 5.2",
+    "elo": 1100,
+    "lo": 918,
+    "hi": 1282,
+    "range": [
+     1,
+     3
+    ],
+    "series": [
+     2,
+     0
+    ],
+    "matches": 14,
+    "W": 10,
+    "D": 0,
+    "L": 4
+   },
+   {
+    "entrant": "GPT-6.2 Astra",
+    "elo": 1034,
+    "lo": 859,
+    "hi": 1208,
+    "range": [
+     1,
+     3
+    ],
+    "series": [
+     1,
+     1
+    ],
+    "matches": 14,
+    "W": 8,
+    "D": 0,
+    "L": 6
+   },
+   {
+    "entrant": "Gemini 4 Carbon",
+    "elo": 866,
+    "lo": 675,
+    "hi": 1057,
+    "range": [
+     1,
+     3
+    ],
+    "series": [
+     0,
+     2
+    ],
+    "matches": 14,
+    "W": 3,
+    "D": 0,
+    "L": 11
+   }
+  ],
+  "note": "Three series among three agents, seven matches each. The intervals overlap: no ranking between them is established.",
+  "how": "Strength is a rating fitted with each series as one comparison (its share of the series' points), on the same scale as the Episodic board.",
+  "champion": [
+   {
+    "entrant": "GPT-6.2 Astra",
+    "W": 2,
+    "D": 0,
+    "L": 5,
+    "goals": "8:24"
+   },
+   {
+    "entrant": "Claude Fable 5.2",
+    "W": 0,
+    "D": 2,
+    "L": 5,
+    "goals": "0:11"
+   },
+   {
+    "entrant": "Gemini 4 Carbon",
+    "W": 0,
+    "D": 0,
+    "L": 7,
+    "goals": "0:18"
+   }
+  ]
+ },
+ "rating_b": {
+  "_note": "Option B of the study, section 'With the paper's series set (S1f, S2f, S3f2)': one series fit over the three agent series and the three champion-software series (Sumatra as a fourth entry); copied, not recomputed. Outside protocol v1.5 section 5.8 (the champion series are research series); a preview for Chi.",
+  "rows": [
+   {
+    "entrant": "Sumatra",
+    "elo": 1222,
+    "lo": 1015,
+    "hi": 1429,
+    "range": [
+     1,
+     3
+    ],
+    "nseries": 3,
+    "matches": 21,
+    "W": 17,
+    "D": 2,
+    "L": 2
+   },
+   {
+    "entrant": "Claude Fable 5.2",
+    "elo": 1014,
+    "lo": 842,
+    "hi": 1185,
+    "range": [
+     1,
+     4
+    ],
+    "nseries": 3,
+    "matches": 21,
+    "W": 10,
+    "D": 2,
+    "L": 9
+   },
+   {
+    "entrant": "GPT-6.2 Astra",
+    "elo": 986,
+    "lo": 815,
+    "hi": 1158,
+    "range": [
+     1,
+     4
+    ],
+    "nseries": 3,
+    "matches": 21,
+    "W": 10,
+    "D": 0,
+    "L": 11
+   },
+   {
+    "entrant": "Gemini 4 Carbon",
+    "elo": 778,
+    "lo": 571,
+    "hi": 985,
+    "range": [
+     2,
+     4
+    ],
+    "nseries": 3,
+    "matches": 21,
+    "W": 3,
+    "D": 0,
+    "L": 18
+   }
+  ],
+  "note": "Six series of seven matches; each series counts as one comparison, on the same scale as the Episodic board. The intervals overlap: only the champion software above Gemini 4 Carbon is established."
+ }
+}

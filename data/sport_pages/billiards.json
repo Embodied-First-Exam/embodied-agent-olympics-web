@@ -3551,7 +3551,7 @@
    "Nothing reaches the program during the stroke: the planned rows play out. Touching a ball with the robot, cue or bridge, no cue-ball contact within 15 s, a fall, or a cue that leaves the bridge is a foul.",
    "Timing: turn-based. Nothing moves while the agent thinks; a 2-hour chess clock runs only on its turn, and a shot more than 120 s after its previous one is a foul.",
    "Rules: WPA 8-ball, one rack, at most 60 shots each; after that, fewer balls left wins.",
-   "Before the match: 2 hours of preparation with a full practice copy of the table world and a practice opponent; the training kit runs on the CPU."
+   "Before the match: 2 hours of preparation with a full practice copy of the table world and the practice player; no GPU."
   ]
  }
 }

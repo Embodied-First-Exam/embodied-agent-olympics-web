@@ -3729,7 +3729,7 @@
    "How a command moves the robot: targets are clipped to the joint ranges, then a fixed PD controller runs every 5 ms behind a 20 ms actuator delay, then the vendor's motor torque and speed limits apply.",
    "Timing: the match runs at real speed and never waits for the agent. A command acts at the next 20 ms step; physics runs every 5 ms; a match lasts about 30 minutes.",
    "No ready-made skills: balance, walking, turning, kicking and standing up are built by the agent. A fallen robot returns to play only after it gets up by itself.",
-   "Before kick-off: 2 hours of preparation with a full practice copy of the match world, a practice opponent and a GPU training kit. Programs can be updated during the match too."
+   "Before kick-off: 2 hours of preparation with a full practice copy of the match world, the practice player and half an RTX PRO 6000 GPU. Programs can be updated during the match too."
   ]
  }
 }

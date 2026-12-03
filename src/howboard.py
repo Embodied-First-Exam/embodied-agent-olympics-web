@@ -17,12 +17,54 @@ EXAMPLE_SOLO = "stuntcar"  # the solo example board: the first match of the stun
 
 EPISODIC_WS = ("Fresh workspace: every match starts from an empty workspace. The solo sports count their first match of the "
                "medal series, which also starts from an empty workspace; its score ranks the board.")
-CONTINUOUS_WS = "One workspace per model: programs, weights and notes carry from match to match through the whole championship."
+CONTINUOUS_WS = "One workspace per model: programs, weights and notes carry from match to match through the whole season."
 EPISODIC_RULE = ("Equal points: score difference, then head to head (billiards: fewer balls left is better). Solo: higher score "
-                 "first; a no-show counts 0. Win rate and head-to-head: duel and team-duel matches only; a level match counts for "
-                 "its official winner; no-shows are left out.")
-CONTINUOUS_RULE = ("A level knockout match goes to the sport's tie-break. Win rate and head-to-head: duel and team-duel matches "
-                   "only, counted as in Episodic Learning.")
+                 "first; a no-show counts 0.")
+CONTINUOUS_RULE = "A level knockout match goes to the sport's tie-break."
+
+# Strength, Win rate and Head-to-head, per format. Every number and statement from the submitted paper: sec. 4 Metrics and
+# Checkpoint Evaluation (Historical match replay: six games, three new seeds, each in both seat orders), sec. 5.1 (order kept
+# in 20 of 21 / all 15 pairs), appendix "Pooling, intervals" (fit on the ten duel and team sports with a medal board,
+# play-offs included; 95 % percentile bootstrap over whole matches or six-game cells) and "Replay coverage" (162 of 210 /
+# 156 of 190 matches; 926 / 907 games; all six count in 146 / 145). Counts: data/paper/overall_F2g.json (official matches)
+# and data/paper/replay_coverage.json (replay games, tools/replay_coverage.py).
+FIT = ("A Bradley–Terry rating on an Elo scale, where 1000 is the average entrant, fitted on the {n} official matches of the ten "
+       "duel and team sports with a medal board{po}; the solo and race sports do not enter. The dot, the bar and the numbers "
+       "beside them are this official fit: its rating and its 95 % bootstrap interval over matches. ")
+TICK = {"official": "The tick is the rating of the same fit on match replays, drawn without its interval. ",
+        "both": ("The tick and the thin line under the bar are the same fit on match replays: its rating and its 95 % bootstrap "
+                 "interval over replayed matches. ")}
+REPLAY = ("A match replay is part of Checkpoint Evaluation: the two final programs of an official match play six games on three "
+          "new seeds, each in both seat orders, restarted from their saved copies without model access. The replay fit counts "
+          "{g:,} games from {k} of the {n} matches; all six count in {six} of them. ")
+ORDER = {"episodic": ("Where dot and tick agree, the order holds when the saved programs play again: the replays keep the order "
+                      "of 20 of the 21 pairs of agents; the exception, Kimi and Gemini, has overlapping intervals."),
+         "continuous": ("Where dot and tick agree, the order holds when the saved programs play again: the replays keep the order "
+                        "of all 15 pairs of agents.")}
+
+
+def strength_text(key: str, n, cov: dict, ci: str) -> str:
+    po = ", play-offs included" if key == "continuous" else ""
+    rep = REPLAY.format(g=cov["replay_games"], k=cov["matches_with_replays"], n=n, six=cov["matches_all_six"]) if cov else ""
+    return FIT.format(n=n, po=po) + TICK[ci] + rep + ORDER[key]
+
+
+WINRATE = ("Matches won out of matches played, over this format's duel and team matches (W–L–D: wins, losses, draws). A level "
+           "match counts for its official winner; no-shows are left out. On the Leaderboard page.")
+H2H = ("Each cell: the row agent's win % and its wins and losses (and draws) against the column agent, over their duel and "
+       "team matches in this format; the last column is its record against all opponents. A sport filter narrows it to one "
+       "sport.")
+
+
+def parts(site: Site, key: str) -> str:
+    """The Strength, Win rate and Head-to-head parts of 'How this board is made' (Chi 11-26)."""
+    import paperfigs  # noqa: PLC0415
+    d = paperfigs._load("overall_F2g.json") or {}
+    mode = "episodic" if key == "episodic" else "continual"
+    n = ((d.get("strength_elo") or {}).get(mode) or {}).get("official_matches", "")
+    rows = [("Strength", strength_text(key, n, paperfigs.replay_coverage(mode), paperfigs.strength_ci(site))),
+            ("Win rate", WINRATE), ("Head-to-head", H2H)]
+    return '<dl class="hb-parts">' + "".join(f'<div><dt>{E(k)}</dt><dd>{E(v)}</dd></div>' for k, v in rows) + '</dl>'
 
 
 def _board(site: Site) -> tuple[str, list, list]:
@@ -128,7 +170,7 @@ def episodic_widget(site: Site) -> str:
     from layout import icon  # noqa: PLC0415
     rr, rr_data = _rr_panel(site)
     solo, solo_data = _solo_panel(site)
-    btns = [("h2h", ["badminton", "tennis", "soccer_hsl", "basketball"], "Duel · Team duel", "12 sports · round robin"),
+    btns = [("h2h", ["badminton", "tennis", "soccer_hsl", "basketball"], "Duel · Team", "12 sports · round robin"),
             ("solo", ["sprint", "hurdles", "javelin", "stuntcar"], "Solo", "4 sports · first match of the series")]
     tabs = "".join(f'<button type="button" class="tm-o{" is-on" if k == 0 else ""}" data-ep-tab="{key}" aria-pressed="{str(k == 0).lower()}">'
                    f'<span class="tm-o-ic">{"".join(icon(s) for s in ids)}</span><strong>{n}</strong><span>{d}</span></button>'
@@ -150,6 +192,7 @@ def fold(site: Site, key: str) -> str:
         body = (f'<p class="hb-ws">{E(CONTINUOUS_WS)}</p>{home.tournament(site, head=False, home=True)}'
                 f'<p class="hb-rule">{E(CONTINUOUS_RULE)}</p>')
         anchors = '<span class="anchor" id="medal-allocation"></span><span class="anchor" id="formats"></span>'
+    body += parts(site, key)
     import medals  # noqa: PLC0415
     body += medals.notes_fold(site, key)
     return f'<details class="lbx-how">{anchors}<summary>How this board is made</summary><div class="hb">{body}</div></details>'

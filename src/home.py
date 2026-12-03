@@ -4,8 +4,13 @@ from __future__ import annotations
 import json
 import re
 
-from layout import E, Site, icon, ink_on, model_logo, model_name, page, short_name
+from layout import E, Site, icon, ink_on, model_logo, model_name, page, short_name, jump_link
 import medals
+import paperfig
+import paperfigs
+import findings
+import platpage
+import hero3
 
 # ---------------------------------------------------------------- helpers
 
@@ -40,18 +45,25 @@ def vid(c: dict, cls: str = "", extra: str = "", hd: bool = False) -> str:
 # ---------------------------------------------------------------- sections
 
 
+def hero_poster(site: Site, cid: str, t: str = "") -> str | None:
+    """The hero's still for a clip: its exact first shown frame (tools/hero_posters.py), so the still and the playing
+    video are the same picture when playback starts; None when it has not been made."""
+    return site.murl(f"/eo/img/hero/{cid}@{t}.jpg" if t else f"/eo/img/hero/{cid}.jpg")
+
+
 def hero(site: Site, clips: dict) -> str:
     seq = []
     for h in site.media["home_hero_sequence"]:
         c = clips.get(h["id"])
         if c:
-            seq.append({"id": c["id"], "web": c["web"], "hd": c["hd"], "poster": c["poster"],
+            seq.append({"id": c["id"], "web": c["web"], "hd": c["hd"], "poster": hero_poster(site, c["id"]) or c["poster"],
                         "sport": c["sport"]["id"], "name": c["sport"]["name"]})
     first = seq[0]
     channels = "".join(
         f'<button class="ch{" is-on" if k == 0 else ""}" type="button" data-ch="{k}" aria-label="{E(c["name"])}" '
         f'data-name="{E(c["name"])}">{icon(c["sport"])}<i></i></button>' for k, c in enumerate(seq))
     return f"""
+<link rel="preload" as="image" href="{E(first['poster'])}" fetchpriority="high">
 <div class="h2o-media"><div class="h2o-media-in">
   <video class="h2o-v is-on" muted playsinline preload="auto" poster="{E(first['poster'])}"></video>
   <video class="h2o-v" muted playsinline preload="none"></video>
@@ -64,13 +76,14 @@ def hero(site: Site, clips: dict) -> str:
     <div class="h2o-row">
       <div class="h2o-cta">
         <p class="h2o-tag h2o-head">{E(site.cfg['tagline'])}</p>
-        <a class="btn btn--light" href="{site.url('watch/')}" data-hero-watch><span class="play"></span>Watch</a>
+        {hero_actions(site)}
       </div>
       <div class="channels" role="group" aria-label="Switch sport">{channels}</div>
     </div>
+
   </div>
 </section>
-<script type="application/json" data-hero2-clips>{json.dumps(seq)}</script>"""
+<script type="application/json" data-hero2-clips>{json.dumps(seq)}</script>{film_player(site)}"""
 
 
 def reel(site: Site, clips: dict, rows: int = 2) -> str:
@@ -91,47 +104,189 @@ def reel(site: Site, clips: dict, rows: int = 2) -> str:
     return f'<section class="reel" aria-label="The sports in motion">{tracks}</section>'
 
 
+# ---------------------------------------------------------------- the sports wall (SPORTWALL 12-01, variants for Chi)
+# site.json sport_wall (EO_SPORT_WALL): "" = off (today's home), "hero" = the wall is the first screen (A), "under" = a
+# section directly under today's hero (B). Every tile plays that sport's full head clip at the site's web quality
+# (assets/media/eo/media/<clip>.mp4, 1280x720, the same file the sport page and the 18-sport grid play); no cut, no
+# re-encode. home.js loads and plays only the tiles on screen (see "sports wall" there).
+WALL_ROWS = [  # three rows, neighbours from different kinds of body; the phone layout folds them into two rows
+    ["soccer_hsl", "badminton", "racing", "beachvolleyball", "drone", "billiards"],
+    ["basketball", "tennis", "stuntcar", "soccer_ssl", "sprint", "curling"],
+    ["soccer_hsl_team", "tabletennis", "amfootball", "hurdles", "baseball", "javelin"],
+]
+
+
+def wall_copy(site: Site) -> dict:
+    """The wall's headline and sub-line: site.json sport_wall_copy (a list of options; EO_SPORT_WALL_COPY picks one, 1-based)."""
+    import os  # noqa: PLC0415
+    opts = site.cfg.get("sport_wall_copy") or [{"h": "18 sports in real-time physics", "p": ""}]
+    k = int(os.environ.get("EO_SPORT_WALL_COPY") or 1) - 1
+    return opts[max(0, min(k, len(opts) - 1))]
+
+
+def wall_mode(site: Site) -> str:
+    import os  # noqa: PLC0415
+    v = (os.environ.get("EO_SPORT_WALL", site.cfg.get("sport_wall") or "") or "").strip().lower()
+    return v if v in ("hero", "under", "pitch", "lanes", "window", "board", "flat", "floor") else ""
+
+
+def wall_tile_media(site: Site, s: dict) -> tuple:
+    """(video url, poster url, clip id) for a sport's tile: its head clip (sports.json clips[0], the newest render per the
+    slot table); without one (American Football) the existing match loop of media.json sport_loops; else the still."""
+    if s["clips"]:
+        c = s["clips"][0]
+        return site.murl(c["web_720p"]["url"]), site.murl(c["poster"]["url"]), c["id"]
+    lp = (site.media.get("sport_loops") or {}).get(s["id"])
+    if lp:
+        return site.murl(lp["web"]["url"]), site.murl(lp["poster"]["url"]), "loop:" + s["id"]
+    return None, site.murl(s["thumb"]["url"]), "still:" + s["id"]
+
+
+def sport_wall_rows(site: Site) -> str:
+    fm = {f["id"]: f for f in site.cfg["formats"]}
+    fmt_of = {sid: k for k in fm for sid in fm[k]["sports"]}
+    placed = [x for r in WALL_ROWS for x in r]
+    rows = [[x for x in r if x in site.sport_by_id] for r in WALL_ROWS]
+    rows[-1] += [x for x in site.sport_by_id if x not in placed]  # a sport added later still shows
+
+    def tile(sid: str, dup: bool, eager: bool) -> str:
+        s = site.sport_by_id[sid]
+        web, poster, cid = wall_tile_media(site, s)
+        f = fmt_of.get(sid, "")
+        v = (f'<video muted loop playsinline preload="none" disablepictureinpicture data-sw-src="{E(web)}" '
+             f'aria-hidden="true" tabindex="-1"></video>') if web else ""
+        a11y = ' aria-hidden="true" tabindex="-1"' if dup else f' aria-label="{E(s["name"])}"'
+        return (f'<a class="sw-t" href="{site.sport_url(s)}"{a11y} data-sw-clip="{E(cid)}">'
+                f'<img src="{E(poster)}" alt="" width="1280" height="720" decoding="async"{"" if eager else " loading=lazy"}>{v}'
+                f'<span class="sw-cap">{fmt_mark(f, "fm sw-fm") if f else ""}<span class="sw-name">{E(s["name"])}</span></span></a>')
+
+    out = []
+    for k, r in enumerate(rows):
+        one = "".join(tile(x, False, True) for x in r)
+        two = "".join(tile(x, True, False) for x in r)
+        out.append(f'<div class="sw-row sw-row--{k + 1} sw-row--{"l" if k % 2 == 0 else "r"}">'
+                   f'<div class="sw-track">{one}{two}</div></div>')
+    return "".join(out)
+
+
+def sport_wall_section(site: Site) -> str:
+    """Variant B: a section under today's hero: kicker, headline, sub-line, then the moving wall."""
+    c = wall_copy(site)
+    return f"""
+<section class="pg sw sw--under" id="sports-wall" data-sw aria-labelledby="sw-h">
+  <div class="wrap sw-head">
+    <div class="sw-head-txt"><span class="kicker">The sports</span><h2 class="sw-h" id="sw-h">{E(c['h'])}</h2>
+    {f'<p class="sw-p">{E(c["p"])}</p>' if c.get('p') else ''}</div>
+    <a class="link sw-all" href="{site.url('sports/')}">All sports <span class="arr">→</span></a>
+  </div>
+  <div class="sw-wall" role="group" aria-label="The {len(site.sports)} sports: select one to open its page">{sport_wall_rows(site)}</div>
+</section>"""
+
+
+def sport_wall_hero(site: Site) -> str:
+    """Variant A: the first screen. The wordmark, tagline and entry row on top (today's hero text), the wall's headline
+    as the line under them, then the moving wall to the bottom of the screen."""
+    c = wall_copy(site)
+    return f"""
+<section class="sw sw--hero" id="top" data-sw aria-labelledby="sw-wm">
+  <div class="wrap sw-hero-top">
+    <h1 class="wordmark" id="sw-wm" data-fit><span class="fit-inner"><span class="wl">Embodied</span> <span class="wl">Olympics</span></span></h1>
+    <div class="h2o-row sw-hero-row">
+      <div class="h2o-cta">
+        <p class="h2o-tag h2o-head">{E(site.cfg['tagline'])}</p>
+        {hero_actions(site)}
+      </div>
+      <p class="sw-hero-line"><strong>{E(c['h'])}</strong>{f'<span>{E(c["p"])}</span>' if c.get('p') else ''}</p>
+    </div>
+  </div>
+  <div class="sw-wall" role="group" aria-label="The {len(site.sports)} sports: select one to open its page">{sport_wall_rows(site)}</div>
+</section>{film_player(site)}"""
+
+
 GLANCE_IC = {  # 24x24 line icons, stroke = currentColor (original drawings)
     "sports": "".join(f'<rect x="{x}" y="{y}" width="4.6" height="4.6" rx="1.2"/>' for y in (3.2, 9.7, 16.2) for x in (3.2, 9.7, 16.2)),
     "time": '<circle cx="12" cy="13" r="8"/><path d="M12 9v4.5l3 2M9.5 2.5h5"/>',
     "limits": '<path d="M2.6 18a9.4 9.4 0 0 1 18.8 0"/><path d="M12 18l4.5-6.3"/><circle cx="12" cy="18" r="1.4"/><path d="M5.5 18h13" opacity=".45"/>',
-    "control": '<circle cx="5" cy="18.5" r="2"/><circle cx="11" cy="9.5" r="2"/><circle cx="19.5" cy="7" r="1.6"/>'
-               '<path d="M6.1 16.8l3.8-5.6M12.9 8.9l5-1.4"/>',
+    "control": '<circle cx="5" cy="18.5" r="2.4"/><circle cx="11.5" cy="9.5" r="2.4"/><circle cx="19.5" cy="6.5" r="2.2"/>'
+               '<path d="M6.4 16.5l3.7-5M13.8 8.7l3.5-1.4"/><path d="M3 22h18" opacity=".45"/>',
+    "sees": '<rect x="3" y="7" width="18" height="12" rx="2"/><circle cx="12" cy="13" r="3.3"/><path d="M8.5 7l1.5-2.5h4L15.5 7"/>',
+    "rules": '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4.5"/>',
 }
 GLANCE_IC_ALT = {  # alternatives shown on the preview's /fact-icons/ page
     "sports": '<circle cx="12" cy="15" r="5.5"/><path d="M8.5 3.5 12 9.5l3.5-6M12 12.5v5"/>',
     "time": '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5h4"/>',
     "limits": '<circle cx="9" cy="15" r="2.6"/><path d="M11 13.3l7-6.3"/><path d="M4.2 12.4a5.4 5.4 0 0 1 2.4-4.9" stroke-dasharray="1.6 1.8"/><path d="M5.6 6.2l2 2.2"/>',
     "control": '<circle cx="15" cy="12" r="3.6"/><circle cx="15" cy="12" r="0.9"/><path d="M3 12h7.4M8 9.4l2.6 2.6L8 14.6"/>',
+    "sees": '<rect x="3.5" y="7" width="17" height="11" rx="2"/><circle cx="12" cy="12.5" r="3.2"/><path d="M8.5 7l1.4-2.2h4.2L15.5 7"/>',
+    "rules": '<rect x="5.5" y="3.5" width="13" height="17" rx="2"/><path d="M9 8.5h6M9 12h6M9 15.5h4"/>',
 }
-GLANCE = [("sports", "18 Sports", "Diverse physical competition tasks."),
-          ("time", "Real-Time Interaction", "The world runs in real time."),
-          ("limits", "Real Robot Constraints", "Bodies, joints, actuators and physics."),
-          ("control", "Direct Body Control", "Agents control the embodied system through low-level interfaces.")]
+# the five items (Chi 12-03: the four reals, then Low-level control; tiles show icon + label only, the line is the link's title): the same lines as the Platform page's Part 1 key points, each linked to its sub-section
+GLANCE = [("time", "Real time", "The world runs on the wall clock and never waits."),
+          ("limits", "Real robot limits", "Bodies keep their real hardware limits: torque, speed and actuation delay."),
+          ("sees", "Real sensors", "What a robot's own computer would get, a little late."),
+          ("rules", "Real rules", "Each sport follows its official rule book, adapted to the robots where needed."),
+          ("control", "Low-level control", "Programs send the real robot's own low-level commands; no walking or balance controller is supplied.")]
+
+
+# The paper's format marks (Table 1 event pictograms, figure_scripts/events/plot.py, and the teaser's group heads):
+# solid balls, no hue: solo = one dark ball; duel = a dark and a light ball; team = two dark + two light; race = three
+# balls graded light -> middle -> dark (a finishing order). Paper inks: dark #1F2328, middle #73787F, light #B9BDC2; the
+# site uses them in the light theme and a mirrored set in the dark theme (css .fm-*).
+FMT_ORDER = ("solo", "duel", "team", "race")
+FMT_BALLS = {"solo": ("d",), "duel": ("d", "l"), "team": ("d", "d", "l", "l"), "race": ("l", "m", "d")}
+
+
+def fmt_mark(fid: str, cls: str = "fm") -> str:
+    """One format mark as a small inline SVG (balls 8 px apart, radius 3.6 in a 10 px row)."""
+    balls = FMT_BALLS.get(fid, ())
+    w = 10 * len(balls) - (0 if fid != "team" else 0)
+    # team: a small gap between the two pairs, as in the paper's teaser
+    xs, x = [], 5.0
+    for i, _ in enumerate(balls):
+        xs.append(x)
+        x += 9.0 + (3.0 if fid == "team" and i == 1 else 0.0)
+    w = xs[-1] + 5 if xs else 0
+    circles = "".join(f'<circle cx="{cx:.1f}" cy="5" r="3.8" class="fm-{b}"/>' for cx, b in zip(xs, balls))
+    return f'<svg class="{cls}" viewBox="0 0 {w:.0f} 10" width="{w:.0f}" height="10" aria-hidden="true">{circles}</svg>'
+
+
+def wall_href(site: Site, s: dict) -> str:
+    """Where a sport tile of the home wall leads (Chi 12-03): site.json wall_target "page" (default: the sport's own page)
+    or "card" (the Sports page at that sport's card, id = the sport id)."""
+    import os  # noqa: PLC0415
+    v = os.environ.get("EO_WALL_TARGET", str(site.cfg.get("wall_target") or "page")).strip().lower()
+    return f'{site.url("sports/")}#{s["id"]}' if v == "card" else site.sport_url(s)
 
 
 def intro_grid(site: Site, clips: dict) -> str:
-    """The intro's 18 sports: a static grid of our own match stills, grouped as the Championship's three forms
-    (Team events = duels + team duels, Solo events, Racing). Hover: slight zoom and the sport's challenge labels."""
-    tags = site.cfg.get("sport_tags", {})
+    """The intro's 18 sports: the live site's even 6 + 6 + 6 grid. Chi 11-26: no row headings; every tile carries the
+    paper's format mark (one legend line next to "18 sports"), and the order runs duel sports, then the team sports from
+    the end of row 1 through row 2 (baseball last), then solo and race. Hover: the sport's clip or still."""
     fm = {f["id"]: f for f in site.cfg["formats"]}
-    groups = [(fm[k]["name"], [x for x in fm[k]["sports"] if x in site.sport_by_id]) for k in ("duel", "team", "solo", "race")]
+    fmt_of = {sid: k for k in fm for sid in fm[k]["sports"]}
+    order = ["badminton", "tennis", "tabletennis", "curling", "billiards", "soccer_hsl",
+             "soccer_hsl_team", "soccer_ssl", "beachvolleyball", "basketball", "amfootball", "baseball",
+             "sprint", "hurdles", "javelin", "stuntcar", "drone", "racing"]
+    order = [x for x in order if x in site.sport_by_id] + [x for x in site.sport_by_id if x not in order]
 
     def tile(sid):
         s = site.sport_by_id[sid]
         c = clips.get(s["clips"][0]["id"]) if s["clips"] else None
+        f = fmt_of.get(sid, "")
+        fname = fm[f]["name"] if f in fm else ""
         # big line icon by default; on hover the sport's clip (loaded on first hover by site.js) or, without a clip, its still
         media = (f'<video muted loop playsinline preload="none" data-hover-src="{E(c["web"])}" poster="{E(c["poster"])}"></video>' if c
                  else f'<img src="{E(site.murl(s["thumb"]["url"]))}" alt="" loading="lazy">')
-        return (f'<a class="ig-t ig-t--ic{"" if c else " ig-t--still"}" href="{site.sport_url(s)}" data-hover>'
-                f'<span class="ig-media">{media}</span>{icon(s["id"], "pic ig-pic")}<span class="ig-name">{E(s["name"])}</span></a>')
+        lab = f'{s["name"]} · {fname}' if fname else s["name"]
+        return (f'<a class="ig-t ig-t--ic{"" if c else " ig-t--still"}" href="{wall_href(site, s)}" data-hover aria-label="{E(lab)}" title="{E(lab)}">'
+                f'<span class="ig-media">{media}</span>{fmt_mark(f, "fm ig-fm") if f else ""}'
+                f'{icon(s["id"], "pic ig-pic")}<span class="ig-name">{E(s["name"])}</span></a>')
 
-    def head(name, ids, span):
-        return f'<span class="ig-h" style="grid-column:span {span}">{E(name)} <b>{len(ids)}</b></span>'
-    (dn, duel), (tn, team), (sn, solo), (rn, race) = groups
-    out = (head(dn, duel, 6) + "".join(tile(x) for x in duel) + head(tn, team, 6) + "".join(tile(x) for x in team)
-           + head(sn, solo, 4) + head(rn, race, 2) + "".join(tile(x) for x in solo) + "".join(tile(x) for x in race))
-    return f'<div class="wrap ig">{out}</div>'
+    # Chi 12-03: the label links to the Sports page, each format mark to its group there
+    legend = "".join(f'<a class="fm-key" href="{site.url("sports/")}#{k}">{fmt_mark(k)}{E(fm[k]["name"])}</a>' for k in FMT_ORDER if k in fm)
+    head = (f'<span class="ig-h ig-h--key" style="grid-column:1/-1">{jump_link(site.url("sports/"), f"{len(order)} sports", "ig-all")}'
+            f'<span class="fm-legend" aria-label="Format marks">{legend}</span></span>')
+    return f'<div class="wrap ig ig--tags">{head}{"".join(tile(x) for x in order)}</div>'
 
 
 def body_short(s: dict) -> str:
@@ -165,7 +320,7 @@ def sport_loops(site: Site) -> str:
     return f"""<div class="spr" data-sr>
     <div class="wrap spr-head"><span class="spr-total">{len(site.sports)} sports</span><span class="spr-chips">{"".join(chips)}</span>{nav}</div>
     <div class="spr-track" data-sr-track tabindex="0" aria-label="The {len(site.sports)} sports: real match footage">{"".join(cards)}</div>
-    <p class="wrap note spr-note">Match footage from the first edition</p>
+    <p class="wrap note spr-note">Match footage from Season 1</p>
   </div>"""
 
 
@@ -182,20 +337,37 @@ def intro_icons(site: Site) -> str:
 def page2(site: Site, clips: dict, intro: str = "strip") -> str:
     """Screen 2: what Embodied Olympics is, a thin strip of all 18 sports, and the benchmark at a glance."""
     c = site.cfg
-    mods = "".join(f'<li class="gl-m" data-inview><svg class="gl-ic" viewBox="0 0 24 24" aria-hidden="true">{GLANCE_IC[k]}</svg>'
-                   f'<strong>{E(t)}</strong><span>{E(l)}</span></li>' for k, t, l in GLANCE)
+    import os  # noqa: PLC0415
+    cue = (os.environ.get("EO_GLANCE_CUE") or c.get("glance_cue") or "end").strip().lower()
+
+    def glance_item(k, t, l):
+        """11-27 (Chi): the first three jump to their Platform section, 18 Sports to the Sports page; the whole item is
+        the link (hover tint, title underlined on hover, focus ring). site.json glance_cue (EO_GLANCE_CUE): "none" (A,
+        no arrow) | "start" (B, a small arrow before the icon) | "end" (C, an arrow after the title)."""
+        href = site.url("sports/") if k == "sports" else platpage.anchor(site, k)
+        go = '<i class="gl-go" aria-hidden="true">→</i>' if href else ""
+        inner = (f'{go if cue == "start" else ""}<svg class="gl-ic gl-ic--{k}" viewBox="0 0 24 24" aria-hidden="true">{GLANCE_IC[k]}</svg>'
+                 f'<strong><u>{E(t)}</u>{go if cue == "end" else ""}</strong><span class="sr-only">{E(l)}</span>')
+        if href:
+            inner = f'<a class="gl-a gl-a--{E(cue)}" href="{href}" title="{E(l)}">{inner}</a>'
+        return f'<li class="gl-m{" gl-m--a" if href else ""}" data-inview>{inner}</li>'
+    mods = "".join(glance_item(k, t, l) for k, t, l in GLANCE)
+    # 11-26: items sized to their content, spread across the column with a divider centred in each gap
+    mods = '<li class="gl-sep" role="presentation" aria-hidden="true"></li>'.join(re.findall(r'<li class="gl-m[" ].*?</li>', mods))
     strip = sport_loops(site) if intro == "loops" else intro_grid(site, clips)  # "loops": real match footage row (off for now)
     return f"""
 <section class="pg pg2" id="about">
-  <div class="wrap pg2-def">
+  <div class="wrap pg2-def pg2-def--{news_layout(site)}">
     <span class="kicker pg2-k">{E(c['definition_label'])}</span>
     <h2 class="pg2-h">{E(c['definition'])}</h2>
     <p class="pg2-p">{E(c['definition_line'])}</p>
+    {"" if news_layout(site).startswith("s") else whats_new(site, "about")}
   </div>
+  {news_strip(site)}
   {strip}
   <div class="wrap gl">
     <h3 class="gl-h">The Benchmark at a Glance</h3>
-    <ul class="gl-row">{mods}</ul>
+    <ul class="gl-row gl-row--{len(GLANCE)}">{mods}</ul>
   </div>
 </section>"""
 
@@ -203,7 +375,178 @@ def page2(site: Site, clips: dict, intro: str = "strip") -> str:
 ARENA_LOOP = "tennis"  # the clip in the architecture figure's Competition Arena box
 
 
+def news_place(site: Site) -> str:
+    """What's new sits in section 02 (Chi 11-25, round 6)."""
+    return "about"
+
+
+def news_items(site: Site) -> list:
+    """site.json news (newest first). EO_NEWS_TEST=1 adds dummy items, for a test build of the overflow only."""
+    import os  # noqa: PLC0415
+    items = list(site.cfg.get("news") or [])
+    if os.environ.get("EO_NEWS_TEST"):
+        items += [{"date": f"2026-10-{d:02d}", "text": f"Test item {k}: a dummy news line to show what happens with more items", "href": "sports/"}
+                  for k, d in ((3, 30), (4, 20), (5, 10))]
+    return items
+
+
+def news_layout(site: Site) -> str:
+    """"cols": heading + description left, What's new right; "h2row": What's new beside the heading, description full width;
+    "s1" | "s2" | "s3": a full-width strip under the heading and description (news_strip)."""
+    import os  # noqa: PLC0415
+    return os.environ.get("EO_NEWS_LAYOUT") or site.cfg.get("news_layout", "cols")
+
+
+def whats_new(site: Site, where: str) -> str:
+    """site.json news, newest first, at most three dated one-line links."""
+    allitems = news_items(site)
+    items = allitems[:2]
+    if not items:
+        return ""
+    li = "".join(news_li(site, n, title=True, short=True) for n in items)
+    more = (f'<a class="wn-all" href="{site.url("news/")}">All news{f" ({len(allitems)})" if len(allitems) > 2 else ""} →</a>')
+    return (f'<aside class="wn wn--{where}" aria-label="What&rsquo;s new"><div class="wn-top"><span class="wn-k">What&rsquo;s new</span>{more}</div>'
+            f'<ul>{li}</ul></aside>')
+
+
+MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+
+
+def news_date(d: str) -> str:
+    """2026-11-24 -> Nov 24, 2026."""
+    y, m, dd = d.split("-")
+    return f"{MONTHS[int(m) - 1]} {int(dd)}, {y}"
+
+
+def _nb_arrow(text: str, arrow: str) -> str:
+    """The last word and the arrow never part (Chi 12-03)."""
+    head, _, last = text.rpartition(" ")
+    return (E(head) + " " if head else "") + f'<span class="nowrap">{E(last)}<span class="ns-go" aria-hidden="true">&nbsp;{arrow}</span></span>'
+
+
+def news_strip(site: Site) -> str:
+    """What's new as a full-width strip under section 02's heading and description (site.json news_layout s1 | s2 | s3;
+    stills 11-26, Chi picks one). s1: one line, the latest item; s2: the latest two side by side; s3: the latest three
+    in turn (5 s each, paused on hover or focus, static with prefers-reduced-motion). Titles: the items' short titles."""
+    v = news_layout(site)
+    if v not in ("s1", "s2", "s3"):
+        return ""
+    allitems = news_items(site)
+    items = allitems[:{"s1": 1, "s2": 2, "s3": 3}[v]]
+    if not items:
+        return ""
+
+    def item(n: dict, cls: str = "ns-i") -> str:
+        ext = n["href"].startswith("http")
+        href = n["href"] if ext else site.url(n["href"])
+        return (f'<li class="{cls}"><time datetime="{E(n["date"])}">{news_date(n["date"])}</time>'
+                f'<a href="{E(href)}" title="{E(n["text"])}"{" target=_blank rel=noopener" if ext else ""}>'
+                f'{_nb_arrow(n.get("short") or n["text"], "↗" if ext else "→")}</a></li>')
+
+    more = jump_link(site.url("news/"), f'All news{f" ({len(allitems)})" if len(allitems) > 2 else ""}', "ns-all")
+    li = "".join(item(n) for n in items)
+    js = ""
+    if v == "s3" and len(items) > 1:
+        js = ("<script>(()=>{const s=document.querySelector('[data-ns-tick]');if(!s)return;const it=[...s.querySelectorAll('.ns-i')];"
+              "const k=s.querySelector('[data-ns-n]');let i=0,t=null;const show=j=>{it.forEach((e,x)=>{e.classList.toggle('is-on',x===j);"
+              "e.setAttribute('aria-hidden',x===j?'false':'true');e.querySelector('a').tabIndex=x===j?0:-1});if(k)k.textContent=(j+1)+' / '+it.length};"
+              "show(0);if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;"
+              "const go=()=>{stop();t=setInterval(()=>{if(!document.hidden){i=(i+1)%it.length;show(i)}},5000)},stop=()=>{clearInterval(t);t=null};"
+              "s.addEventListener('mouseenter',stop);s.addEventListener('mouseleave',go);s.addEventListener('focusin',stop);s.addEventListener('focusout',go);go()})();</script>")
+        li += ""
+        count = f'<span class="ns-n" data-ns-n aria-hidden="true">1 / {len(items)}</span>'
+    else:
+        count = ""
+    tick = ' data-ns-tick' if js else ""
+    return (f'<div class="wrap"><div class="ns ns--{v}"{tick} role="region" aria-label="What&rsquo;s new"><span class="ns-k">What&rsquo;s new</span>'
+            f'<ul class="ns-list">{li}</ul>{count}{more}</div></div>{js}')
+
+
+def news_li(site: Site, n: dict, title: bool = False, short: bool = False) -> str:
+    """One item; short=True (the home block) uses the item's optional "short" title, /news/ the full one."""
+    ext = n["href"].startswith("http")
+    href = n["href"] if ext else site.url(n["href"])
+    t = f' title="{E(n["text"])}"' if title else ""
+    return (f'<li><time datetime="{E(n["date"])}">{E(n["date"])}</time><a href="{E(href)}"{t}'
+            f'{" target=_blank rel=noopener" if ext else ""}>{E(n.get("short") if short and n.get("short") else n["text"])}{" ↗" if ext else ""}</a>'
+            + (f'<p class="news-body">{E(n["body"])}</p>' if n.get("body") and not short else "") + '</li>')
+
+
+def news_page(site: Site):
+    """/news/: every item, newest first (the home block shows the latest two)."""
+    li = "".join(news_li(site, n) for n in news_items(site))
+    body = (f'<section class="phead"><div class="wrap"><h1 class="display">News</h1></div></section>'
+            f'<section class="band" style="padding-top:0"><div class="wrap"><ul class="news-list">{li}</ul></div></section>')
+    return "news/", page(site, path="news/", title="News", body=body)
+
+
+def hero_actions(site: Site) -> str:
+    """The hero's entry row (Chi 11-25): Leaderboard, then arXiv, Code and Dataset, each set in site.json hero_links:
+    "hidden" | "soon" (named, not linked) | "link" (needs the address in site.json links)."""
+    out = f'<a class="btn btn--light" href="{site.url("leaderboard/")}">Leaderboard →</a>'
+    links, states = site.cfg.get("links") or {}, site.cfg.get("hero_links") or {}
+    for key, label in (("paper", "arXiv"), ("code", "Code")):
+        st, href = states.get(key, "hidden"), links.get(key)
+        if st == "link" and href:
+            out += f'<a class="btn btn--ghost" href="{E(href)}" target="_blank" rel="noopener">{label} <span class="ext">↗</span></a>'
+        elif st == "soon":
+            out += f'<span class="btn btn--ghost is-soon" aria-disabled="true">{label} · coming soon</span>'
+    if film_on(site):
+        out += '<button type="button" class="btn btn--ghost" data-film-open><span class="play"></span>Film</button>'
+    return out
+
+
+def film_cfg(site: Site) -> dict:
+    """site.json film: {show, src, poster}. src / poster = paths under assets/media (/release/film/eo-film.mp4 and .jpg)
+    or https URLs. EO_FILM_SRC / EO_FILM_POSTER / EO_FILM_SHOW=1 set them for a test build."""
+    import os  # noqa: PLC0415
+    f = dict(site.cfg.get("film") or {})
+    if os.environ.get("EO_FILM_SRC"):
+        f["src"], f["poster"] = os.environ["EO_FILM_SRC"], os.environ.get("EO_FILM_POSTER")
+    if os.environ.get("EO_FILM_SHOW"):
+        f["show"] = os.environ["EO_FILM_SHOW"] == "1"
+    if os.environ.get("EO_FILM_SRC720"):
+        f["src720"] = os.environ["EO_FILM_SRC720"]
+    return f
+
+
+def film_on(site: Site) -> bool:
+    """The hero's Film entry and its player appear only with film.show = true and the file in place."""
+    f = film_cfg(site)
+    return bool(f.get("show") and f.get("src") and (f["src"].startswith("http") or site.murl(f["src"])))
+
+
+def film_player(site: Site) -> str:
+    """The promo film in an on-page player (a modal over the page), loaded only when opened."""
+    if not film_on(site):
+        return ""
+    f = film_cfg(site)
+    src = f["src"] if f["src"].startswith("http") else site.murl(f["src"])
+    poster = (f["poster"] if f["poster"].startswith("http") else site.murl(f["poster"])) if f.get("poster") else ""
+    s720 = f.get("src720") or ""
+    s720 = s720 if s720.startswith("http") else (site.murl(s720) or "") if s720 else ""
+    # VIDPERF N6: the 720p rung on phones and on links measured below 5 Mbit/s (the hero's estimate, EO_BW); the poster
+    # loads only when the film opens
+    return f"""
+<dialog class="film" data-film aria-label="Embodied Olympics film">
+  <button type="button" class="film-x" data-film-close aria-label="Close">×</button>
+  <video class="film-v" controls playsinline preload="none" data-src="{E(src)}"{f' data-src720="{E(s720)}"' if s720 else ""}{f' data-poster="{E(poster)}"' if poster else ""}></video>
+</dialog>
+<script>(()=>{{const d=document.querySelector('[data-film]'),v=d&&d.querySelector('video'),os=document.querySelectorAll('[data-film-open]');if(!d||!os.length)return;
+const pick=()=>{{const bw=window.EO_BW||0,low=innerWidth<700||(bw>0&&bw<5);return low&&v.dataset.src720?v.dataset.src720:v.dataset.src;}};
+os.forEach(o=>o.addEventListener('click',()=>{{if(!v.poster&&v.dataset.poster)v.poster=v.dataset.poster;if(!v.src)v.src=pick();d.showModal();v.play().catch(()=>{{}});}}));
+const close=()=>{{v.pause();d.close();}};d.querySelector('[data-film-close]').addEventListener('click',close);
+d.addEventListener('click',e=>{{if(e.target===d)close();}});d.addEventListener('close',()=>v.pause());}})();</script>"""
+
+
+def physloop_svg_only(site: Site) -> str:
+    """The abstract architecture diagram alone (for the How it works page)."""
+    m = re.search(r'<div class="pl-fig">.*?<p class="note pl-note">.*?</p></div>', physloop(site), re.S)
+    return m.group(0) if m else ""
+
+
 def physloop(site: Site, arena_mode: str = "figures") -> str:
+    seat = {"agent": "Agent {}", "seat": "Seat of agent {}"}.get(paperfig.seat_labels(site), "System {}")
     """Agent–environment architecture. Each side: a workspace in which the agent builds and deploys a system; the system
     (its programs) observes and acts in the shared competition arena; the workspace also runs its own practice arena.
     Wording checked against the official run's seat instructions (handoff/webv3_1108.md, fact correction)."""
@@ -220,12 +563,12 @@ def physloop(site: Site, arena_mode: str = "figures") -> str:
                  f'<text class="pl-s" x="{X(130)}" y="96">resettable · open throughout</text></g>')
         # workspace container with agent and system
         s.append(f'<g class="pl-ws pl-ws--{"a" if left else "b"}"><rect x="{R(10, 240)}" y="150" width="240" height="305" rx="16"/>'
-                 f'<text class="pl-wsl" x="{X(26)}" y="174" text-anchor="{"start" if left else "end"}">System {label}</text></g>')
+                 f'<text class="pl-wsl" x="{X(26)}" y="174" text-anchor="{"start" if left else "end"}">{seat.format(label)}</text></g>')
         s.append(f'<g class="pl-agent"><rect x="{R(30, 200)}" y="186" width="200" height="74" rx="12"/>'
                  f'<text class="pl-t pl-t--s" x="{X(130)}" y="217">Agent</text>'
                  f'<text class="pl-s pl-s--a" x="{X(130)}" y="242">Model × Harness</text></g>')
         s.append(f'<g class="pl-sys"><rect x="{R(30, 200)}" y="318" width="200" height="104" rx="12"/>'
-                 f'<text class="pl-t pl-t--s" x="{X(130)}" y="356">Code it builds</text>'
+                 f'<text class="pl-t pl-t--s" x="{X(130)}" y="356">Workspace</text>'
                  f'<text class="pl-s" x="{X(130)}" y="388">programs · trained weights</text></g>')
         return "".join(s)
     flows = {  # id: (path, arrow head)
@@ -279,8 +622,8 @@ def physloop(site: Site, arena_mode: str = "figures") -> str:
              f'<text class="pl-t" x="600" y="194">Competition Arena</text>'
              f'<text class="pl-s" x="600" y="220">Shared physical world</text>'
              + ('' if arena_mode in ("still", "video") else '<text class="pl-vs" x="600" y="330">vs</text>') + '</g>')
-    svg = (f'<svg class="pl-svg" viewBox="0 0 {W} 468" role="img" aria-label="Each system is an agent and the code it builds and deploys; '
-           f'the system observes and acts in a shared competition arena; each system has its own practice arena">'
+    svg = (f'<svg class="pl-svg" viewBox="0 0 {W} 468" role="img" aria-label="Each side is an agent and its workspace, the programs and trained weights it builds and deploys; '
+           f'its programs observe and act in a shared competition arena; each side has its own practice arena">'
            f'{side(True, "A")}{side(False, "B")}{arena}{lines}{build_lab}{io(365)}{io(835)}<g class="pl-pulses">{pulses}</g></svg>')
     vtag = (f'<video class="pl-avid" muted loop playsinline autoplay preload="none" data-arena-vid data-loop="{E(site.murl(loop["web"]["url"]))}" '
             f'aria-hidden="true"></video>' if video else "")
@@ -290,9 +633,30 @@ def physloop(site: Site, arena_mode: str = "figures") -> str:
   <div class="wrap">
     <header class="pl-head-t ch-head"><span class="ch-n">02<i>/04</i></span><h2>Agent–Environment Architecture</h2>
       <p class="pl-lede">Agent systems interact with physical environments through observations and actions, learning in independent practice arenas and competing in a shared competition arena. Both agents get the same time and compute budget, including GPUs for training in most sports.</p></header>
-    <div class="pl-fig"><div class="pl-scroll">{vtag}{svg}</div><p class="note pl-note">{note}</p></div>
+    {arch_visual(site, f'<div class="pl-fig"><p class="pf-hint">Swipe to see the whole figure →</p><div class="pl-scroll">{vtag}{svg}</div><p class="note pl-note">{note}</p></div>')}
+    {paperfig.arch_block(site)}{f'<p class="fw-ptr"><a class="link" href="{site.url("how-it-works/")}">How it works, in full: architecture, one match and the framework →</a></p>' if paperfig.choice(site, 2)[1] == "pc" else ""}{platpage.pointer(site, "arch")}
   </div>
 </section>"""
+
+
+ARCH_KEY = [("Practice Arena", "A full copy of the match world: resettable, open throughout, with a practice player."),
+            ("Observation", "Camera images · robot state"), ("Action", "Joint and motor commands")]
+
+
+def arch_visual(site: Site, diagram: str) -> str:
+    """#architecture picture (site.json arch_fig, EO_ARCH_FIG; SITELAYOUT 11-26): "diagram" = the abstract diagram (today);
+    "panel" = the One match figure's top panel (seat, arenas, real frames) in its place, with a short key;
+    "both" = the diagram, smaller, with that panel under it as its real-footage companion."""
+    import os  # noqa: PLC0415
+    v = os.environ.get("EO_ARCH_FIG", site.cfg.get("arch_fig") or "diagram")
+    if v not in ("panel", "both"):
+        return diagram
+    panel = f'<div class="ar-panel">{paperfig.fig3_part(site, "top")}</div>'
+    if v == "panel":
+        key = "".join(f'<div><dt>{E(a)}</dt><dd>{E(b)}</dd></div>' for a, b in ARCH_KEY)
+        return f'<div class="ar-only">{panel}<dl class="ar-key">{key}</dl></div>'
+    return (f'<div class="ar-both">{diagram}<p class="ar-lab">The same picture in a real match '
+            f'(Humanoid Soccer · Team): one agent&rsquo;s side on the left, the shared arena in the middle</p>{panel}</div>')
 
 
 def chap_head(n: str, title: str, line: str = "", total: str = "04") -> str:
@@ -346,7 +710,8 @@ def measure(site: Site, clips: dict, variant: str = "a") -> str:
         img = f'<img src="{E(still)}" alt="{E(alt)}" loading="lazy">' if still else ""
         skills = "".join(f"<li>{E(s)}</li>" for s in subs)
         lid = f"mc-{key}-line"
-        play = (f' data-mplay="{E(clip)}" data-poster="{E(poster or "")}"'
+        hd = site.murl(MEASURE_MEDIA[key][1].replace("/measure/", "/measure/hd/"))
+        play = (f' data-mplay="{E(clip)}"' + (f' data-mplay-hd="{E(hd)}"' if hd and hd != clip else "") + f' data-poster="{E(poster or "")}"'
                 f' data-title="{E(name)} · {E(what)}" data-skills="{E(" · ".join(subs))}" aria-haspopup="dialog"'
                 f' aria-label="Play: {E(name)} — {E(what)}" aria-describedby="{lid}"') if clip else ""
         return (f'<button type="button" class="mc"{play}>'
@@ -362,17 +727,22 @@ def measure(site: Site, clips: dict, variant: str = "a") -> str:
                 f'<i class="flow-dot flow-dot--a"></i><i class="flow-dot flow-dot--b"></i></div>')
     else:
         (k1, g1, (a1, a2)), (k2, g2, (b1, b2)) = MEASURE_GROUPS
-        body = f"""<div class="ma">
+        import ring  # noqa: PLC0415
+        if ring.choice(site) == "measure":  # R2: the teaser's agent loop between the two groups, in place of the two arrows
+            mid = f'<div class="ma-ring">{ring.ring(site)}<p class="lc-rcap">The agent loop</p></div>'
+        else:
+            mid = (f'<div class="ma-arrow ma-fwd"><span class="ma-lab">{E(fwd)}</span><span class="ma-line"><i class="flow-dot flow-dot--a"></i></span></div>'
+                   f'<div class="ma-arrow ma-back"><span class="ma-line"><i class="flow-dot flow-dot--b"></i></span><span class="ma-lab">{E(back)}</span></div>')
+        body = f"""<div class="ma{" ma--ring" if ring.choice(site) == "measure" else ""}">
       <span class="kicker ma-tag ma-tag--l">{E(g1)}</span><span class="kicker ma-tag ma-tag--r">{E(g2)}</span>
       <div class="ma-c ma-l1">{card(a1)}</div><div class="ma-c ma-l2">{card(a2)}</div>
       <div class="ma-c ma-r1">{card(b1)}</div><div class="ma-c ma-r2">{card(b2)}</div>
-      <div class="ma-arrow ma-fwd"><span class="ma-lab">{E(fwd)}</span><span class="ma-line"><i class="flow-dot flow-dot--a"></i></span></div>
-      <div class="ma-arrow ma-back"><span class="ma-line"><i class="flow-dot flow-dot--b"></i></span><span class="ma-lab">{E(back)}</span></div>
+      {mid}
     </div>"""
     return f"""
 <section class="chap chap--m pg pg3 pg3--{variant}" data-inview id="measure" data-snav="What we measure">
   <div class="wrap">
-    {chap_head('03', 'What we measure.', 'We evaluate both the capabilities of the embodied system and the agent&rsquo;s ability to build and improve it.')}
+    {chap_head('03', 'What we measure', 'We evaluate both the capabilities of the embodied system and the agent&rsquo;s ability to build and improve it.')}
     {body}
   </div>
   <dialog class="mv" data-mv aria-label="Film segment">
@@ -545,13 +915,13 @@ def growth2() -> str:
       <div class="g2-q"><strong>Getting stronger?</strong><span>Score share against the same fixed opponents at each checkpoint</span></div>
       <div class="g2-chart">{chart}<span class="g2-dot"></span><span class="g2-lv">level</span><span class="g2-xl">checkpoint</span></div>
     </div>
-    <div class="g2-p">
-      <span class="kicker">Capability growth curve</span>
-      <div class="g2-q"><strong>What has it learned?</strong><span>Distinct capabilities its program shows in checkpoint evaluations, counted as they first appear</span></div>
-      <div class="g2-chart g2-steps">{step_svg}{caps}<span class="g2-dot g2-dot--c"></span><span class="g2-xl">checkpoint</span></div>
+    <div class="g2-p g2-p--measured">
+      <span class="kicker">Measured · Continual Learning</span>
+      <div class="g2-q"><strong>Three of six agents improve</strong><span>Share of points against the same fixed opponents after each match of the season</span></div>
+      <div class="g2-chart g2-chart--m">{paperfigs.season_mini()}</div>
     </div>
   </div>
-  <p class="note g2-note">Sketches without data. Both curves come from checkpoint evaluations: frozen programs, no model calls.</p>
+  <p class="note g2-note">Left: a sketch. Right: the paper's measured season curves. Both come from checkpoint evaluations: frozen programs, no model calls.</p>
   <script type="application/json" data-g2-data>{json.dumps(data)}</script>
 </figure>"""
 
@@ -560,7 +930,7 @@ def growth_panels(draw: bool = False) -> str:
     return growth2()
 
 
-def match_timeline() -> str:
+def match_timeline(show_bar: bool = True) -> str:
     """One match on a time axis: preparation, then play (world running) and review windows (world paused) alternating,
     then the end. Examples from the official run's seat instructions (handoff/webv3_1108.md, round 13)."""
     segs = [("prep", 15, "Preparation", "Develop · Test · Deploy"), ("play", 14, "Play", "world running"),
@@ -577,22 +947,27 @@ def match_timeline() -> str:
     soc = [("play", 14), ("rev", 1.5), ("play", 9), ("rev", 4.5), ("play", 11), ("rev", 1.5), ("play", 8)]
     ex = (strip("Table tennis", tt, "a review after every point, up to 300 s")
           + strip("Humanoid soccer", soc, "a review after every goal, up to 120 s; at half time, up to 600 s"))
-    return f"""<div class="tl" data-inview>
-      <div class="tl-main">{bar}<i class="tl-head" aria-hidden="true"></i></div>
-      <div class="tl-key"><span><i class="tl-k tl-k--play"></i>world running</span><span><i class="tl-k tl-k--rev"></i>review window · world paused</span>
-        <span class="tl-key-note">Play and review alternate; how often depends on the sport&rsquo;s rules.</span></div>
+    top = (f'<div class="tl-main">{bar}<i class="tl-head" aria-hidden="true"></i></div>'
+           '<div class="tl-key"><span><i class="tl-k tl-k--play"></i>world running</span><span><i class="tl-k tl-k--rev"></i>review window · world paused</span>'
+           '<span class="tl-key-note">Play and review alternate; how often depends on the sport&rsquo;s rules.</span></div>') if show_bar else ""
+    return f"""<div class="tl{"" if show_bar else " tl--rows"}" data-inview>
+      {top}
       <div class="tl-exs">{ex}</div>
       <p class="tl-eng">In each review window the agent watches its opponent and the field, reflects on its own programs, and decides what to change before play resumes.</p>
     </div>"""
 
 
-def match_screen() -> str:
+def match_screen(site: Site | None = None) -> str:
+    import lifecycle  # noqa: PLC0415
+    if site and lifecycle.choice(site) in ("steps", "full"):
+        return lifecycle.section(site)
     return f"""
 <section class="chap pg pgm" data-inview id="lifecycle" data-snav="One match">
   <div class="wrap">
     <header class="ch-head lc-head"><span class="ch-n">04<i>/04</i></span><h2>Agent Lifecycle &amp; Learning</h2>
-      <div class="lc-sub"><h3>One match</h3><p>Preparation, continuous competition, and event-triggered review.</p></div></header>
-    {match_timeline()}
+      {'<div class="lc-sub lc-sub--one"><p><b>One match.</b> Preparation, continuous competition, and event-triggered review.</p></div>' if site and paperfig.cadence_choice(site) != "rows" else '<div class="lc-sub"><h3>One match</h3><p>Preparation, continuous competition, and event-triggered review.</p></div>'}</header>
+    {paperfig.lifecycle_block(site) if site else ""}
+    {match_timeline(show_bar=not (site and paperfig.choice(site, 3)[1] == "p1")) if not (site and paperfig.cadence_choice(site) != "rows") else ""}
   </div>
 </section>"""
 
@@ -602,7 +977,7 @@ def season_screen() -> str:
 <section class="pg pgs" data-inview id="season" data-snav="One season">
   <div class="wrap">
     <header class="ch-head lc-head lc-head--s"><span class="ch-n"></span><div class="lc-sub"><h3>One season <a class="jl-back" href="#" data-jl-back hidden>↑ back</a></h3>
-      <p>Across a season, the agent keeps learning. It rewatches its earlier matches, finds its own mistakes and fixes them, and carries everything it builds into the next match. Checkpoint evaluations of its saved versions measure its growth.</p></div></header>
+      <p>Across a season the agent keeps its workspace and receives the referee log, statistics and video of its earlier matches. Checkpoint Evaluation reruns the program saved after each match against fixed opponents, or alone on new seeds in solo and race sports. Over a season, three of six agents measurably improve against the fixed opponents.</p></div></header>
     {growth2()}
   </div>
 </section>"""
@@ -796,7 +1171,7 @@ def competition(site: Site, clips: dict) -> str:
     return f"""
 <section class="chap chap--c pg pgc" data-inview id="championship" data-snav="Championship">
   <div class="wrap">
-    <header class="ch-head"><span class="ch-n">01<i>/04</i></span><h2>Championship.</h2>
+    <header class="ch-head"><span class="ch-n">01<i>/04</i></span><h2>Championship</h2>
       <p>The competition: {len(site.sports)} sports in four formats, real rules on real robot bodies. Hover a sport for what it mainly stresses. <a class="link" href="{site.url('sports/')}">All sports <span class="arr">→</span></a></p></header>
     <div class="fg2">{''.join(cells)}</div>
   </div>
@@ -842,7 +1217,7 @@ def h2h_matrix(site: Site, d: dict, order: list, mode: int, key: str) -> str:
             r[3] += lv
 
     def wl(w_, dr, l_):
-        return f"{w_}–{dr}–{l_}" if dr else f"{w_}–{l_}"
+        return f"{w_}–{l_}–{dr}" if dr else f"{w_}–{l_}"  # W–L–D, the win-rate table's order
 
     def cell(r, i, j):
         if i == j:
@@ -877,7 +1252,7 @@ def h2h_matrix(site: Site, d: dict, order: list, mode: int, key: str) -> str:
         <thead><tr><th class="hh-corner"><span>Model</span><span>v opponent</span></th>{head}<th class="hh-th-t"><span class="hh-full">All opponents</span><span class="hh-short">All</span></th></tr></thead>
         <tbody>{rows}</tbody></table></div>
       <div class="hh-key" aria-hidden="true"><span>0%</span><i class="hh-ramp"></i><span>100%</span><em>row model&rsquo;s win %</em></div>
-      <p class="rp-note hh-cap">Cell: the row model&rsquo;s win % and wins–losses (matches) against the column model. {E(medals.h2h_line(site, "arena" if mode == 0 else "championship"))}</p>
+      <p class="rp-note hh-cap">Cell: the row model&rsquo;s win % and wins–losses (–draws) (matches) against the column model. {E(medals.h2h_line(site, "arena" if mode == 0 else "championship"))}</p>
       <div class="hh-tip" role="tooltip" hidden data-hh-tip></div>
       <script type="application/json" data-hh-data>{json.dumps(data, separators=(",", ":"))}</script>
     </div>"""
@@ -889,10 +1264,8 @@ def board_fold(site: Site, key: str) -> str:
     return howboard.fold(site, key)
 
 
-def leaderboards(site: Site) -> str:
-    """Two leaderboard sections, Episodic Learning first (code id arena: the Open Arena boards), then Continual Learning
-    (code id championship: the Olympics Championship). Each has the same three tabs, Medals | Win rate | Head-to-head;
-    Medals is the default. Without JS all three panels show one after another (site.js adds .is-js and hides the others)."""
+def h2h_orders(site: Site):
+    """Head-to-head records and the row order (strongest overall first) for both modes; Continual keeps its own entrants."""
     d = medals.h2h_records(site)
     n = len(d["models"])
     tot = [[0, 0] for _ in range(n)]
@@ -902,16 +1275,26 @@ def leaderboards(site: Site) -> str:
             tot[e][0] += w == e
     order = sorted(range(n), key=lambda i: -(tot[i][0] / tot[i][1] if tot[i][1] else 0))
     cont = {m["name"] for m in site.continual_models}
-    order_c = [i for i in order if d["models"][i] in cont]  # Continual Learning: its own entrants only
+    return d, order, [i for i in order if d["models"][i] in cont]
+
+
+def leaderboards(site: Site) -> str:
+    """Two leaderboard sections, Episodic Learning first (code id arena: the Open Arena boards), then Continual Learning
+    (code id championship: the Olympics Championship). Each has the same three tabs, Medals | Strength | Head-to-head
+    (Chi 11-26; Win rate is on the Leaderboard page); Medals is the default. Without JS all three panels show one after another (site.js adds .is-js and hides the others)."""
+    d, order, order_c = h2h_orders(site)
+    wr = lambda panel: (f'<p class="lbx-more">'  # noqa: E731
+                        + jump_link(f'{site.url("leaderboard/")}#{panel}-win', "Win rate of each model (W–L–D, matches played) on the Leaderboard") + '</p>')
+    # Chi 11-26: Medals, Strength, Head-to-head on the home page; Win rate lives on the Leaderboard page
     sections = [
         ("episodic", medals.EPISODIC, medals.EPISODIC_LINE,
          [("medals", "Medals", medals.episodic_medal_block(site)),
-          ("win", "Win rate", f'<div class="mt-home">{medals.episodic_board(site)}</div>'),
-          ("h2h", "Head-to-head", h2h_matrix(site, d, order, 0, "episodic"))]),
+          ("strength", "Strength", f'<div class="mt-home">{paperfigs.strength(site, "episodic")}</div>'),
+          ("h2h", "Head-to-head", h2h_matrix(site, d, order, 0, "episodic") + wr("arena"))]),
         ("continuous", medals.CONTINUOUS, medals.CONTINUOUS_LINE,
          [("medals", "Medals", f'<div class="mt-home">{medal_table_home(site)}</div>' + medals.flag_foot(site)),
-          ("win", "Win rate", f'<div class="mt-home">{medals.mode_win_table(site, "championship")}</div>'),
-          ("h2h", "Head-to-head", h2h_matrix(site, d, order_c, 1, "continuous"))]),
+          ("strength", "Strength", f'<div class="mt-home">{paperfigs.strength(site, "continual")}</div>'),
+          ("h2h", "Head-to-head", h2h_matrix(site, d, order_c, 1, "continuous") + wr("medals"))]),
     ]
     out = []
     for k, (key, name, line, tabs) in enumerate(sections):
@@ -930,7 +1313,7 @@ def leaderboards(site: Site) -> str:
   <div class="wrap">
     <header class="ch-head ch-head--k"><h2>{E(name)}</h2>
       <p class="lbx-def">{E(line)}</p></header>
-    <div class="lbx" data-lbx><div class="lbx-tabs" role="tablist" aria-label="{E(name)}">{btns}</div>{panels}</div>
+    <div class="lbx" data-lbx><div class="lbx-tabs" role="tablist" aria-label="{E(name)}">{btns}</div><div class="lbx-ps">{panels}</div></div>
     {board_fold(site, key)}
   </div>
 </section>""")
@@ -943,10 +1326,43 @@ def leaderboards(site: Site) -> str:
 def home(site: Site, measure_variant: str = "a", nav: str = "left", intro: str = "strip", arena: str = "figures"):
     """intro="loops" / arena="video" switch on the real-footage sports row and arena clip (kept for later, off by default)."""
     clips = clip_index(site)
-    body = ('<div class="stagebg" data-hero2>' + hero(site, clips) + '</div>' + page2(site, clips, intro)
-            + leaderboards(site) + physloop(site, arena)
-            + measure(site, clips, measure_variant) + match_screen() + season_screen()
+    import homelayout  # noqa: PLC0415
+    lay = homelayout.choice(site)
+    p2 = paperfig.choice(site, 2)[1]
+    arch = physloop(site, arena)
+    close = homelayout.framework_close(site) if p2 == "pa" else ""
+    if lay == "R2":  # Chi 11-30: boards -> What we measure -> Findings by the same four capabilities -> How it works
+        order = (page2(site, clips, intro) + leaderboards(site) + measure(site, clips, measure_variant)
+                 + findings.home_section_areas(site) + arch + match_screen(site)
+                 + homelayout.season_section(site, with_formats=True) + close)
+    elif lay == "R":  # results first, then one "How it works" chain (SITELAYOUT 11-26)
+        order = (page2(site, clips, intro) + leaderboards(site) + findings.home_section(site) + arch + match_screen(site)
+                 + homelayout.season_section(site, with_formats=True) + measure(site, clips, measure_variant) + close)
+    elif lay == "E":  # explain first, then the boards
+        lb = leaderboards(site)
+        order = (page2(site, clips, intro) + homelayout.formats_section(site) + arch + match_screen(site) + lb
+                 + homelayout.season_section(site, with_formats=False) + findings.home_section(site)
+                 + measure(site, clips, measure_variant) + close)
+    else:
+        order = (page2(site, clips, intro) + leaderboards(site) + findings.home_section(site) + arch
+                 + paperfig.framework_section(site) + measure(site, clips, measure_variant) + match_screen(site)
+                 + season_screen() + close)
+    wm = wall_mode(site)
+    if wm == "hero":
+        top = '<div class="stagebg stagebg--wall">' + sport_wall_hero(site) + '</div>'
+    elif wm in ("flat", "floor"):  # SPORTWALL round 3 (src/sportwall3.py): no duplicates, static or very slow drift
+        import sportwall3  # noqa: PLC0415
+        top = '<div class="stagebg stagebg--wall">' + sportwall3.hero(site, wm) + '</div>'
+    elif wm in ("pitch", "lanes", "window", "board"):  # SPORTWALL round 2 (src/sportwall2.py)
+        import sportwall2  # noqa: PLC0415
+        top = '<div class="stagebg stagebg--wall">' + sportwall2.hero(site, wm) + '</div>'
+    elif hero3.variant(site):  # SITECL 12-03: hero variants A / B for Chi (src/hero3.py)
+        top = ('<div class="stagebg" data-hero3>' + hero3.hero(site, clips, film_on(site), film_player(site)) + '</div>'
+               + (hero3.film_band(site, film_on(site)) if hero3.variant(site) == "B" else ""))
+    else:
+        top = '<div class="stagebg" data-hero2>' + hero(site, clips) + '</div>' + (sport_wall_section(site) if wm == "under" else "")
+    body = (top + order
             + f'<nav class="snav{" snav--left" if nav == "left" else ""}" aria-label="Sections" data-snav-bar></nav>'
             + f'<script src="{site.asset("js/home.js")}" defer></script>')
     body = re.sub(r'<span class="ch-n">.*?</span>', "", body)  # the left rail marks the chapters; no counters
-    return "", page(site, path="", title=None, body=body, dark_top=True)
+    return "", page(site, path="", title=None, body=body, dark_top=True, css=("css/hero3.css",) if hero3.variant(site) else ())

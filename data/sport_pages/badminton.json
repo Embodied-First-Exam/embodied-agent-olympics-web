@@ -3411,7 +3411,7 @@
  "notes": {
   "_source": "R2 (11-08 evening). Line 1: dim/physical/final.md R2 F1 and synthesis finding 3 (BAD3-F18 9 of 18 third contacts); line 2: physical R2 F2 (Championship receive contacts); line 3: physical F5 (BADA-F01 forecast); line 4: dim/competitive/final.md #4 and R2 #9 (BADC-F01, BAD3-F19). Built: badminton_g1/findings.md #7-#8. Changed from v1: the 'one four-hit point' line (stale after the final); dropped: the failed-counters line (space). Owner: edit or replace with your analysis.",
   "_status": "draft from the analysis drafts, for the sport owner to edit",
-  "challenge": "A humanoid with a racket and one head depth camera. The program keeps the shuttle in view, predicts its flight under real drag and gets the racket to the contact point while staying balanced.",
+  "challenge": "A humanoid with a racket and a stereo camera pair in its head. The program keeps the shuttle in view, predicts its flight under real drag and gets the racket to the contact point while staying balanced.",
   "achieved": [
    {
     "text": "Untouched serves decided most points, but in BAD3-F18 (Gemini 4 Argon against GPT-6 Astra) 9 of 18 points had a third contact, among them a four-contact rally.",
@@ -3474,7 +3474,7 @@
    "No ready-made skills: no walking policy, balance, get-up or stroke planner. With the default gains alone the robot sinks and falls in about 1.5 s.",
    "Timing: a control step every 10 ms; the world runs at real speed and never waits; a command acts at the next step, one command in flight. After each point the world pauses for reviews.",
    "Rules: BWF badminton on a court at 0.4 of full size, one game to 11 (lead of 2, at most 15). No bounce: the shuttle must be hit before it lands.",
-   "Before the match: 2 hours of preparation with a full practice copy of the court, a practice opponent and a GPU training kit (half an RTX PRO 6000)."
+   "Before the match: 2 hours of preparation with a full practice copy of the court, the practice player and half an RTX PRO 6000 GPU."
   ]
  }
 }

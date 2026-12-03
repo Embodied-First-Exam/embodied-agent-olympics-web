@@ -41,6 +41,7 @@ import re
 
 import home as story
 import medals
+import openrank
 from layout import ROOT, E, Site, icon, model_logo, model_name, page, slug
 
 GROUPS = [("phys", "Physical"), ("comp", "Competitive"), ("eng", "Engineering"), ("adap", "Adaptive")]
@@ -87,9 +88,11 @@ def media_url(site: Site, r: dict | None, which: str = "replay") -> str | None:
     if not base or (which == "replay" and not r.get("path")) or (which == "highlight" and not r.get("highlight")):
         return None
     vals = {"path": r.get("path") or "", "key": r.get("key") or "", "fixture": r.get("fixture") or ""}
-    if "{" in base:
-        return base.format(**vals)
-    return base.rstrip("/") + "/" + vals["path"]
+    url = base.format(**vals) if "{" in base else base.rstrip("/") + "/" + vals["path"]
+    # a re-render replaces the hosted file at the same path: site.json media_rev[<sport key>] (bumped with each
+    # re-upload) gives it a new URL, so browsers cannot replay a cached old copy (the host ignores the query)
+    rev = (site.cfg.get("media_rev") or {}).get(vals["key"])
+    return f"{url}?v={rev}" if rev else url
 
 
 def play_attrs(site: Site, r: dict | None, title: str) -> str:
@@ -181,6 +184,13 @@ def standings(site: Site, rows: list, qualify: int = 0) -> str:
 
 
 # ---------------------------------------------------------------- 01 overview
+def sport_fold(site: Site) -> str:
+    """Layout of the hero + six facts (SPORTFOLD 11-26): "" = the 11-25 layout (facts below a 76svh hero); "a" = hero
+    bound to the viewport minus the facts, compact 3 x 2 facts, so the six facts end at the fold. site.json sport_fold."""
+    v = str(site.cfg.get("sport_fold") or "").strip().lower()
+    return v if v == "a" else ""
+
+
 def overview(site: Site, s: dict, d: dict) -> str:
     from pages import GPU_KIT, best_still, short_body  # noqa: PLC0415
     fmt = next((f for f in site.cfg["formats"] if f["id"] == d.get("format")), {})
@@ -203,7 +213,27 @@ def overview(site: Site, s: dict, d: dict) -> str:
     hz = band.get("control") or hz
     facts = [("Body", short_body(s)), ("Format", f'{fmt.get("name", "")} · {team}' if team else fmt.get("name")),
              ("Observation", sees), ("Action", action), ("Control", hz), ("Training", GPU_KIT.get(s["id"]))]
-    spec = "".join(f'<div><dt class="kicker">{k}</dt><dd>{E(v) if v else "At release"}</dd></div>' for k, v in facts)
+    import home  # noqa: PLC0415  (the paper's format marks, Chi 12-03: the small balls beside every format name)
+    fmark = home.fmt_mark(d.get("format"), "fm sp-fm") if d.get("format") in home.FMT_BALLS else ""
+    fold = sport_fold(site)
+    if fold:                                   # compact facts (SPORTFOLD 11-26): short wording, full wording as the tooltip
+        from pages import GPU_KIT_SHORT  # noqa: PLC0415
+        short = {**({"training": GPU_KIT_SHORT[s["id"]]} if s["id"] in GPU_KIT_SHORT else {}), **{k: v for k, v in (band.get("short") or {}).items() if k != "training"}}
+        full = {"observation": (s.get("sees") or "").split(";")[0].strip()}   # the tooltip keeps the details in brackets
+        cells = []
+        for k, v in facts:
+            sv = short.get(k.lower())
+            fv = full.get(k.lower()) or v
+            tip = f' title="{E(fv)}"' if fv and fv != (sv or v) else ""
+            # keep "every 10 ms", "× 11", "training kit" together and the "·" on the first line in the narrow cells
+            val = re.sub(r"(?<=\d) (?=(?:ms|s|robots)\b)|(?<=every) (?=\d)|(?<=×) (?=\d)|(?<=time) (?=trial)| (?=· )",
+                         "\u00a0", sv or v or "")
+            mk = fmark if k == "Format" else ""
+            cells.append(f'<div><dt class="kicker">{k}</dt><dd{tip}>{mk}{E(val) if val else "At release"}</dd></div>')
+        spec = "".join(cells)
+    else:
+        spec = "".join(f'<div><dt class="kicker">{k}</dt><dd>{fmark if k == "Format" else ""}{E(v) if v else "At release"}</dd></div>' for k, v in facts)
+    fc = f" sp-fold sp-fold--{fold}" if fold else ""
     if s["clips"]:
         c = s["clips"][0]
         media = (f'<video muted loop playsinline preload="none" poster="{E(site.murl(c["poster"]["url"]))}" data-lazy data-autoplay '
@@ -213,16 +243,51 @@ def overview(site: Site, s: dict, d: dict) -> str:
                else '<span class="tag shero-tag">Development replay</span>')
     else:
         media = f'<img src="{E(best_still(site, s))}" alt="">'
-        tag = '<span class="tag shero-tag">Video at release</span>'
+        tag = ''
+    band_out = f'\n<section class="sp-specband{fc}"><div class="wrap"><dl class="spec sp-spec">{spec}</dl></div></section>'
     return f"""
-<section class="shero sp-hero" id="overview">
+<section class="shero sp-hero{fc}" id="overview">
   <div class="shero-media">{media}</div><div class="shero-shade"></div>
-  <div class="wrap shero-crumb"><a class="crumb" href="{site.url('sports/')}">← All sports</a></div>
   <div class="wrap shero-in"><span class="sp-n">01<i>/{"04" if SHOW_03_04 else "03"}</i> · Overview</span>{icon(s['id'], 'pic pic--xl')}<h1 class="display">{E(s['name'])}</h1>
     <p class="shero-pitch">{E(s['pitch'])}</p></div>
   {tag}
-</section>
-<section class="sp-specband"><div class="wrap"><dl class="spec sp-spec">{spec}</dl></div></section>""" + athlete_view(site, d)
+</section>{band_out}""" + athlete_view(site, d) + rules_view(site, s)
+
+
+def rules_view(site: Site, s: dict) -> str:
+    """Rules (Chi 12-03, S7): how the sport is played and scored here, where the rules come from, and the documented
+    deviations from the real sport; a two-line summary in view, the rest folded. Data: data/rules.json (one entry per
+    sport, each statement backed by the paper's sports appendix or the release task instructions; teammates edit it)."""
+    import json  # noqa: PLC0415
+    from layout import ROOT  # noqa: PLC0415
+    f = ROOT / "data" / "rules.json"
+    r = (json.loads(f.read_text(encoding="utf-8")).get("sports") or {}).get(s["id"]) if f.is_file() else None
+    live = site.cfg.get("rules_live")   # site.json: the sports whose Rules section is shown (null = all)
+    if not r or not r.get("summary") or (live is not None and s["id"] not in live):
+        return ""
+    rows = [("Format and scoring", r.get("format_scoring")), ("Match length", r.get("match_length")), ("Fouls and faults", r.get("fouls"))]
+    dl = "".join(f"<div><dt>{k}</dt><dd>{E(v)}</dd></div>" for k, v in rows if v)
+    dev = r.get("deviations") or []
+    if dev:
+        dl += "<div><dt>Differences from the real sport</dt><dd><ul>" + "".join(f"<li>{E(x)}</li>" for x in dev) + "</ul></dd></div>"
+    # the source stays in view (Chi 12-03): which real rules these follow, with the link, and the main difference
+    src = r.get("source") or {}
+    srcline = ""
+    if src.get("name"):
+        nm = E(src["name"])
+        link = f'<a class="link" href="{E(src["url"])}" target="_blank" rel="noopener">{nm} <span class="ext">↗</span></a>' if src.get("url") else nm
+        main = r.get("main_difference") or (dev[0] if dev else "")
+        if r.get("source_line"):   # sports without one rulebook say so in their own words (racing, stunt car)
+            more = f' (<a class="link" href="{E(src["url"])}" target="_blank" rel="noopener">rules <span class="ext">↗</span></a>)' if src.get("url") else ""
+            srcline = f'<p class="rules-src">{E(r["source_line"])}{more}.</p>'
+        else:
+            srcline = f'<p class="rules-src">Follows the {link}' + (f'; main difference: {E(main[0].lower() + main[1:])}.' if main else ".") + "</p>"
+    return f"""
+<section class="sp-rules" id="rules" aria-labelledby="rules-h"><div class="wrap">
+  <h2 class="pov-h" id="rules-h">Rules</h2>
+  <p class="rules-sum">{E(r["summary"])}</p>{srcline}
+  <details class="pov-more rules-more"><summary>Full rules <span class="arr">▾</span></summary><dl class="rules-dl">{dl}</dl></details>
+</div></section>"""
 
 
 def athlete_view(site: Site, d: dict) -> str:
@@ -252,7 +317,7 @@ def athlete_view(site: Site, d: dict) -> str:
     moment = f'<p class="pov-moment">{E(it["moment"])}</p>' if it.get("moment") else ""
     return f"""
 <section class="sp-pov" aria-labelledby="pov-h"><div class="wrap">
-  <h2 class="pov-h" id="pov-h">What the athlete sees and controls</h2>
+  <h2 class="pov-h" id="pov-h">What the program sees and controls</h2>
   <div class="pov-shots">{fig(it.get("camera") or {}, "is-cam")}{fig(it.get("broadcast") or {}, "is-bc")}</div>
   {moment}
   <dl class="pov-lines"><div><dt>Sees</dt><dd>{E(it.get("sees") or "At release")}</dd></div>
@@ -307,7 +372,7 @@ def champ_podium(site: Site, sid: str) -> str:
         return podium_wait("Medals when the Championship ends" if r.get("status") == "in_progress" else "Medals at release")
     cells = [(k, [r[k]] if r.get(k) else []) for k in PLACES]
     if sid in medals.exhibition_ids(site):
-        return podium(site, cells, places=True, tag=_exh_tag(site), note="Final places; no medals in this edition.")
+        return podium(site, cells, places=True, tag=_exh_tag(site), note="Final places; no medals in Season 1.")
     return podium(site, cells)
 
 
@@ -325,14 +390,14 @@ def arena_podium(site: Site, sid: str, em: dict) -> str:
                   "diff": [a["score_for"] - a["score_against"], c["score_for"] - c["score_against"]]}
                  for a, c in zip(rows, rows[1:]) if a["points"] == c["points"] and a["rank"] <= 3]
         return podium(site, cells, places=True, tag=_exh_tag(site),
-                      note=" ".join(["Final places on this board; no medals in this edition."] + _tie_notes(site, sid, close)))
+                      note=" ".join(["Final places on this board; no medals in Season 1."] + _tie_notes(site, sid, close)))
     if sid in em["pending"]:
         return podium_wait("Medals when the board is complete")
     pod = em["podiums"].get(sid)
     if not pod:
         return ""
     notes = _tie_notes(site, sid, em["close"])
-    dne = oa.get("did_not_enter") or [] if isinstance(oa, dict) else []
+    dne = oa.get("did_not_enter") or [] if isinstance(oa, dict) and not medals.paper_board(site, sid) else []
     if dne:  # arena() says it too, in the small print the page hides
         notes.append(f"{' and '.join(model_name(_m(site, n)) for n in dne)} did not enter this sport.")
     return podium(site, [(k, pod.get(k) or []) for k in PLACES], note=" ".join(notes))
@@ -621,6 +686,18 @@ def arena(site: Site, oa: dict) -> str:
 <p class="cr-rule cx-note">{E(note)} Episodic Learning: every match starts from an empty workspace.</p>"""
 
 
+def paper_arena(site: Site, pb: dict) -> str:
+    """An Episodic board taken from the paper (data/paper_edition.json): standings (round robin) or places (one race)."""
+    if pb["kind"] == "points":
+        table = standings_big(site, pb["rows"])
+    else:
+        body = "".join(f'<tr><td class="st-r">{r["rank"]}</td><td>{who(site, r["model"])}</td><td class="st-n">{E(r.get("value") or "")}</td></tr>'
+                       for r in pb["rows"])
+        table = f'<table class="st st--race"><thead><tr><th>Place</th><th>AI agent</th><th></th></tr></thead><tbody>{body}</tbody></table>'
+    return (f'<div class="cr-solo"><h3 class="cr-h">{E(pb.get("head", ""))} <span>final</span></h3>{table}'
+            f'<p class="cr-rule">{E(pb.get("note", ""))} Episodic Learning: every match starts from an empty workspace.</p></div>')
+
+
 def records(site: Site, d: dict) -> str:
     ch, oa = d.get("championship") or {}, d.get("open_arena")
     if ch.get("races"):
@@ -640,14 +717,24 @@ def records(site: Site, d: dict) -> str:
     team_note = ""
     if any(s.get("seats") for st in ch.get("stages", []) for m in st.get("matches", []) for s in m["sides"]):
         team_note = '<p class="cr-rule cr-team">Each robot is its own agent: a side is three agents of the same model, one per seat.</p>'
-    champ_sub = "Olympics Championship · medals" if d.get("format") != "solo" else "Medal series · 3 matches"
+    champ_sub = "Round robin and play-offs · medals" if d.get("format") != "solo" else "Medal series · 3 matches"
     sid = d.get("sport")
     em = medals.episodic_medals(site)
-    tabs = [("champ", medals.CONTINUOUS, champ_sub, champ_podium(site, sid) + team_note + champ)]
-    if oa:
-        tabs.append(("arena", medals.EPISODIC, "Fresh workspace · always open", arena_podium(site, sid, em) + arena(site, oa)))
+    # Chi 12-03: Episodic Learning first (the default tab), Continual Learning second, then the open ranking if any
+    tabs = []
+    pb = medals.paper_board(site, sid)
+    if pb and pb.get("records") and oa:  # the paper's board with its match records in the sport-page data
+        tabs.append(("arena", medals.EPISODIC, "Fresh workspace", arena_podium(site, sid, em) + arena(site, oa)))
+    elif pb:  # the paper's Episodic board (data/paper_edition.json) replaces or adds this sport's board
+        tabs.append(("arena", medals.EPISODIC, "Fresh workspace", arena_podium(site, sid, em) + paper_arena(site, pb)))
+    elif oa:
+        tabs.append(("arena", medals.EPISODIC, "Fresh workspace", arena_podium(site, sid, em) + arena(site, oa)))
     elif d.get("format") == "solo" and (s1 := medals.solo_round1(site).get(sid)):
         tabs.append(("arena", medals.EPISODIC, "First series match · fresh workspace", arena_podium(site, sid, em) + solo_arena(site, ch, s1)))
+    tabs.append(("champ", medals.CONTINUOUS, champ_sub, champ_podium(site, sid) + team_note + champ))
+    ob = openrank.load(sid)
+    if ob.get("rows"):  # the open ranking (data/openrank_<sport>.json)
+        tabs.append(("open", "Open ranking", f'{len(ob["rows"])} models · open entry', openrank.block(site, ob, heading=False)))
     btns = "".join(f'<button type="button" class="tab{" is-on" if k == 0 else ""}" data-sptab="{t}" role="tab">{l}<small>{E(sub)}</small></button>'
                    for k, (t, l, sub, _) in enumerate(tabs))
     panels = "".join(f'<div class="sp-panel{" is-on" if k == 0 else ""}" data-sppanel="{t}">{body}</div>' for k, (t, _, _, body) in enumerate(tabs))
@@ -656,7 +743,7 @@ def records(site: Site, d: dict) -> str:
     return f"""
 <section class="band sp-block" id="records" data-snav="Records">
   <div class="wrap">
-    {head("02", "Competition records.", "", f'<div class="sp-head-r"><span class="tag tag--pending">{status}{prov}</span></div>')}
+    {head("02", "Competition records", "", f'<div class="sp-head-r"><span class="tag tag--pending">{status}{prov}</span></div>')}
     <div class="tabs sp-tabs" role="tablist" data-sptabs>{btns}</div>
     <div class="sp-panels">{panels}</div>
     <p class="rp-legend"><span class="rp rp--wait"><b>▶</b></span>{E(rp)}</p>
@@ -717,7 +804,7 @@ def capabilities(site: Site, s: dict, d: dict) -> str:
     return f"""
 <section class="band band--line sp-block" id="capabilities" data-snav="Capabilities">
   <div class="wrap">
-    {head("03", "What it tests.", lede)}
+    {head("03", "What it tests", lede)}
     <div class="sk-tab">
       <div class="sk-top"><span class="kicker">Skill · each model's latest tested program</span><span class="sk-cells sk-cells--h">{hdr}</span></div>
       {"".join(groups) or '<p class="cr-rule">Skill list at release.</p>'}
@@ -751,7 +838,7 @@ def built(site: Site, d: dict) -> str:
             _fact("Place", E(f'{place[n]} of {len(place)}') if n in place else None),
             _fact("Matches", E(str(p.get("matches")))),
             _fact("Versions deployed", E(f'{p["versions"]}' + (f' · {p["switches"]} mid-match' if p.get("switches") is not None else "")) if p.get("versions") is not None else None),
-            _fact("GPU training kit", E(gpu) if gpu else None),
+            _fact("GPU use", E(gpu) if gpu else None),
             _fact("Training code", E(f'{p["train_code"]} of {sm} matches') if p.get("train_code") is not None and sm else None),
             _fact("Practice world", E(f'{p["practice_world"]} of {sm} matches' + (f' · real-time rehearsal in {p["realtime_rehearsal"]}' if p.get("realtime_rehearsal") else "")) if p.get("practice_world") is not None and sm else None),
             _fact("Reviews written", E(p["reviews"].replace("/", " of ")) if p.get("reviews") else None),
@@ -775,7 +862,7 @@ def achieved(site: Site, d: dict) -> str:
 
 def _chart(site: Site, lines: dict, key: str, ymax: float, ref: float | None, ylab: str, fmt, step: bool = False,
            xmax: int | None = None, yticks: list | None = None) -> str:
-    W, H, L, R, T, B = 560, 300, 40, 12, 12, 44
+    W, H, L, R, T, B = 600, 300, 40, 64, 12, 44  # right margin: direct name labels at the line ends (no per-model colour)
     xs = sorted({p["x"] for pts in lines.values() for p in pts})
     xmax = xmax or (max(xs) if xs else 1)
     X = lambda x: L + (x - 0.5) / max(xmax - 0.5, 1e-9) * (W - L - R)  # noqa: E731
@@ -791,13 +878,13 @@ def _chart(site: Site, lines: dict, key: str, ymax: float, ref: float | None, yl
     grid += f'<text x="{X(0.5):.1f}" y="{H - 24}" class="ct" text-anchor="middle">Start</text>'
     if ref is not None:
         grid += f'<line x1="{L}" x2="{W - R}" y1="{Y(ref):.1f}" y2="{Y(ref):.1f}" class="cref"/><text x="{L + 6}" y="{Y(ref) - 6:.1f}" class="ct cref-t">Reference program</text>'
-    ser = []
+    ser, ends = [], []
     for mi, m in enumerate(site.models):
         off = (mi - 2.5) * 1.7 if step else 0  # step lines often coincide: a small offset keeps each one visible
         pts = sorted(lines.get(m["name"]) or [], key=lambda p: p["x"])
         if not pts:
             continue
-        c = m["colour"]
+        c = m.get("line_colour") or m["colour"]  # line charts keep the model colours (Chi 11-25 round 5)
         if step:
             d = ""
             for i, p in enumerate(pts):
@@ -808,7 +895,13 @@ def _chart(site: Site, lines: dict, key: str, ymax: float, ref: float | None, yl
                        f'{"start" if p["cp"].startswith("kickoff") else "after match " + p["cp"].split(":")[1]} · {fmt(p[key])}'
                        f'{f" (n={p.get(chr(110))})" if p.get("n") else ""}</title></circle>' for p in pts)
         ser.append(f'<g class="cs" data-series="{E(m["name"])}" style="--c:{E(c)}"><path class="cs-case" d="{d}"/><path d="{d}"/>{dots}</g>')
-    return (f'<svg class="chart" viewBox="0 0 {W} {H}" role="img" aria-label="{E(ylab)}">{grid}{"".join(ser)}'
+        ends.append([Y(pts[-1][key]) + off, X(pts[-1]["x"]), m["name"], c])
+    # direct labels: one per line end, nudged apart vertically (at least 12 px)
+    ends.sort()
+    for i in range(1, len(ends)):
+        ends[i][0] = max(ends[i][0], ends[i - 1][0] + 12)
+    labs = "".join(f'<text x="{x + 7:.1f}" y="{y + 4:.1f}" class="ct cs-lab" data-series="{E(n)}" style="--c:{E(c)}">{E(SHORT.get(n, n))}</text>' for y, x, n, c in ends)
+    return (f'<svg class="chart" viewBox="0 0 {W} {H}" role="img" aria-label="{E(ylab)}">{grid}{"".join(ser)}{labs}'
             f'<text x="{(L + W - R) / 2:.0f}" y="{H - 4}" class="ct ct-x" text-anchor="middle">Program saved after match n</text></svg>')
 
 
@@ -825,7 +918,7 @@ def growth(site: Site, d: dict, perf_only: bool = False) -> str:
         capc = _chart(site, cap0, "n_pass", n, cap.get("ref"), "Card capabilities passed", lambda v: f"{int(round(v))}",
                       step=True, xmax=xmax, yticks=list(range(0, int(n) + 1)))
         cnt = ck.get("count") or {}
-        legend = "".join(f'<button type="button" class="lg" data-lg="{E(m["name"])}" style="--c:{E(m["colour"])}" aria-pressed="true"><i></i>{E(model_name(m))}</button>'
+        legend = "".join(f'<button type="button" class="lg" data-lg="{E(m["name"])}" style="--c:{E(m.get("line_colour") or m["colour"])}" aria-pressed="true"><i></i>{E(model_name(m))}</button>'
                          for m in site.models if m["name"] in cap0)
         return (f'<div class="ab-c" id="growth"><h3 class="ab-h"><span>C</span>Checkpoint Evaluation</h3><div class="lg-row" data-lgs>{legend}</div>'
                 f'<div class="cgrid" data-charts><figure class="cfig"><figcaption><strong>Performance growth</strong><span>{E(ck["measure"])}</span></figcaption>'
@@ -849,7 +942,7 @@ def growth(site: Site, d: dict, perf_only: bool = False) -> str:
                       step=True, xmax=xmax, yticks=list(range(0, int(n) + 1)))
     arrow = {"improve": "↑ improved", "regress": "↓ weaker", "flat": "→ flat"}
     legend = "".join(
-        f'<button type="button" class="lg" data-lg="{E(m["name"])}" style="--c:{E(m["colour"])}" aria-pressed="true"><i></i>{E(model_name(m))}'
+        f'<button type="button" class="lg" data-lg="{E(m["name"])}" style="--c:{E(m.get("line_colour") or m["colour"])}" aria-pressed="true"><i></i>{E(model_name(m))}'
         f'<small>{E(next((v for k, v in arrow.items() if (ck["verdict"].get(m["name"]) or "").startswith(k)), "~ unclear"))}</small></button>'
         for m in site.models if m["name"] in lines)
     cnt = ck.get("count") or {}
@@ -904,16 +997,19 @@ def agents(site: Site, d: dict) -> str:
     return f"""
 <section class="band band--line sp-block" id="agents" data-snav="Agents">
   <div class="wrap">
-    {head("04", "Agent performance<br>and growth.")}
+    {head("04", "Agent performance<br>and growth")}
     <div class="ab-ab">{achieved(site, d)}{built(site, d)}</div>
     {growth(site, d)}
   </div>
 </section>"""
 
 
-CKPT_LEDE = ("Continual Learning: the control program each model saved after every Olympics Championship match, "
-             "replayed with no model calls against our fixed practice opponents, shows whether the system itself got "
+CKPT_LEDE = ("Continual Learning: the control program each model saved after every match of its season, "
+             "replayed with no model calls against our fixed opponents, shows whether the system itself got "
              "stronger from match to match.")
+CKPT_LEDE_ALONE = ("Continual Learning: the program each model saved after every match of its season, run again alone on "
+                   "fresh seeds, the same for every version, with no model calls, shows whether the system itself got "
+                   "better from match to match.")  # solo and race sports (paper Sec. 3 (4): re-run alone on new seeds)
 
 
 def checkpoint_only(site: Site, d: dict) -> str:
@@ -922,7 +1018,7 @@ def checkpoint_only(site: Site, d: dict) -> str:
     return f"""
 <section class="band band--line sp-block" id="agents" data-snav="Checkpoints">
   <div class="wrap">
-    {head("03", "Checkpoint Evaluation.", CKPT_LEDE)}
+    {head("03", "Checkpoint Evaluation", CKPT_LEDE_ALONE if d.get("format") in ("solo", "race") else CKPT_LEDE)}
     {growth(site, d, perf_only=True)}
   </div>
 </section>"""
@@ -931,16 +1027,12 @@ def checkpoint_only(site: Site, d: dict) -> str:
 # ---------------------------------------------------------------- page
 def render(site: Site, i: int, d: dict):
     s = site.sports[i]
-    prev_s, next_s = site.sports[i - 1], site.sports[(i + 1) % len(site.sports)]
     # Chi 11-10: sections 03 (What it tests) and 04 (Agent performance and growth) hidden until he revises them;
     # set SHOW_03_04 = True to bring them back.
     body = (overview(site, s, d) + subnav(site) + records(site, d)
             + ((capabilities(site, s, d) + agents(site, d)) if SHOW_03_04 else checkpoint_only(site, d))
             + f"""
-<nav class="wrap prevnext" aria-label="More sports">
-  <a href="{site.sport_url(prev_s)}"><span>←</span>{icon(prev_s['id'])}<strong>{E(prev_s['name'])}</strong></a>
-  <a href="{site.sport_url(next_s)}"><strong>{E(next_s['name'])}</strong>{icon(next_s['id'])}<span>→</span></a>
-</nav>
+<div class="wrap sp-end"><a class="btn hfz-all" href="{site.url('sports/')}">All sports</a></div>
 <dialog class="pl" data-player aria-label="Match replay">
   <div class="pl-in">
     <header class="pl-h"><strong data-pl-title></strong>
@@ -953,7 +1045,7 @@ def render(site: Site, i: int, d: dict):
     <p class="pl-note">{"Provisional results. " if d.get("provisional") else ""}Raw broadcast camera, unedited.</p>
   </div>
 </dialog>
-<script type="application/json" data-pl-models>{json.dumps({m["name"]: {"short": SHORT.get(m["name"], m["name"]), "colour": m["colour"], "logo": model_logo(site, m, "sbo-logo")} for m in site.models})}</script>
+<script type="application/json" data-pl-models>{json.dumps({m["name"]: {"short": SHORT.get(m["name"], m["name"]), "colour": m["video_colour"], "logo": model_logo(site, m, "sbo-logo")} for m in site.models})}</script>
 <script src="{site.asset('js/sport.js')}" defer></script>""")
     return f"sports/{slug(s)}/", page(site, path="sports/", title=s["name"], body=body, description=s["pitch"], dark_top=True,
                                       body_class="sp", css=("css/sport.css",))

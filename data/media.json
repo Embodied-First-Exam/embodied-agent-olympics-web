@@ -264,13 +264,32 @@
   "amfootball": {
    "thumbnail": {
     "url": "/eo/img/sports/amfootball.jpg",
-    "size": "640x360"
+    "size": "960x540"
    },
    "still": {
     "url": "/eo/img/sports/amfootball.jpg",
-    "size": "960x540 source (promo still)"
+    "size": "960x540 (frame of amfootball_r1107)"
    },
-   "clips": []
+   "clips": [
+    {
+     "id": "amfootball_r1107",
+     "shows": "A tackle: the defender dives at the ball carrier and knocks the ball loose",
+     "status": "Official r1107 match, venue render (Blender Cycles) of the recorded states",
+     "duration_s": 13.4,
+     "aspect": "16:9",
+     "web_720p": {
+      "url": "/eo/media/amfootball_r1107.mp4"
+     },
+     "master_1440p": {
+      "url": "/exam-media/masters/amfootball_r1107/video.mp4"
+     },
+     "poster": {
+      "url": "/eo/img/poster/amfootball_r1107.jpg",
+      "size": "1280x720"
+     },
+     "match": "AMF2-F10"
+    }
+   ]
   },
   "baseball": {
    "thumbnail": {
@@ -280,21 +299,22 @@
    "still": null,
    "clips": [
     {
-     "id": "baseball_g1",
-     "shows": "Pitch and swing",
-     "status": "Showcase render from development",
-     "duration_s": 8.27,
+     "id": "baseball_r1203b",
+     "shows": "A base hit: the pitch, the swing in slow motion from the front and from behind, and the ball past the pitcher",
+     "status": "Official r1107 match, venue render (Blender Cycles) of the recorded states",
+     "duration_s": 5.87,
      "aspect": "16:9",
      "web_720p": {
-      "url": "/eo/media/baseball_g1.mp4"
+      "url": "/eo/media/baseball_r1203b.mp4"
      },
      "master_1440p": {
-      "url": "/exam-media/masters/baseball_g1/video.mp4"
+      "url": "/exam-media/masters/baseball_r1203b/video.mp4"
      },
      "poster": {
-      "url": "/eo/img/poster/baseball_g1.jpg",
+      "url": "/eo/img/poster/baseball_r1203b.jpg",
       "size": "1280x720"
-     }
+     },
+     "match": "BSB2-F12"
     }
    ]
   },
@@ -431,19 +451,19 @@
    "still": null,
    "clips": [
     {
-     "id": "billiards_r1107",
+     "id": "billiards_r1203",
      "shows": "The break, then the called 8 that wins the match",
      "status": "Official r1107 match, venue render (Blender Cycles) of the recorded states",
-     "duration_s": 14.8,
+     "duration_s": 15.27,
      "aspect": "16:9",
      "web_720p": {
-      "url": "/eo/media/billiards_r1107.mp4"
+      "url": "/eo/media/billiards_r1203.mp4"
      },
      "master_1440p": {
-      "url": "/exam-media/masters/billiards_r1107/video.mp4"
+      "url": "/exam-media/masters/billiards_r1203/video.mp4"
      },
      "poster": {
-      "url": "/eo/img/poster/billiards_r1107.jpg",
+      "url": "/eo/img/poster/billiards_r1203.jpg",
       "size": "1280x720"
      },
      "match": "BIL2-F13"

@@ -6,6 +6,31 @@ from __future__ import annotations
 from layout import ROOT, E, Site, model_name
 
 
+def paper(site: Site) -> dict:
+    """data/paper_edition.json: the paper edition's labels and the Episodic boards the paper counts beyond the synced
+    results (complete HSL Team board, drone final, seven-car race)."""
+    if "_paper" not in site.cfg:
+        import json  # noqa: PLC0415
+        f = ROOT / "data" / "paper_edition.json"
+        site.cfg["_paper"] = json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
+    return site.cfg["_paper"]
+
+
+def paper_board(site: Site, sid: str) -> dict | None:
+    return (paper(site).get("episodic_boards") or {}).get(sid)
+
+
+def paper_tag(site: Site, key: str) -> str:
+    """One line naming the edition, model count and sport versions above a paper leaderboard."""
+    line = paper(site).get("episodic_line" if key == "episodic" else "continual_line")
+    return f'<p class="lb-ed">{E(line)}</p>' if line else ""
+
+
+def _pct(r: dict) -> int:
+    """Whole-number win % from the counts, as the head-to-head matrix rounds it (68.5 % -> 69 % on both)."""
+    return round(100 * r["won"] / r["played"]) if r.get("played") else round(r["pct"])
+
+
 def status_line(site: Site, default: str) -> str:
     return (site.results.get("status") or {}).get("line") or default
 
@@ -50,7 +75,7 @@ def flag_foot(site: Site, full: bool = False) -> str:
             f'<a href="{lb}#{CONTINUAL_BOARDS_ID}">Every sport&rsquo;s board →</a></p>')
 
 
-ARENA_SHORT = ("Duel and team-duel boards: round robin, win 3, draw 1; ties by score difference, then head to head; rating (Bradley-Terry) for reference. Solo boards: the first series match, higher score first, a no-show counts 0.")
+ARENA_SHORT = ("Duel and team boards: round robin, win 3, draw 1; ties by score difference, then head to head; rating (Bradley-Terry) for reference. Solo boards: the first series match, higher score first, a no-show counts 0.")
 
 
 def arena_panel(site: Site, fallback_boards: str) -> str:
@@ -64,8 +89,24 @@ def arena_panel(site: Site, fallback_boards: str) -> str:
     import boards  # noqa: PLC0415
     exh = lambda sid: (f'<span class="bc-tag" title="{E(exhibition_label(site))}">Exhibition</span>'  # noqa: E731
                        if sid in exhibition_ids(site) else "")
+    import openrank  # noqa: PLC0415
     cards = []
     for s in site.sports:
+        ob = openrank.load(s["id"])
+        if ob.get("rows"):  # an extended board (Open Ranking Protocol): its current entries, new models marked
+            rows = [(r["rank"], r["model"], r["elo"], f'{r["elo"]} · new' if r.get("new") else None) for r in ob["rows"]]
+            foot = f'<p class="bc-foot">Extended board · {len(rows)} models · Elo. Medals: the original seven-model round robin.</p>'
+            cards.append(boards.sport_card(site, s, rows, "Elo", site.sport_url(s) + "#records", '<span class="bc-tag">Extended</span>', foot=foot))
+            continue
+        pb = paper_board(site, s["id"])
+        if pb:
+            if pb["kind"] == "points":
+                rows = [(r["rank"], r["model"], r["points"], None) for r in pb["rows"]]
+                cards.append(boards.sport_card(site, s, rows, "pts", site.sport_url(s) + "#records", exh(s["id"])))
+            else:
+                rows = [(r["rank"], r["model"], None, r.get("value") or "") for r in pb["rows"]]
+                cards.append(boards.sport_card(site, s, rows, "", site.sport_url(s) + "#records", exh(s["id"])))
+            continue
         b = oa.get(s["id"])
         if not b:
             continue
@@ -98,7 +139,7 @@ def win_rate_block(site: Site) -> str:
         f'{model_logo(site, by[r["model"]])}<span class="mt-who"><strong>{E(model_name(r["model"]))}</strong>'
         f'<small>{E(by[r["model"]].get("harness", ""))} · {E(by[r["model"]].get("effort", ""))} effort</small></span></span></td>'
         f'<td class="wr-pc"><span class="wr-cell"><span class="wr-bar"><i style="--c:{E(by[r["model"]]["colour"])};width:{r["pct"] or 0}%"></i></span>'
-        f'<b>{"–" if r["pct"] is None else str(round(r["pct"])) + "%"}</b></span></td></tr>'
+        f'<b>{"–" if r["pct"] is None else str(_pct(r)) + "%"}</b></span></td></tr>'
         for i, r in enumerate(rows))
     table = (f'<table class="mt mt--home wr"><thead><tr><th>#</th><th>AI agent</th><th>Win %</th></tr></thead><tbody>{body}</tbody></table>')
     lv, ff = (w.get("level_decided") or {}).get("championship", 0), [f for f in w.get("forfeits") or [] if f.get("scope") == "championship"]
@@ -107,19 +148,31 @@ def win_rate_block(site: Site) -> str:
     not_counted = ", ".join(names.get(x, x) for x in w.get("not_counted") or [])
     ex = "; ".join(f'{f["fixture"]} ({names.get(f["sport"], f["sport"])}, {f["absent"]} {"did not start" if f.get("kind") == "no-show" else "stopped mid-match"})' for f in ff)
     det = (f'<details class="wr-ex"><summary>How it is counted</summary><p>Olympics Championship matches of the {len(w.get("sports") or [])} duel and '
-           f'team-duel sports (round robin and knockout), official result; win % = wins / matches played. {lv} matches ended level and were decided '
+           f'team sports (round robin and knockout), official result; win % = wins / matches played. {lv} matches ended level and were decided '
            f'by coin toss, lot, shoot-out or the sport\'s tie-break: they count as the official winner\'s win. Left out for both sides ({len(ff)}): '
            f'{E(ex)}. Not included: {E(not_counted)}.' + (f' Provisional while it runs: {E(run)}.' if run else "") + '</p></details>')
     return (f'{table}<p class="rp-note wr-note">Championship head-to-head matches; solo and race sports not included; no-shows excluded.</p>{det}')
 
 
-def medal_switch(site: Site, medal_html: str, win_html: str | None = None) -> str:
+def view_switch(views: list) -> str:
+    """A row of view buttons over one mode's boards (Leaderboard page, Chi 11-26: Medals | Strength | Win rate |
+    Head-to-head); views = [(key, label, html)], the first one shown. A view without data says so in its panel."""
+    btns = "".join(f'<button type="button" class="mw-b{" is-on" if i == 0 else ""}" data-mw-v="{k}" aria-pressed="{str(i == 0).lower()}">{E(l)}</button>'
+                   for i, (k, l, _) in enumerate(views))
+    none = '<p class="rp-note">No data for this view yet.</p>'
+    panels = "".join(f'<div data-mw-p="{k}"{"" if i == 0 else " hidden"}>{h or none}</div>' for i, (k, _, h) in enumerate(views))
+    return f'<div class="mw lbv" data-mw><div class="mw-sw" role="group" aria-label="View">{btns}</div><div class="mw-ps">{panels}</div></div>'
+
+
+def medal_switch(site: Site, medal_html: str, win_html: str | None = None, strength_html: str = "") -> str:
     """Medals | Win rate toggle around a medal table (home medal sections, leaderboard tabs); the win-rate panel defaults
     to the Championship's."""
     return (f'<div class="mw" data-mw><div class="mw-sw" role="group" aria-label="View">'
             '<button type="button" class="mw-b is-on" data-mw-v="medals" aria-pressed="true">Medals</button>'
-            '<button type="button" class="mw-b" data-mw-v="win" aria-pressed="false">Win rate</button></div>'
-            f'<div data-mw-p="medals">{medal_html}</div><div data-mw-p="win" hidden>{win_rate_block(site) if win_html is None else win_html}</div></div>')
+            '<button type="button" class="mw-b" data-mw-v="win" aria-pressed="false">Win rate</button>'
+            + ('<button type="button" class="mw-b" data-mw-v="strength" aria-pressed="false">Strength</button>' if strength_html else "") + '</div>'
+            f'<div data-mw-p="medals">{medal_html}</div><div data-mw-p="win" hidden>{win_rate_block(site) if win_html is None else win_html}</div>'
+            + (f'<div data-mw-p="strength" hidden>{strength_html}</div>' if strength_html else "") + '</div>')
 
 
 # ---------------------------------------------------------------- learning modes (display names; code ids stay championship / arena)
@@ -129,8 +182,48 @@ EPISODIC_DEF = "A fresh workspace every match: the agent keeps nothing between m
 CONTINUOUS_DEF = ("One workspace kept across the season: programs, weights, notes and match videos carry into every next "
                   "match of the Olympics Championship.")
 # the one line under each leaderboard heading (home and Leaderboard page): board · what the agent keeps
-EPISODIC_LINE = "Open Arena · Learns within each match. Every match starts from a fresh workspace."
-CONTINUOUS_LINE = "Olympics Championship · Learns within each match and across matches. One workspace carries through the whole championship."
+EPISODIC_LINE = "Every match starts from a fresh workspace. It measures the system an agent can build for one match."
+CONTINUOUS_LINE = "An agent keeps its workspace across matches and improves its system from match to match."
+# the Open ranking card (Chi 12-03): one point, the same two formats open to any model at any time; how a model enters
+# stays in the tab's own line (OPEN_LINE) above the entry diagram
+OPEN_CARD = "The same two formats, open to any model at any time."
+OPEN_FOOT = "Wheeled Soccer opens first; more sports and models will follow."
+OPEN_LINE = ("A new model plays k seeding matches (currently 2) against programs from the program library, then official matches "
+             "against the models nearest its level, until its rating is confirmed.")
+OPEN_RELATION = ("Format and rules are those of Episodic Learning and Continual Learning above. What is new is how a model "
+                 "joins: it plays the models that tell the most about its level, so a few matches place it on the board. "
+                 "The open Episodic board continues Wheeled Soccer's Season 1 board: its 21 matches count, and each new "
+                 "model adds its own. The open Continual board is a new set of seven-match series among the board's top three "
+                 "and the champion software.")
+LB_INTRO = ("The leaderboards rank the systems that coding agents build to control robots, by the results of official "
+            "matches. There are three boards.")
+LB_CARDS = [("arena", "Episodic Learning", EPISODIC_LINE, "Season 1 · 7 agents · 18 sports · medals in 16"),
+            ("medals", "Continual Learning", CONTINUOUS_LINE, "Season 1 · 6 agents · 18 sports · medals in 16"),
+            ("open-soccer_ssl", "Open ranking", OPEN_CARD, OPEN_FOOT)]
+
+
+def lb_top(site) -> str:
+    """site.json lb_top (EO_LB_TOP): "" = intro cards + large tabs (as reviewed), "t1" = the cards are the tabs,
+    "t2" = one line of normal-size tabs under the intro, the selected tab's description as its subtitle (Chi 12-03)."""
+    import os  # noqa: PLC0415
+    v = os.environ.get("EO_LB_TOP", str(site.cfg.get("lb_top") or "")).strip().lower()
+    return v if v in ("t1", "t2") else ""
+
+
+def lb_intro(variant: str = "") -> str:
+    """The Leaderboard page's opening: one sentence, then the three boards as cards (each switches to its tab); with
+    variant "t1" the cards are the tab buttons themselves; with "t2" no cards."""
+    from layout import E  # noqa: PLC0415
+    if variant == "t2":
+        return f'<div class="lbi"><p class="lbi-p">{E(LB_INTRO)}</p></div>'
+    if variant == "t1":
+        cards = "".join(f'<button type="button" role="tab" class="tab lbi-c lbi-t{" is-on" if k == 0 else ""}" data-tab="{t}" '
+                        f'aria-selected="{"true" if k == 0 else "false"}"><strong>{E(n)}</strong><span>{E(d)}</span><small>{E(f)}</small></button>'
+                        for k, (t, n, d, f) in enumerate(LB_CARDS))
+        return f'<div class="lbi"><p class="lbi-p">{E(LB_INTRO)}</p><div class="lbi-cs" role="tablist" aria-label="Boards">{cards}</div></div>'
+    cards = "".join(f'<a class="lbi-c" href="#{t}"><strong>{E(n)}</strong><span>{E(d)}</span><small>{E(f)}</small></a>'
+                    for t, n, d, f in LB_CARDS)
+    return f'<div class="lbi"><p class="lbi-p">{E(LB_INTRO)}</p><div class="lbi-cs">{cards}</div></div>'
 
 
 def mode_text(s: str) -> str:
@@ -138,7 +231,7 @@ def mode_text(s: str) -> str:
     return s.replace("Open Arena", EPISODIC) if isinstance(s, str) else s
 
 
-def mode_win_table(site: Site, scope: str = "arena") -> str:
+def mode_win_table(site: Site, scope: str = "arena", played: bool = False) -> str:
     """Win % per model over one mode's head-to-head matches (results.json win_rate; scope arena = Episodic Learning, the
     Open Arena boards; championship = Continual Learning, the Olympics Championship): # · AI agent · W–L · Win %."""
     from layout import model_logo  # noqa: PLC0415
@@ -152,10 +245,12 @@ def mode_win_table(site: Site, scope: str = "arena") -> str:
         f'{model_logo(site, by[r["model"]])}<span class="mt-who"><strong>{E(model_name(r["model"]))}</strong>'
         f'<small>{E(by[r["model"]].get("harness", ""))} · {E(by[r["model"]].get("effort", ""))} effort</small></span></span></td>'
         f'<td class="mt-n eb-wl">{r["won"]}–{r["lost"]}' + (f'–{r["drawn"]}' if r.get("drawn") else "") + '</td>'
-        f'<td class="wr-pc"><span class="wr-cell"><span class="wr-bar"><i style="--c:{E(by[r["model"]]["colour"])};width:{r["pct"] or 0}%"></i></span>'
-        f'<b>{"–" if r["pct"] is None else str(round(r["pct"])) + "%"}</b></span></td></tr>'
+        + (f'<td class="mt-n eb-pl">{r["played"]}</td>' if played else "")
+        + f'<td class="wr-pc"><span class="wr-cell"><span class="wr-bar"><i style="--c:{E(by[r["model"]]["colour"])};width:{r["pct"] or 0}%"></i></span>'
+        f'<b>{"–" if r["pct"] is None else str(_pct(r)) + "%"}</b></span></td></tr>'
         for i, r in enumerate(rows))
-    head = '<tr><th>#</th><th>AI agent</th><th>W–L</th><th>Win %</th></tr>'
+    head = (f'<tr><th>#</th><th>AI agent</th><th>{"W–L–D" if any(r.get("drawn") for r in rows) else "W–L"}</th>'
+            + ('<th>Played</th>' if played else "") + '<th>Win %</th></tr>')
     return (f'<div class="mt-wrap"><table class="mt mt--home wr eb"><thead>{head}</thead><tbody>{body}</tbody></table></div>'
             f'<p class="rp-note wr-note">{E(h2h_line(site, scope))}</p>')
 
@@ -165,7 +260,7 @@ def episodic_board(site: Site) -> str:
 
 
 def h2h_records(site: Site) -> dict:
-    """Every counted head-to-head match of the duel and team-duel sports, from the sport-page data (data/sport_pages):
+    """Every counted head-to-head match of the duel and team sports, from the sport-page data (data/sport_pages):
     [sport index, mode (0 = Episodic / Open Arena board, 1 = Continual / Championship), row model, other model, winner
     (model index, -1 = draw), level (1 = decided at a level score)]. Same rule as the win-rate table: official result, a
     level match counts for the official winner; forfeits, no-shows and matches a side did not finish are left out."""
@@ -187,6 +282,8 @@ def h2h_records(site: Site) -> dict:
         si = len(sports)
         sports.append({"id": sid, "name": site.sport_by_id[sid]["name"]})
         for mode, key in ((0, "open_arena"), (1, "championship")):
+            if mode == 0 and (pb := paper_board(site, sid)) and not pb.get("records"):  # the paper's board replaces the synced one; its matches are not in the site data
+                continue
             for st in (d.get(key) or {}).get("stages") or []:
                 for m in st.get("matches") or []:
                     if m.get("status") != "resolved" or m.get("decided_by") == "forfeit" or m["id"] in left_out:
@@ -247,7 +344,7 @@ def solo_round1(site: Site) -> dict:
 
 def episodic_medals(site: Site) -> dict:
     """Gold / silver / bronze per model over the Episodic Learning boards (one match, fresh workspace), aggregated like the
-    Championship medal table. Boards: the 12 duel and team-duel Open Arena round robins (results.json open_arena rows,
+    Championship medal table. Boards: the 12 duel and team Open Arena round robins (results.json open_arena rows,
     official order: points, score difference, head to head) and the 4 solo sports' first series match (solo_round1).
     Rank 1 / 2 / 3 -> gold / silver / bronze; a shared rank shares the medal; a board with fewer than three ranked
     entrants gives fewer medals. Only complete boards count (an incomplete one is listed as in progress). Drone racing and
@@ -261,7 +358,15 @@ def episodic_medals(site: Site) -> dict:
         b = oa.get(s["id"])
         if s["id"] in exhibition_ids(site):  # exhibition: board shown, no medals (data/exhibition.json)
             continue
-        if s["id"] in solo:
+        pb = paper_board(site, s["id"])
+        if pb:
+            rows = sorted(pb["rows"], key=lambda r: r["rank"])
+            if pb["kind"] == "points":
+                for a, c in zip(rows, rows[1:]):
+                    if a["points"] == c["points"] and a["rank"] <= 3:
+                        close.append({"sport": s["id"], "ranks": [a["rank"], c["rank"]], "models": [a["model"], c["model"]], "points": a["points"],
+                                      "diff": [a["score_for"] - a["score_against"], c["score_for"] - c["score_against"]]})
+        elif s["id"] in solo:
             rows = [{"model": r["model"], "rank": r["rank"]} for r in solo[s["id"]]]
         elif isinstance(b, dict) and b.get("rows"):
             if not b.get("complete"):
@@ -311,7 +416,7 @@ def board_counts(site: Site) -> dict:
     left-out list (results.json win_rate.forfeits: no-shows and matches a side did not finish):
     episodic = sports with an Open Arena round robin (its matches played) plus the solo sports (their first series match); continuous = all sports with a Championship,
     every match played (duel / team-duel round robin and knockout, the solo sports' series matches, the drone time-trial
-    matches, heats and final, the full-size races); h2h = the duel and team-duel matches behind win rate and head-to-head."""
+    matches, heats and final, the full-size races); h2h = the duel and team matches behind win rate and head-to-head."""
     import json  # noqa: PLC0415
     import re  # noqa: PLC0415
     from pathlib import Path  # noqa: PLC0415
@@ -338,7 +443,8 @@ def board_counts(site: Site) -> dict:
             continue
         d = json.loads(f.read_text(encoding="utf-8"))
         oa, ch = {}, {}
-        fixtures(d.get("open_arena") or {}, oa)
+        if not (pb := paper_board(site, s["id"])) or pb.get("records"):
+            fixtures(d.get("open_arena") or {}, oa)
         fixtures(d.get("championship") or {}, ch)
         played = lambda fx, scope: sum(1 for k, m in fx.items() if (scope, k) not in left and not m.get("no_show")  # noqa: E731
                                        and m.get("status") in (None, "resolved") and not m.get("pending"))
@@ -347,6 +453,10 @@ def board_counts(site: Site) -> dict:
             c["ep_played"] += played(oa, "arena")
             if s["id"] in h2h:
                 c["ep_h2h"] += played(oa, "arena")
+        elif (pb := paper_board(site, s["id"])):  # the paper's board: a round robin, or one race
+            c["ep_sports"] += 1
+            n = len(pb["rows"])
+            c["ep_played"] += n * (n - 1) // 2 if pb["kind"] == "points" else 1
         elif s["id"] in solo1:  # solo: the first series match, fresh workspace
             c["ep_sports"] += 1
             c["ep_played"] += sum(1 for r in solo1[s["id"]] if not r["no_show"])
@@ -371,8 +481,13 @@ def h2h_line(site: Site, scope: str) -> str:
     """The one footnote under Win rate and Head-to-head: what the totals are based on."""
     c = board_counts(site)
     n = c["ep_h2h"] if scope == "arena" else c["co_h2h"]
-    return (f'{c["h2h_sports"]} duel and team-duel sports · {n} matches played. Solo sports, drone and racing have no '
-            f'head-to-head matches.')
+    left = [site.sport_by_id[x]["name"] for x in site.sport_by_id if scope == "arena" and (pb := paper_board(site, x)) and pb["kind"] == "points" and not pb.get("records")]
+    k = c["h2h_sports"] - len(left)
+    out = (f'{k} duel and team sports · {n} matches played. Solo sports, drone and racing have no '
+           f'head-to-head matches.')
+    if left:
+        out += f' {" and ".join(left)} counts in the medals with the paper\'s standings; its match-by-match records are not on the site yet, so it is left out here.'
+    return out
 
 
 # ---------------------------------------------------------------- exhibition sports (data/exhibition.json)
@@ -461,8 +576,11 @@ def notes_fold(site: Site, key: str) -> str:
     names = {s["id"]: s["name"] for s in site.sports}
     exh = sorted(exhibition_ids(site), key=lambda x: [s["id"] for s in site.sports].index(x))
     items = []
+    ver = paper(site).get("episodic_line" if key == "episodic" else "continual_line")
+    if ver:
+        items.append(f'<li><b>Versions</b>: {E(ver)}.</li>')
     if exh:
-        items.append(f'<li><b>{E(" and ".join(names[x] for x in exh))}</b>: exhibitions in this edition. Their results and replays '
+        items.append(f'<li><b>{E(" and ".join(names[x] for x in exh))}</b>: exhibitions in Season 1. Their results and replays '
                      'stay on their pages; they count in no medal table, win rate or head-to-head.</li>')
     if key == "episodic":  # an entrant's own note (models.json episodic_note: e.g. an entrant that joined later)
         items += [f'<li><b>{E(model_name(m))}</b>: {E(m["episodic_note"]["en"])}</li>' for m in site.models
@@ -537,7 +655,7 @@ def _ranked_table(head: str, rows: list) -> str:
 
 def continual_panel(site: Site) -> str:
     """The Continual Learning tab's per-sport boards (Olympics Championship), the Episodic grid's card style and order:
-    duel and team-duel sports first (podium of the knockout, final and bronze-match scores, round-robin standings), then
+    duel and team sports first (podium of the knockout, final and bronze-match scores, round-robin standings), then
     the solo sports (mean of three matches) and the race sports (drone: final race series; racing: points over three
     races). Medals from results.json by_sport; matches and standings from data/sport_pages (read only)."""
     import boards  # noqa: PLC0415

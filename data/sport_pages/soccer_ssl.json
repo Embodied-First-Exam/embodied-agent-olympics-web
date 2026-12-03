@@ -3757,7 +3757,7 @@
    "The kicker is armed while a command with a kick speed is current and fires the moment the ball is in the beam. Substitutions are their own request, needed after a yellow or red card.",
    "Timing: a control step every 10 ms, physics every 1 ms; the match never waits. Two halves of 5 minutes of playing time; with ball placements and free kicks a match takes up to about 2 hours.",
    "Rules: RoboCup SSL Division A, 11 v 11 on a 12 × 9 m field; ball placement after a stop is the team's own job.",
-   "Before kick-off: 60 minutes of preparation with a full practice copy of the match world and the TIGERs Mannheim software as practice opponent. No GPU."
+   "Before kick-off: 60 minutes of preparation with a full practice copy of the match world and the TIGERs Mannheim software as the practice player. No GPU."
   ]
  }
 }

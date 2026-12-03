@@ -1,0 +1,489 @@
+{
+ "_note": "Findings (Chi 12-03): the paper's structure at Overleaf head 0b0698b. parts = the three results subsections (sec/5_results.tex 4.1, sec/5_6_engineering.tex 4.2, sec/5_5_adaptive.tex 4.3), each with its key-takeaway box verbatim (takeaways: head = the bold sentence, line = the number sentence) and the sections under it. Each finding = a bold lead of the paper's results paragraphs + its numbers. site_wording: Chi's wording where it differs from the paper (12-03); use_site_wording false = the paper's words everywhere. blocks (12-03, Chi: few words): per part, one block per figure = one sentence (say: a finding's claim), the figure, one line on what to see; the findings named in more sit in a fold. 'but' in the Physical and Competitive takeaways is final (the paper follows); site_wording keeps only the open 'Agents can improve' switch. 12-03 evening (Chi): every block shows the paper's own figure (fig: paper:<name>, vector SVG from Overleaf main 8152f41, light card); native: the site-drawn version, shown only with site.json findings_native on; maxw: the figure's width on screen (so its text reads at about 13 px or more); sub: Part 1 sub-section heading (Overall / Physical / Competitive). Parts 2 and 3 (12-03 late): one sub-section per takeaway (label = sub-section name; paper names: What agents build = 'What do agents build?', Across matches = 'Do agents improve their own systems across matches?', Co-adaptation = 'Do agents co-adapt when both sides update?'; site names: Trained skills, Testing, Update loop); blocks without sub belong to the sub-section above; figs = several paper figures in one block; *_a / *_bc = panel crops of the paper SVG (tools /data/eo/herofix1203/tools/svg_crop.py).",
+ "sections": [
+  {
+   "id": "overall",
+   "title": "Overall",
+   "figure": "overall",
+   "findings": [
+    {
+     "claim": "Agents separate into clear tiers.",
+     "home": 1,
+     "support": "Claude Fable 5.2 wins 12 of the 16 Episodic gold medals; in Season 1's Continual Learning, which Claude Fable 5.2 did not enter, GPT-6 Astra leads with 9. A Bradley–Terry rating gives the same order, with more than 700 points between the first agent and the last.",
+     "source": "5.1, 'Agents separate into clear tiers'",
+     "home_support": "Claude Fable 5.2 wins 12 of the 16 Episodic golds; GPT-6 Astra wins 9 Continual golds."
+    },
+    {
+     "claim": "The leading agent wins 43% of its games against our strongest scripted opponent.",
+     "support": "Claude Fable 5.2's programs win 43 % of their games (a draw counts as half a win) against our strongest scripted opponent, L3 (the strongest of the three scripted opponents we wrote per sport), over eight sports, against 20 % and 16 % for GPT-6 Astra and Claude Opus 5.5 and at most 4 % for the other four agents. By sport, Claude Fable 5.2 wins 60 % to 72 % in five sports and at most 10 % in baseball, table tennis and badminton.",
+     "source": "5.1 lead, as in the pending paper edit (Chi 12-03): 'The leading agent wins 43% of its games against our strongest scripted opponent'"
+    }
+   ],
+   "subtitle": "Clear tiers, and how far the leading agent gets against scripted opponents"
+  },
+  {
+   "id": "physical",
+   "title": "Physical",
+   "figure": "physical",
+   "findings": [
+    {
+     "claim": "Claude Fable 5.2 and GPT-6 Astra perceive and predict well, but outcomes lag for every agent.",
+     "support": "Outcome scores: Claude Fable 5.2 67 and GPT-6 Astra 63, about twice Claude Opus 5.5 and Gemini 4 Argon (34 and 33); Kimi 3.1 Pro, DeepSeek V4.1 Flash and GLM 5.3 Flash score at most 5.",
+     "source": "5.2, 'Fable 5.2 and GPT-6 Astra perceive and predict well, but outcomes lag for every agent'",
+     "home_support": "Outcome scores: Claude Fable 5.2 67, GPT-6 Astra 63, Claude Opus 5.5 34, Gemini 4 Argon 33; the other three at most 5.",
+     "card": {
+      "head": "Agents plan actions well but often fail to complete them.",
+      "line": "The outcome is the lowest score for every agent, at most 67 of 100."
+     }
+    },
+    {
+     "claim": "In net sports, robots rarely reach the ball.",
+     "support": "When a shuttle lands out of reach, Claude Fable 5.2's robot moves to it in 2 of 166 cases and GPT-6 Astra's in 5 of 142; our practice player does so in 112 of 116. In badminton both score 92 on the steps before the outcome, and 62 and 52 on the outcome.",
+     "source": "5.2, 'In net sports, robots rarely reach the ball'"
+    }
+   ],
+   "card": {
+    "head": "Agents plan actions well and often fail to complete them.",
+    "line": "The outcome is the lowest score for every agent, at most 67 of 100."
+   },
+   "subtitle": "Perceive, predict, act, and the outcome"
+  },
+  {
+   "id": "competitive",
+   "title": "Competitive",
+   "_subtitle": "from findings[0].card.head (one place for the verb Chi may still change)",
+   "figure": "competitive",
+   "findings": [
+    {
+     "claim": "Agents notice the opponent but rarely act on it.",
+     "home": 2,
+     "support": "Of 515 Episodic seat-matches: 75 % notice how the opponent plays, 66 % analyze it correctly, 26 % field a changed program, 4 % field one that wins more points.",
+     "source": "5.3, 'Agents notice the opponent but rarely act on it'",
+     "home_support": "Of 515 Episodic seat-matches, agents notice how the opponent plays in 75 % and analyse it correctly in 66 %; 26 % field a changed program and 4 % one that wins more points.",
+     "card": {
+      "head": "Agents understand the opponent but rarely act on it.",
+      "line": "Of 515 seat-matches, 66 % analyze the opponent correctly and 4 % win more points by it."
+     }
+    },
+    {
+     "claim": "Memory does not close the gap.",
+     "support": "In the Continual format, where notes carry over, agents notice the opponent in 87 % of 502 seat-matches, yet the chain still ends at 4 %.",
+     "source": "5.3, 'Agents notice the opponent but rarely act on it' (Memory does not close the gap)"
+    },
+    {
+     "claim": "Robots rarely pass, especially humanoids.",
+     "support": "In humanoid soccer 3 of 291 goals follow an assist; in wheeled soccer 42 of 265 (16 %).",
+     "source": "5.3, 'Robots rarely pass, especially humanoids'"
+    }
+   ],
+   "card": {
+    "head": "Agents understand the opponent and rarely act on it.",
+    "line": "Of 515 seat-matches, 66 % analyze the opponent correctly and 4 % win more points by it."
+   },
+   "subtitle": "The opponent, and playing as a team"
+  },
+  {
+   "id": "engineering",
+   "title": "Engineering",
+   "subtitle": "What agents build, and how they develop and validate it",
+   "figure": "engineering",
+   "findings": [
+    {
+     "claim": "The first program largely decides the match.",
+     "support": "Almost every agent delivers a working system, yet quality varies widely: Initial programs win over half the points against fixed opponents for Fable 5.2 and under a tenth for Kimi, DeepSeek and GLM. In decisive Episodic matches where Initial levels differ, the side with the stronger Initial program wins 89 of 98, and Final programs improve little over Initial ones.",
+     "source": "4.2 at 0b0698b (sec/5_6_engineering.tex)"
+    },
+    {
+     "claim": "Code as policy is far more common than agent as policy.",
+     "support": "Programs issue all but two of the 22.6 million real-time commands. Agents use learning mainly for locomotion: in the 57 records we read, they learn locomotion in 23, a ball or task skill in one, and decisions in none.",
+     "source": "4.2 at 0b0698b (sec/5_6_engineering.tex)"
+    },
+    {
+     "claim": "Agents pick methods that fit the embodiment, yet no choice shows a link to level.",
+     "support": "In walking and running sports, agents train a policy in 168 of 173 seat-matches with a GPU, compared with about one in five in net sports, where they compute the arm stroke with inverse kinematics.",
+     "source": "4.2 at 0b0698b (sec/5_6_engineering.tex)"
+    },
+    {
+     "claim": "Agents set up training themselves, but trained skills often fail in matches.",
+     "support": "In about half of the seat-matches with a GPU, the fielded program loads a policy the agent trained. Of the 46 fielded policies we read, only 15 work fully.",
+     "source": "4.2 at 0b0698b (sec/5_6_engineering.tex)"
+    },
+    {
+     "claim": "Agents test their first program, but rarely the changes they make during a match.",
+     "support": "Agents write their own benchmark scripts and practice in 402 of 478 seat-matches. They rehearse about two in five Initial versions, compared with only 119 of 1,631 versions deployed during play.",
+     "source": "4.2 at 0b0698b (sec/5_6_engineering.tex)"
+    },
+    {
+     "claim": "Programs are designed for real time, but many cannot keep up.",
+     "support": "In about half of the records we read, the agent notices its program falling behind. In wheeled soccer, the median program sends commands on 74% of control steps.",
+     "source": "4.2 at 0b0698b (sec/5_6_engineering.tex)"
+    },
+    {
+     "claim": "In four audited matches, failures happen where components meet.",
+     "support": "Four Episodic seat-matches, one for each pattern above and chosen before the audit, were audited end to end.",
+     "source": "4.2 at 0b0698b (sec/5_6_engineering.tex)"
+    }
+   ],
+   "card": {
+    "head": "The first program largely decides the match.",
+    "line": "The side with the stronger first program wins 89 of 98 decided matches."
+   }
+  },
+  {
+   "id": "adaptive",
+   "title": "Adaptive",
+   "subtitle": "Within a match, over a season, and against each other",
+   "figure": "improve",
+   "findings": [
+    {
+     "claim": "Within a match few programs become measurably better, and over a season some agents improve.",
+     "support": "Of 232 Episodic seat-matches, the Final program is measurably better than the Initial one in 17 and worse in 12. Over a season, Gemini 4 Argon gains +19 [12, 27] points against the fixed opponents, GPT-6 Astra +14 [9, 19] and Kimi 3.1 Pro +7 [5, 9]; the other three show no measurable change.",
+     "source": "4.3 at 0b0698b (sec/5_5_adaptive.tex)"
+    },
+    {
+     "claim": "Self-improvement takes an agent from losing every match to winning matches against champion software.",
+     "support": "Against the software of the RoboCup champions, GPT-6.2 Astra's saved versions rise from 0.06 to 0.50 over seven matches (+0.44 [0.06, 0.75]). Fable 5.2 goes from 0.19 to 0.25 and Gemini 4 Carbon from 0.00 to 0.06 (both +0.06 [0, 0.19]).",
+     "source": "4.3 at 0b0698b (sec/5_5_adaptive.tex)"
+    },
+    {
+     "claim": "Agents improve against each other: both gain from their own updates, and the balance moves toward the larger gain.",
+     "support": "Against Gemini 4 Carbon, GPT-6.2 Astra gains +0.83 [0.44, 1.24] of goal share and Gemini 4 Carbon +0.40 [0.08, 0.75], and the goal share of GPT-6.2 Astra goes from 0.48 to 0.92.",
+     "source": "4.3 at 0b0698b (sec/5_5_adaptive.tex)"
+    },
+    {
+     "claim": "A gain against the current opponent does not always come with a gain against fixed opponents.",
+     "support": "In the series of GPT-6.2 Astra and Gemini 4 Carbon, both agents' versions also rise against the fixed references (+0.33 [0.13, 0.54] and +0.23 [0.13, 0.34]); in the series of Fable 5.2 and Gemini 4 Carbon they show no measurable change.",
+     "source": "4.3 at 0b0698b (sec/5_5_adaptive.tex)"
+    },
+    {
+     "claim": "Agents all follow the same update loop, and testing under match conditions is its bottleneck.",
+     "support": "86% of the diagnoses are confirmed in the match record and 91% of the changes target the diagnosed problem. Agents test 79% of the updates before fielding; 10% have a test that resembles official play, and 12% are measured better.",
+     "source": "4.3 at 0b0698b (sec/5_5_adaptive.tex)"
+    },
+    {
+     "claim": "Agents' self-assessment overstates their progress and is a weak guide to which updates help.",
+     "support": "Of the 321 updates with a claim and a measured outcome, agents claim an improvement after 78%, and Checkpoint Evaluation confirms 16% of these claims.",
+     "source": "4.3 at 0b0698b (sec/5_5_adaptive.tex)"
+    },
+    {
+     "claim": "In one series the agent loses five matches to the champion software and wins the last two.",
+     "support": "GPT-6.2 Astra loses five matches and then wins 2:0 and 4:1; offline, versions 1 to 5 score at most 0.13, version 6 0.25 and version 7 0.50. Before match 6 it adds markers for a diagonal pass and on free kicks. In a pre-registered controlled experiment, switching the markers off in version 7 raises the champion software's goals within 15 seconds of its free kicks from 0.73 to 1.01 per game (+0.29 [0.01, 0.56]; 70 games per arm).",
+     "source": "4.3 at 0b0698b (sec/5_5_adaptive.tex)"
+    }
+   ],
+   "card": {
+    "head": "Some agents improve their systems across matches.",
+    "line": "Against the RoboCup champions' software, GPT-6.2 Astra loses the first five matches, then wins the last two."
+   }
+  }
+ ],
+ "use_site_wording": true,
+ "site_wording": {
+  "Some agents improve their systems across matches.": "Agents can improve their systems across matches."
+ },
+ "parts": [
+  {
+   "id": "capability",
+   "n": "Part 1",
+   "title": "What Can Agent-Built Robotic Systems Do?",
+   "sections": [
+    "overall",
+    "physical",
+    "competitive"
+   ],
+   "takeaways": [
+    {
+     "label": "Overall",
+     "head": "Fable 5.2 leads a field of clearly separated tiers.",
+     "line": "It wins 12 of the 16 Episodic gold medals, and its programs win 43% of their games against our strongest scripted opponent."
+    },
+    {
+     "label": "Physical",
+     "head": "Agents plan actions well but often fail to complete them in net sports.",
+     "line": "In badminton, Fable 5.2 and GPT-6 Astra score 92 on the steps before the outcome, and 62 and 52 on the outcome."
+    },
+    {
+     "label": "Competitive",
+     "head": "Agents understand the opponent but rarely act on it.",
+     "line": "They analyze the opponent correctly in 66% of 515 Episodic seat-matches and field a program that wins more points in 4%."
+    }
+   ],
+   "blocks": [
+    {
+     "say": [
+      "overall",
+      0
+     ],
+     "say_text": "Claude Fable 5.2 leads Episodic Learning with 12 of 16 gold medals; GPT-6 Astra leads Continual Learning.",
+     "fig": "paper:F2g_wide",
+     "alt": "The paper's overall figure: medals per sport for each agent in both formats, and Bradley–Terry strength with 95 % intervals from official matches and from match replays.",
+     "line": "a: each agent's medals, sport by sport. b: strength on an Elo scale; dots from official matches, ticks from replays of the same programs.",
+     "more": [["overall", 1], ["overall", 0]],
+     "native": "overall",
+     "sub": "Overall"
+    },
+    {
+     "say": [
+      "physical",
+      0
+     ],
+     "fig": "paper:F_physical",
+     "line": "Each panel scores one step of an action from 0 (no better than the program's own control) to 100 (ideal); the large dot is the mean over sports.",
+     "more": [
+      [
+       "physical",
+       0
+      ],
+      [
+       "physical",
+       1
+      ]
+     ],
+     "native": "physical",
+     "maxw": 860,
+     "alt": "The paper's physical figure: four aspects of physical skill per agent, and reach in badminton.",
+     "sub": "Physical"
+    },
+    {
+     "say": [
+      "competitive",
+      0
+     ],
+     "fig": "paper:F_competitive_ab",
+     "line": "Left: how far each seat-match gets, from noticing the opponent to a program that wins more. Right: goals that follow an assist.",
+     "more": [
+      [
+       "competitive",
+       0
+      ],
+      [
+       "competitive",
+       1
+      ],
+      [
+       "competitive",
+       2
+      ]
+     ],
+     "native": "competitive",
+     "maxw": 900,
+     "alt": "The paper's competitive figure: opponent modeling within a match, and wheeled-soccer goals after an assist.",
+     "sub": "Competitive"
+    }
+   ]
+  },
+  {
+   "id": "engineering-part",
+   "n": "Part 2",
+   "title": "How Do Agents Autonomously Engineer Robotic Systems?",
+   "sections": [
+    "engineering"
+   ],
+   "takeaways": [
+    {
+     "head": "The first program largely decides the match.",
+     "line": "The side with the higher Initial level wins 89 of 98 decisive Episodic matches whose levels differ.",
+     "label": "What agents build"
+    },
+    {
+     "head": "Agents train policies mainly for locomotion and write the rest by hand, and trained skills often fail in matches.",
+     "line": "Of the 46 fielded policies we read, 15 work fully.",
+     "label": "Trained skills"
+    },
+    {
+     "head": "Agents test their first program, but rarely the changes they make during a match.",
+     "line": "Only 119 of 1,631 versions deployed during play are rehearsed after their last edit.",
+     "label": "Testing"
+    }
+   ],
+   "blocks": [
+    {
+     "sub": "What agents build",
+     "say": [
+      "engineering",
+      0
+     ],
+     "fig": "paper:F_engineering_v3_a",
+     "maxw": 460,
+     "native": "engineering",
+     "alt": "Panel a of the paper's engineering figure: each agent's final level against the cost of one seat-match.",
+     "line": "Final level (share of points against fixed opponents) against the cost of one Episodic seat-match, per agent.",
+     "more": [
+      [
+       "engineering",
+       0
+      ],
+      [
+       "engineering",
+       1
+      ]
+     ]
+    },
+    {
+     "sub": "Trained skills",
+     "say": [
+      "engineering",
+      3
+     ],
+     "figs": [
+      {
+       "fig": "paper:F_engineering_v3_bc",
+       "maxw": 820,
+       "alt": "Panels b and c of the paper's engineering figure: how each part of the system is made, and how often a policy is trained, by sport."
+      },
+      {
+       "fig": "paper:F_eng_dev_a",
+       "maxw": 400,
+       "alt": "Panel a of the paper's development figure: from GPU seat-matches to a trained policy in the match, and how the fielded policies did."
+      }
+     ],
+     "line": "Top: how each part of the system is made, and how often a policy is trained by sport. Bottom: from a GPU to a trained policy in the match, and how the fielded policies did.",
+     "more": [
+      [
+       "engineering",
+       2
+      ],
+      [
+       "engineering",
+       3
+      ]
+     ]
+    },
+    {
+     "sub": "Testing",
+     "say": [
+      "engineering",
+      4
+     ],
+     "fig": "paper:F_eng_dev_bc",
+     "maxw": 820,
+     "alt": "Panels b and c of the paper's development figure: what agents practise against, and the share of versions rehearsed before they play.",
+     "line": "b: what agents practise against. c: versions rehearsed before they play: most Initial versions, few of the later ones.",
+     "more": [
+      [
+       "engineering",
+       4
+      ],
+      [
+       "engineering",
+       5
+      ],
+      [
+       "engineering",
+       6
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "adaptive-part",
+   "n": "Part 3",
+   "title": "How Do Agents Continually Improve Their Own Robotic Systems?",
+   "sections": [
+    "adaptive"
+   ],
+   "takeaways": [
+    {
+     "head": "Some agents improve their systems across matches.",
+     "line": "Playing the RoboCup champions' software seven times in a row, GPT-6.2 Astra loses the first five matches and wins the last two.",
+     "label": "Across matches"
+    },
+    {
+     "head": "When both agents keep updating, both gain, and the balance moves toward the side whose updates earn more.",
+     "line": "Against Gemini 4 Carbon, GPT-6.2 Astra's updates earn +0.83 of goal share and Gemini 4 Carbon's +0.40.",
+     "label": "Co-adaptation"
+    },
+    {
+     "head": "Agents all follow the same update loop, and their self-assessment overstates their progress.",
+     "line": "Of 321 updates, they claim an improvement after 78%, and 13% are measured better.",
+     "label": "Update loop"
+    }
+   ],
+   "blocks": [
+    {
+     "say": [
+      "adaptive",
+      1
+     ],
+     "fig": "paper:F_improve",
+     "line": "a: level over a season against fixed opponents. b: each saved version of the series agents against the champion software.",
+     "more": [
+      [
+       "adaptive",
+       0
+      ],
+      [
+       "adaptive",
+       1
+      ]
+     ],
+     "native": "improve",
+     "maxw": 1100,
+     "alt": "The paper's figure on self-improvement over a season and against the champion software.",
+     "sub": "Across matches"
+    },
+    {
+     "say": [
+      "adaptive",
+      6
+     ],
+     "fig": "paper:F_case",
+     "alt": "The paper's case figure: GPT-6.2 Astra's live and offline scores against the champion software per version, and one free kick before and after the update.",
+     "line": "One free kick of the champion software before and after the update: from version 6 a robot stands on the kick line and reaches the ball first more often.",
+     "more": [
+      [
+       "adaptive",
+       6
+      ]
+     ],
+     "maxw": 1000
+    },
+    {
+     "say": [
+      "adaptive",
+      2
+     ],
+     "fig": "paper:F_dynamic_levels",
+     "alt": "The paper's figure on co-adaptation: for three pairs of agents, each agent's cumulative gain from its own updates against the other, and the same versions' level against fixed references.",
+     "line": "Top: each agent's gain from its own updates against the other agent. Bottom: the same versions against fixed opponents.",
+     "more": [
+      [
+       "adaptive",
+       2
+      ],
+      [
+       "adaptive",
+       3
+      ]
+     ],
+     "maxw": 1100,
+     "say_text": "Two agents play each other and both keep improving: each gains from its own updates, and the balance moves toward the larger gain.",
+     "intro": "Here the opponent is an agent that also updates its program between matches: two agents play a seven-match series of wheeled soccer against each other, so each side faces a moving target.",
+     "sub": "Co-adaptation"
+    },
+    {
+     "say": [
+      "adaptive",
+      5
+     ],
+     "fig": "paper:F_process",
+     "alt": "The paper's figure on the update process: the share of updates with each step done and done right, and the agent's claim and own test against the measured outcome.",
+     "line": "a: each step of the update loop, done and done right. b: what the agent claims and what its own test shows, against the measured result.",
+     "more": [
+      [
+       "adaptive",
+       4
+      ],
+      [
+       "adaptive",
+       5
+      ]
+     ],
+     "maxw": 1000,
+     "sub": "Update loop"
+    }
+   ]
+  }
+ ]
+}

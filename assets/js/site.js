@@ -4,9 +4,11 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const conn = navigator.connection || {};
-  // HD masters (2560x1440) only where they show: large screens, no data saver.
-  const wantHD = () => !conn.saveData && innerWidth * (devicePixelRatio || 1) >= 1800;
-  window.EO = { reduced, wantHD };
+  // HD masters (2560x1440) on any desktop-size window (CSS width >= 1024, Chi 12-03); phones, data saver, 2g / 3g: 720p
+  // preview builds (window.EO_MAXQ, src/maxq.py): always the largest file
+  const MAXQ = !!window.EO_MAXQ;
+  const wantHD = () => MAXQ || (!conn.saveData && !/2g|3g/.test(conn.effectiveType || "") && innerWidth >= 1024);
+  window.EO = { reduced, wantHD, maxq: MAXQ };
 
   /* top bar: solid once the page scrolls off a dark hero */
   const top = $("[data-top]");
@@ -42,11 +44,45 @@
     menu.setAttribute("aria-expanded", open);
   });
 
-  /* lazy videos: load near the viewport, play only while visible */
+  /* posters and figure images load near the viewport only (VIDPERF N3; the build writes data-poster / data-href) */
+  const lio = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    const el = e.target; lio.unobserve(el);
+    if (el.dataset.poster && !el.getAttribute("poster")) el.setAttribute("poster", el.dataset.poster);
+    if (el.dataset.href && !el.getAttribute("href")) el.setAttribute("href", el.dataset.href);
+  }), { rootMargin: "400px 0px" });
+  $$("video[data-poster]:not([data-mplay]), image[data-href]").forEach((el) => lio.observe(el));
+
+  /* link speed: one timed read of the first megabyte of a file (any server: the read stops at 1 MB); Mbit/s, 0 if unknown */
+  const probe = async (url) => {
+    try {
+      const ac = new AbortController(); const r = await fetch(url, { signal: ac.signal, priority: "low" });
+      const rd = r.body.getReader(); const t1 = performance.now(); let n = 0;
+      while (n < 1048576) { const { done, value } = await rd.read(); if (done) break; n += value.length; }
+      const ms = performance.now() - t1; ac.abort();
+      return n > 300000 && ms > 0 ? n * 8 / ms / 1000 : 0;
+    } catch (e) { return 0; }
+  };
+  window.EO.probe = probe;
+
+  /* lazy videos: load near the viewport on the 720p file, play only while visible; on a desktop window the 1440p master
+     replaces it at the next loop when a 1 MB probe of the master shows >= 25 Mbit/s (VIDPERF N4) */
   const io = new IntersectionObserver((es) => es.forEach((e) => {
     const v = e.target;
     if (e.isIntersecting) {
-      if (!v.src) v.src = wantHD() && v.dataset.hd ? v.dataset.hd : v.dataset.web;
+      if (!v.src) {
+        v.src = (MAXQ && v.dataset.hd) || v.dataset.web || v.dataset.hd;
+        if (MAXQ && v.dataset.hd && v.dataset.web) v.addEventListener("error", () => { v.src = v.dataset.web; v.load(); if (v.hasAttribute("data-autoplay") && !reduced) v.play().catch(() => {}); }, { once: true });   // decode-error fallback only
+        if (!MAXQ && v.dataset.hd && v.dataset.web && wantHD()) probe(v.dataset.hd).then((mbps) => {
+          if (mbps < 15) return;   // 1440p clips run at ~6 Mbit/s: 15 Mbit/s gives 2.5x headroom (12-03)
+          let last = 0;
+          const up = () => {
+            if (v.currentTime + 0.05 < last) { v.ontimeupdate = null; v.src = v.dataset.hd; v.play().catch(() => {}); }
+            last = v.currentTime;
+          };
+          v.ontimeupdate = up;
+        });
+      }
       if (v.hasAttribute("data-autoplay") && !reduced) v.play().catch(() => {});
     } else if (!v.paused) v.pause();
   }), { rootMargin: "200px 0px" });
@@ -245,7 +281,13 @@
     const h = location.hash.slice(1);
     const fb = h.startsWith("fmt-") && $(`.tm-o[data-fmt="${h.slice(4)}"]`);
     if (fb) { fb.click(); $("#formats") && $("#formats").scrollIntoView(); return; }
-    if (tabs.some((t) => t.dataset.tab === h)) { pick(h); const s = $("#tables"); if (s) s.scrollIntoView(); return; }
+    if (tabs.some((t) => t.dataset.tab === (ALIAS[h] || h))) { pick(h); const s = $("#tables"); if (s) s.scrollIntoView(); return; }
+    /* #<panel>-<view> (e.g. #arena-win, #medals-h2h): that mode's panel, then that view (Medals | Strength | Win rate | Head-to-head) */
+    const pv = h.match(/^(.+)-(medals|strength|win|h2h)$/);
+    if (pv && tabs.some((t) => t.dataset.tab === pv[1])) {
+      pick(pv[1]); const pn = $(`[data-panel="${pv[1]}"]`); const b = pn && (pn.querySelector(`:scope > .mw > .mw-sw > [data-mw-v="${pv[2]}"]`) || pn.querySelector(`[data-mw-v="${pv[2]}"]`)); if (b) setTimeout(() => b.click(), 0);   // after the view switches are bound (later in this file)   // the panel's own view switch first (a Medals view may hold a nested one)
+      const s = $("#tables"); if (s) s.scrollIntoView(); return;
+    }
     const inP = panelOf(h);  /* an anchor inside a panel (e.g. #continual-boards, old #by-sport links): open that panel */
     if (inP && tabs.length) { pick(inP[0]); inP[1].scrollIntoView(); }
   };
@@ -254,15 +296,17 @@
     const p = el && el.closest("[data-panel]");
     return p ? [p.dataset.panel, el] : null;
   };
+  const ALIAS = { episodic: "arena", continual: "medals", open: "open-soccer_ssl" };   /* short names of the boards */
   const pick = (id) => {
+    id = ALIAS[id] || id;
     if (!tabs.some((t) => t.dataset.tab === id)) id = tabs[0].dataset.tab;
     tabs.forEach((t) => { t.classList.toggle("is-on", t.dataset.tab === id); t.setAttribute("aria-selected", t.dataset.tab === id); });
     $$("[data-panel]").forEach((p) => p.classList.toggle("is-on", p.dataset.panel === id));
   };
   if (tabs.length) {
     tabs.forEach((t) => t.addEventListener("click", () => { pick(t.dataset.tab); history.replaceState(null, "", "#" + t.dataset.tab); }));
-    const h0 = location.hash.slice(1);
-    pick((panelOf(h0) || [h0])[0]);
+    const h0 = location.hash.slice(1), pv0 = h0.match(/^(.+)-(medals|strength|win|h2h)$/);
+    pick((panelOf(h0) || [pv0 ? pv0[1] : h0])[0]);
   }
   if (location.hash) fromHash();
   addEventListener("hashchange", fromHash);
@@ -359,19 +403,26 @@
     const play = () => {
       start();
       const { p, table, rows, medals } = parts(), d = D[cur], hit = (els) => { p.querySelectorAll(".ep-hit").forEach((c) => c.classList.remove("ep-hit")); els.forEach((c) => c && c.classList.add("on", "ep-hit")); };
-      let t = 500;
+      // the Continual widget's pace ([data-tm] play / playGen above): start 300 ms, one round-robin game per 170 ms (its
+      // cell gap), one solo row per 420 ms (its solo gap), 400 ms before the middle stage, the middle stage ends 450 ms
+      // after its last change (here the 0.7 s slide into rank order), medals 250 ms after the stage then 220 ms apart,
+      // 2.6 s on the final picture before the loop
+      const P_ = { start: 300, game: 170, row: 420, toSort: 400, sortEnd: 700 + 450, toMedal: 250, medal: 220, hold: 2600 };
+      let t = P_.start;
       if (d.kind === "rr") {
         const pts = d.final.map(() => 0);
-        d.games.forEach(([a, b, pa, pb]) => { at(t, () => { hit([p.querySelector(`[data-ep-c="${a}-${b}"]`), p.querySelector(`[data-ep-c="${b}-${a}"]`)]); pts[a] += pa; pts[b] += pb; setRow(rows, a, pts[a], d.dec); setRow(rows, b, pts[b], d.dec); }); t += 320; });
+        d.games.forEach(([a, b, pa, pb]) => { at(t, () => { hit([p.querySelector(`[data-ep-c="${a}-${b}"]`), p.querySelector(`[data-ep-c="${b}-${a}"]`)]); pts[a] += pa; pts[b] += pb; setRow(rows, a, pts[a], d.dec); setRow(rows, b, pts[b], d.dec); }); t += P_.game; });
       } else {
-        d.seq.forEach(([k, v]) => { at(t, () => { hit([p.querySelector(`[data-ep-c="${k}"]`)]); setRow(rows, k, v, d.dec); }); t += 650; });
+        d.seq.forEach(([k, v]) => { at(t, () => { hit([p.querySelector(`[data-ep-c="${k}"]`)]); setRow(rows, k, v, d.dec); }); t += P_.row; });
       }
       at(t, () => p.querySelectorAll(".ep-hit").forEach((c) => c.classList.remove("ep-hit")));
-      at(t + 400, () => { root.dataset.step = "ko"; table.classList.add("is-sorted"); });
-      t += 1500;
+      t += P_.toSort;
+      at(t, () => { root.dataset.step = "ko"; table.classList.add("is-sorted"); });
+      t += P_.sortEnd;
       at(t, () => { root.dataset.step = "md"; });
-      medals.slice().sort((x, y) => +x.textContent - +y.textContent).forEach((m, k) => at(t + 250 + k * 260, () => m.classList.add("on")));
-      at(t + 5200, () => on && play());
+      t += P_.toMedal;
+      medals.slice().sort((x, y) => +x.textContent - +y.textContent).forEach((m) => { at(t, () => m.classList.add("on")); t += P_.medal; });
+      at(t + P_.hold, () => on && play());
     };
     const pick = (key) => {
       cur = key;

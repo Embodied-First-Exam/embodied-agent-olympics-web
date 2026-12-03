@@ -2,12 +2,31 @@
 from __future__ import annotations
 
 import html
+import os
 import re
 
 from pathlib import Path
 
 E = html.escape
 ROOT = Path(__file__).resolve().parent.parent
+
+
+_MEDIA_HASH: dict = {}
+
+
+def media_hash(f: Path) -> str:
+    """First 8 hex of a media file's sha256, for ?v= on local video / poster URLs (Chi 12-03): a replaced file gets a
+    new URL, so no browser can show a cached old copy. Cached per build by (path, size, mtime)."""
+    st = f.stat()
+    k = (str(f), st.st_size, st.st_mtime_ns)
+    if k not in _MEDIA_HASH:
+        import hashlib  # noqa: PLC0415
+        h = hashlib.sha256()
+        with f.open("rb") as fh:
+            for b in iter(lambda: fh.read(1 << 20), b""):
+                h.update(b)
+        _MEDIA_HASH[k] = h.hexdigest()[:8]
+    return _MEDIA_HASH[k]
 
 
 class Site:
@@ -23,7 +42,11 @@ class Site:
             k = m["entry"].split("@")[0].split("-")[0]
             m.setdefault("hex", m["colour"])
             m["css_key"] = k
-            m["colour"] = f"var(--m-{k});--ol:var(--m-{k}-ol)"
+            # Chi 11-25: no per-model colours on leaderboards, tables or charts (with more models they stop being
+            # distinguishable); the model colour stays only where the robots wear it: the replay scoreboard overlay
+            m["video_colour"] = f"var(--m-{k});--ol:var(--m-{k}-ol)"
+            m["line_colour"] = m["video_colour"]  # Chi 11-25 round 5: model colours on multi-model LINE charts only
+            m["colour"] = "var(--neutral-mark);--ol:transparent"
         self.models = models
         # the entries on each leaderboard (models.json "boards", default both): every model is on Episodic Learning;
         # an Episodic-only entrant (Claude Fable 5.2, 11-10) stays out of every Continual Learning table and widget
@@ -54,13 +77,22 @@ class Site:
             rel = f"assets/media/release/full/prev-{path.split('/')[3]}-1440p.mp4"
         else:
             rel = "assets/media" + path
-        return self.url(rel) if (ROOT / rel).is_file() else None
+        f = ROOT / rel
+        return self.url(rel) + "?v=" + media_hash(f) if f.is_file() else None
 
     def asset(self, path: str) -> str:
         """An asset URL; stylesheets and scripts carry the build version (?v=) so browsers fetch each new build."""
         v = self.cfg.get("_v")
         q = f"?v={v}" if v and path.endswith((".css", ".js")) else ""
         return self.url("assets/" + path) + q
+
+    def vasset(self, path: str) -> str:
+        """An asset URL with ?v=<first 8 hex of the file's sha256>: changes only when the file changes, so browsers that
+        cache icons hard (favicons) fetch a new file at once."""
+        import hashlib  # noqa: PLC0415
+        f = ROOT / "assets" / path
+        v = hashlib.sha256(f.read_bytes()).hexdigest()[:8] if f.is_file() else ""
+        return self.url("assets/" + path) + (f"?v={v}" if v else "")
 
     def sport_url(self, s: dict) -> str:
         return self.url(f"sports/{slug(s)}/")
@@ -72,9 +104,11 @@ class Site:
 
     def ext_link(self, key: str, label: str, cls: str = "") -> str:
         href = self.cfg["links"].get(key)
+        if href and key in (self.cfg.get("links_pending") or {}):  # address known, not public yet: named, not linked
+            return f'<span class="{cls} is-todo" title="{E(self.cfg["links_pending"][key])}">{E(label)} · {E(self.cfg["links_pending"][key])}</span>'
         if href:
             return f'<a class="{cls}" href="{E(href)}" target="_blank" rel="noopener">{E(label)} <span class="ext">↗</span></a>'
-        return f'<a class="{cls} is-todo" href="#" aria-disabled="true" title="Link coming at release">{E(label)} <span class="ext">↗</span></a>'
+        return ""
 
 
 def slug(s: dict) -> str:
@@ -154,6 +188,7 @@ THEME_ICONS = (
 NAV = [
     ("sports/", "Sports"),
     ("leaderboard/", "Leaderboard"),
+    ("findings/", "Findings"),
     # ("documents/", "Documents"),   # hidden until the docs site exists (Chi 11-10)
 ]
 
@@ -162,18 +197,19 @@ def page(site: Site, *, path: str, title: str | None, body: str, description: st
          dark_top: bool = False, body_class: str = "", css: tuple = ()) -> str:
     """Wrap a page body in the full document."""
     cfg = site.cfg
-    full_title = f"{title} · {cfg['name']}" if title else f"{cfg['name']} — {cfg['tagline']}"
+    full_title = f"{title} · {cfg['name']}" if title else (cfg.get("home_title") or f"{cfg['name']} — {cfg['tagline']}")
     desc = description or cfg["description"]
     nav = "".join(
         f'<a href="{site.url(p)}"{" aria-current=page" if path.startswith(p) else ""}>{E(label)}</a>'
-        for p, label in NAV
+        for p, label in NAV + ([("how-it-works/", "How it works")] if re.search(r"-pc$", os.environ.get("EO_PAPER_FIG2", cfg.get("paper_fig2") or "")) else [])
+        + ([("platform/", "Platform")] if _platform_nav(cfg) else [])
     )
     topbar = f"""
 <header class="top{' top--over' if dark_top else ''}" data-top>
   <div class="top-in">
     <a class="brand" href="{site.url()}" aria-label="{E(cfg['name'])} home">{brand_mark(site)}<span class="brand-word">{E(cfg['name'])}</span></a>
     <nav class="nav" aria-label="Main">{nav}</nav>
-    <button class="theme-btn" type="button" data-theme-toggle aria-label="Switch to day mode">{THEME_ICONS}</button>
+    <button class="theme-btn" type="button" data-theme-toggle aria-label="Switch to night mode">{THEME_ICONS}</button>
     <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" data-menu><span></span><span></span></button>
   </div>
 </header>"""
@@ -186,14 +222,23 @@ def page(site: Site, *, path: str, title: str | None, body: str, description: st
 <meta name="description" content="{E(desc)}">
 <meta property="og:title" content="{E(full_title)}">
 <meta property="og:description" content="{E(desc)}">
-<meta name="theme-color" content="#08090B">
-<script>try{{var t=localStorage.getItem("eo-theme");if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>
-<link rel="icon" href="{site.asset('brand/favicon-16.png')}" type="image/png" sizes="16x16">
-<link rel="icon" href="{site.asset('brand/favicon-32.png')}" type="image/png" sizes="32x32">
-<link rel="icon" href="{site.asset('brand/favicon-64.png')}" type="image/png" sizes="64x64">
-<link rel="apple-touch-icon" href="{site.asset('brand/apple-touch-icon.png')}">
+<meta property="og:type" content="website">
+<meta property="og:image" content="{E(og_image(site))}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{E(full_title)}">
+<meta name="twitter:description" content="{E(desc)}">
+<meta name="twitter:image" content="{E(og_image(site))}">
+<meta name="theme-color" content="#F4F3EF">
+{"<meta http-equiv=\"Cache-Control\" content=\"no-cache\">" if site.cfg.get("preview_max_quality") or __import__("os").environ.get("EO_PREVIEW_MAXQ") else ""}
+<script>(function(){{var t="light";try{{t=localStorage.getItem("eo-theme")||"light"}}catch(e){{}}if(t==="light")document.documentElement.dataset.theme="light"}})()</script>
+<link rel="icon" href="{site.vasset('brand/favicon.svg')}" type="image/svg+xml">
+<link rel="icon" href="{site.vasset('brand/favicon-16.png')}" type="image/png" sizes="16x16">
+<link rel="icon" href="{site.vasset('brand/favicon-32.png')}" type="image/png" sizes="32x32">
+<link rel="icon" href="{site.vasset('brand/favicon-48.png')}" type="image/png" sizes="48x48">
+<link rel="icon" href="{site.vasset('brand/favicon-64.png')}" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="{site.vasset('brand/apple-touch-icon.png')}">
 <link rel="preload" href="{site.asset('fonts/intertight-var.woff2')}" as="font" type="font/woff2" crossorigin>
-<style>{model_vars(site)}</style>
+{_preconnect(path)}<style>{model_vars(site)}</style>
 <link rel="stylesheet" href="{site.asset('css/site.css')}">
 <link rel="stylesheet" href="{site.asset('css/story.css')}">
 {"".join(f'<link rel="stylesheet" href="{site.asset(c)}">' for c in css)}
@@ -204,13 +249,51 @@ def page(site: Site, *, path: str, title: str | None, body: str, description: st
 <a class="skip" href="#main">Skip to content</a>
 {topbar}
 <main id="main">
-{body}
+{lazy_media(body)}
 </main>
 {footer(site)}
 <script src="{site.asset('js/site.js')}" defer></script>
 </body>
 </html>
 """
+
+
+def _preconnect(path: str) -> str:
+    """Pages that play match videos (sport pages) open the two hosts of the match-video dataset early (VIDPERF N5);
+    no crossorigin: media requests are no-cors."""
+    if not path.startswith("sports/"):
+        return ""
+    return '<link rel="preconnect" href="https://huggingface.co">\n<link rel="preconnect" href="https://us.aws.cdn.hf.co">\n'
+
+
+def lazy_media(html_s: str) -> str:
+    """Images and video posters load near the viewport only (VIDPERF N3): poster= becomes data-poster= (the hero's own
+    videos keep theirs), <img> without a loading attribute gets loading="lazy" (the hero's still is a <link preload>), and
+    <image href=> inside the figures becomes data-href=; site.js restores them 400 px before they scroll into view."""
+    def vid(m):
+        tag = m.group(0)
+        return tag if re.search(r'class="[^"]*\b(h3-v|h2o-v)\b', tag) or "data-eager" in tag else tag.replace(' poster="', ' data-poster="', 1)
+    html_s = re.sub(r'<video\b[^>]*\bposter="[^"]*"[^>]*>', vid, html_s)
+    html_s = re.sub(r'<img\b(?![^>]*\bloading=)', '<img loading="lazy"', html_s)
+    return re.sub(r'<image\b([^>]*?)\shref="', r'<image\1 data-href="', html_s)
+
+
+OG_IMAGE = "assets/media/eo/img/poster/soccer_ssl_r1107.jpg"  # an existing 1280x720 still (Wheeled Soccer, 11 v 11)
+
+
+def og_image(site: Site) -> str:
+    """Absolute URL of the share image: the custom domain (CNAME) + the page's base path."""
+    f = ROOT / "CNAME"
+    host = f.read_text(encoding="utf-8").strip() if f.is_file() else ""
+    return (f"https://{host}" if host else "") + site.url(OG_IMAGE)
+
+
+def _platform_nav(cfg: dict) -> bool:
+    """site.json platform_nav (EO_PLATFORM_NAV): a main-nav item for the Platform page (only with platform_page on)."""
+    def yes(v):
+        return str(v or "").strip().lower() in ("1", "true", "on", "yes")
+    page_on = yes(os.environ["EO_PLATFORM_PAGE"]) if "EO_PLATFORM_PAGE" in os.environ else bool(cfg.get("platform_page"))
+    return page_on and yes(os.environ.get("EO_PLATFORM_NAV", cfg.get("platform_nav")))
 
 
 def model_vars(site: Site) -> str:
@@ -225,8 +308,8 @@ def model_vars(site: Site) -> str:
 
 def footer(site: Site) -> str:
     cfg = site.cfg
-    explore = "".join(f'<li><a href="{site.url(p)}">{E(l)}</a></li>' for p, l in NAV + [("watch/", "Watch")])
-    res = "".join(f"<li>{site.ext_link(k, l)}</li>" for k, l in [("docs", "Docs"), ("code", "Code"), ("paper", "Paper")])
+    explore = "".join(f'<li><a href="{site.url(p)}">{E(l)}</a></li>' for p, l in NAV + ([("platform/", "Platform")] if _platform_nav(cfg) else []) + [("watch/", "Watch")])
+    res = "".join(f"<li>{x}</li>" for k, l in [("docs", "Docs"), ("code", "Code"), ("paper", "Paper")] if (x := site.ext_link(k, l)))
     return f"""
 <footer class="foot">
   <div class="wrap">
@@ -241,3 +324,10 @@ def footer(site: Site) -> str:
 
 def icon_sprite(site: Site) -> str:
     return site.cfg.get("_sprite", "")
+
+
+def jump_link(href: str, label: str, extra: str = "") -> str:
+    """The home page's one jump-link component (Chi 12-03): text + arrow, the last word and the arrow never part."""
+    head, _, last = label.rpartition(" ")
+    txt = (E(head) + " " if head else "") + f'<span class="nowrap">{E(last)}&nbsp;<span aria-hidden="true">→</span></span>'
+    return f'<a class="link jlink{(" " + extra) if extra else ""}" href="{E(href)}"><span>{txt}</span></a>'

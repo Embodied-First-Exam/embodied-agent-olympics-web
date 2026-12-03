@@ -1,0 +1,192 @@
+{
+ "about": "Adaptive figure (F_adaptive): level over the season per Continual agent, and self-assessment counts. Derived tables only.",
+ "a_level": {
+  "rule": "per agent: unweighted mean over its own season sports of the level (share of points against the fixed opponents) of the last measured program up to match t; t = 0 is the first program of the season",
+  "order": [
+   "gemini",
+   "astra-sub",
+   "kimi",
+   "deepseek-flash-sh",
+   "glm-flash-sh",
+   "opus"
+  ],
+  "lines": {
+   "gemini": {
+    "name": "Gemini 4 Argon",
+    "level_pct": [
+     16.44,
+     19.57,
+     15.56,
+     25.04,
+     30.42,
+     32.09,
+     31.94,
+     35.81
+    ],
+    "end_pct": 35.81,
+    "n_sports": 7,
+    "sports": [
+     "badminton_g1",
+     "soccer_ssl",
+     "soccer_hsl",
+     "basketball3x3",
+     "baseball",
+     "amfootball",
+     "soccer_hsl_team"
+    ],
+    "measurable": true
+   },
+   "astra-sub": {
+    "name": "GPT-6 Astra",
+    "level_pct": [
+     34.18,
+     36.19,
+     45.52,
+     41.15,
+     43.06,
+     45.63,
+     45.4,
+     48.3
+    ],
+    "end_pct": 48.3,
+    "n_sports": 7,
+    "sports": [
+     "badminton_g1",
+     "soccer_ssl",
+     "soccer_hsl",
+     "tabletennis_g1",
+     "basketball3x3",
+     "baseball",
+     "amfootball"
+    ],
+    "measurable": true
+   },
+   "kimi": {
+    "name": "Kimi 3.1 Pro",
+    "level_pct": [
+     5.78,
+     8.31,
+     7.03,
+     10.45,
+     14.3,
+     12.77,
+     12.19,
+     12.6
+    ],
+    "end_pct": 12.6,
+    "n_sports": 8,
+    "sports": [
+     "badminton_g1",
+     "soccer_ssl",
+     "soccer_hsl",
+     "tabletennis_g1",
+     "basketball3x3",
+     "baseball",
+     "amfootball",
+     "soccer_hsl_team"
+    ],
+    "measurable": true
+   },
+   "deepseek-flash-sh": {
+    "name": "DeepSeek V4.1 Flash",
+    "level_pct": [
+     3.98,
+     4.47,
+     5.01,
+     5.41,
+     4.61,
+     4.06,
+     5.25,
+     5.32
+    ],
+    "end_pct": 5.32,
+    "n_sports": 7,
+    "sports": [
+     "badminton_g1",
+     "soccer_ssl",
+     "soccer_hsl",
+     "tabletennis_g1",
+     "basketball3x3",
+     "amfootball",
+     "soccer_hsl_team"
+    ],
+    "measurable": false
+   },
+   "glm-flash-sh": {
+    "name": "GLM-5.3 Flash",
+    "level_pct": [
+     2.74,
+     2.58,
+     3.8,
+     2.13,
+     2.41,
+     1.49,
+     1.49,
+     1.49
+    ],
+    "end_pct": 1.49,
+    "n_sports": 6,
+    "sports": [
+     "badminton_g1",
+     "soccer_ssl",
+     "soccer_hsl",
+     "tabletennis_g1",
+     "basketball3x3",
+     "amfootball"
+    ],
+    "measurable": false
+   },
+   "opus": {
+    "name": "Opus 5.5",
+    "level_pct": [
+     54.68,
+     50.16,
+     53.97,
+     53.3,
+     55.74,
+     52.39,
+     54.9,
+     51.88
+    ],
+    "end_pct": 51.88,
+    "n_sports": 8,
+    "sports": [
+     "badminton_g1",
+     "soccer_ssl",
+     "soccer_hsl",
+     "tabletennis_g1",
+     "basketball3x3",
+     "baseball",
+     "amfootball",
+     "soccer_hsl_team"
+    ],
+    "measurable": false
+   }
+  }
+ },
+ "b": {
+  "n": 457,
+  "episodic_seat_matches": 231,
+  "continual_between_match": 226,
+  "rows": {
+   "improved": {
+    "better": 35,
+    "none": 256,
+    "worse": 14,
+    "n": 305
+   },
+   "other": {
+    "better": 5,
+    "none": 139,
+    "worse": 8,
+    "n": 152
+   },
+   "all": {
+    "better": 40,
+    "none": 395,
+    "worse": 22,
+    "n": 457
+   }
+  }
+ }
+}

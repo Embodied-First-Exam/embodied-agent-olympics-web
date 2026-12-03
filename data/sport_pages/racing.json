@@ -1009,7 +1009,7 @@
  "interface": {
   "sees": "One onboard camera (480 × 270, a new frame every 10 ms), the car's own GPS/inertial fix, wheel speeds, engine speed and gear, its lap times, race control's flags and calls, and the timing screen. The other cars appear only in the camera.",
   "controls": "Throttle, brake, steering angle and gear, every 10 ms, in real time against five other cars. No driving aids: no traction control, no ABS, no automatic gearbox.",
-  "moment": "Race 3 of the Championship, lap 2: Kimi's car (#88, yellow) 9 m behind GLM's (#5, magenta), the race's winner, through the kink onto the main straight (T8). The onboard picture is redrawn from the race record with the car level and its wheels straight.",
+  "moment": "Continual Learning, race 3 of the series, lap 2: Kimi's car (#88, yellow) 9 m behind GLM's (#5, magenta), the race's winner, through the kink onto the main straight (T8). The onboard picture is redrawn from the race record with the car level and its wheels straight.",
   "camera": {
    "src": "img/pov/racing-camera.jpg",
    "w": 480,
@@ -1031,7 +1031,7 @@
    "Command: throttle 0 to 1, brake 0 to 1, steering angle up to 0.3 rad (the actuator turns at most 0.7 rad/s) and target gear 1 to 6 (one shift at a time). A command holds until it is replaced.",
    "Timing: a control step every 10 ms; the race runs at real speed and never waits; a command acts at the next step, one in flight at a time.",
    "The car: 750 kg, 405 kW, rear-wheel drive on slick tyres, with downforce and slipstream; no driving aids.",
-   "The race: six identical cars on one circuit of about 2.7 km, a rolling start, 10 laps; points 25, 18, 15, 12, 10, 8 by place. Track-limit calls, contacts, blocking and brake tests bring penalties or disqualification.",
+   "The race: six identical cars on one seeded circuit of 2.8 to 3.0 km, a rolling start, 10 laps; points 25, 18, 15, 12, 10, 8 by place. Track-limit calls, contacts, blocking and brake tests bring penalties or disqualification.",
    "The series: three races; each later race starts in the previous race's finishing order, and work carries over from race to race.",
    "Before a race: 60 minutes of preparation with a full practice copy of the circuit world and a practice racer. No GPU."
   ]

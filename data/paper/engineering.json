@@ -1,0 +1,182 @@
+{
+ "about": "Paper figure Engineering (fig/F_engineering.pdf): (a) Final level (share of points v the fixed opponents, seven sports pooled, Episodic) against cost per Episodic seat-match (US$, list prices); (b) share of preparation time with the seat GPU busy, by sport (Episodic, 12 sports with a GPU). Extracted unchanged from the paper repo arxiv/figure_scripts/F_engineering_v2/kit/data.js and sport.js (the figure build inputs).",
+ "a": [
+  {
+   "name": "Fable 5.2",
+   "cost": 29.1039644,
+   "cost_ci": [
+    25.8212564,
+    30.37732613999988
+   ],
+   "final": 56.67204761904761,
+   "final_ci": [
+    45.28686904761904,
+    66.72296845238097
+   ]
+  },
+  {
+   "name": "Astra",
+   "cost": 41.829112,
+   "cost_ci": [
+    37.136396,
+    46.179068
+   ],
+   "final": 40.22488095238095,
+   "final_ci": [
+    28.405147619047618,
+    52.6575505952381
+   ]
+  },
+  {
+   "name": "Opus 5.5",
+   "cost": 16.541855,
+   "cost_ci": [
+    15.0653044,
+    18.786718399999998
+   ],
+   "final": 36.85480952380952,
+   "final_ci": [
+    26.624709523809525,
+    45.59498452380952
+   ]
+  },
+  {
+   "name": "Gemini",
+   "cost": 16.900281600000003,
+   "cost_ci": [
+    16.3167705,
+    18.4544619
+   ],
+   "final": 19.239722222222223,
+   "final_ci": [
+    8.929958333333335,
+    29.96665972222222
+   ]
+  },
+  {
+   "name": "Kimi",
+   "cost": 37.3909541,
+   "cost_ci": [
+    31.1645608,
+    40.0748332
+   ],
+   "final": 7.780357142857143,
+   "final_ci": [
+    4.097232142857143,
+    11.931494047619047
+   ]
+  },
+  {
+   "name": "DeepSeek",
+   "cost": 0.411724488,
+   "cost_ci": [
+    0.374617242,
+    0.460572306
+   ],
+   "final": 4.299571428571428,
+   "final_ci": [
+    1.0435357142857145,
+    8.502240476190474
+   ]
+  },
+  {
+   "name": "GLM",
+   "cost": 1.3521830449999999,
+   "cost_ci": [
+    1.21375934,
+    1.72743666
+   ],
+   "final": 3.514,
+   "final_ci": [
+    0.7392857142857142,
+    6.806150000000001
+   ]
+  }
+ ],
+ "b": [
+  {
+   "id": "sprint_g1",
+   "name": "100 m sprint",
+   "group": "loco",
+   "pct": 78.78,
+   "n": 7
+  },
+  {
+   "id": "hurdles_g1",
+   "name": "110 m hurdles",
+   "group": "loco",
+   "pct": 76.72,
+   "n": 7
+  },
+  {
+   "id": "soccer_hsl",
+   "name": "Humanoid soccer",
+   "group": "loco",
+   "pct": 63.95,
+   "n": 42
+  },
+  {
+   "id": "javelin_g1",
+   "name": "Javelin",
+   "group": "loco",
+   "pct": 62.77,
+   "n": 7
+  },
+  {
+   "id": "amfootball",
+   "name": "American football",
+   "group": "loco",
+   "pct": 62.28,
+   "n": 42
+  },
+  {
+   "id": "soccer_hsl_team",
+   "name": "HSL Team",
+   "group": "loco",
+   "pct": 56.49,
+   "n": 90
+  },
+  {
+   "id": "baseball_g1",
+   "name": "Baseball",
+   "group": "ball",
+   "pct": 26.35,
+   "n": 42
+  },
+  {
+   "id": "basketball_g1",
+   "name": "3×3 basketball",
+   "group": "ball",
+   "pct": 22.19,
+   "n": 42
+  },
+  {
+   "id": "tennis_g1",
+   "name": "Tennis",
+   "group": "ball",
+   "pct": 17.95,
+   "n": 42
+  },
+  {
+   "id": "beachvolleyball_g1",
+   "name": "Beach volleyball",
+   "group": "ball",
+   "pct": 15.73,
+   "n": 42
+  },
+  {
+   "id": "badminton_g1",
+   "name": "Badminton",
+   "group": "ball",
+   "pct": 8.01,
+   "n": 42
+  },
+  {
+   "id": "tabletennis_g1",
+   "name": "Table tennis",
+   "group": "ball",
+   "pct": 3.07,
+   "n": 42
+  }
+ ]
+}

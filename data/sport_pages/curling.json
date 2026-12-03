@@ -3862,7 +3862,7 @@
    "No sweeping. Spin: a stone curls the way its handle was turned at the release (at least 0.5 rad/s); a stone released with less turn curls a random way.",
    "Timing: turn-based. Nothing moves while the agent thinks; a 60-minute chess clock runs only on its turn.",
    "Rules: World Curling rules, 4 ends of 5 stones each per side, up to 3 extra ends; more points wins.",
-   "Before the match: 2 hours of preparation with a full practice copy of the match world and a practice opponent; the training kit runs on the CPU."
+   "Before the match: 2 hours of preparation with a full practice copy of the match world and the practice player; no GPU."
   ]
  }
 }

@@ -1,0 +1,482 @@
+{
+ "_note": "Sport-page Rules sections (Chi 12-03, S7). One entry per sport: summary (in view), format_scoring, match_length, fouls, deviations (from the real sport), source {name, url}; evidence = the file:line each field comes from (release repo sports/<sport>/sport.toml and tasks/*/instruction.md, the paper's sports appendix at d71a966). Edit here; sport.py rules_view renders it.",
+ "_conflicts": [
+  "racing: data/sports.json describes a time trial (two runs of two timed laps); the paper (9_appendix.tex:58) and the release race tasks (racing_full-race*-engineer-standard) use one race of 10 laps. Draft follows the paper and the race task.",
+  "tabletennis: data/sports.json says one game to 5 points; the paper (9_appendix.tex:44) and the release task (instruction.md:10, sport.toml:40) say one game to 11 (lead of 2, or first to 15).",
+  "baseball: data/sports.json gives 10 m bases; the release repo (sport.toml:72) gives bases 18.3 m apart (10 m was an earlier value).",
+  "soccer_ssl: sport.toml:98 (deviation S15) says the world runs at 1/5 of real speed; the release task (instruction.md:21) and the paper (9_appendix.tex:51) say real time 1/1. The S15 entry is left out of the draft.",
+  "racing source: the paper says 'No public rule book'; the repo [rulebook] names A2RL, IAC and FIA practice and links only the IAC passing rules.",
+  "paper: 9_app_sports.tex (sport cards and the rule-book table) is not \\input in 9_appendix.tex at d71a966 (comment at 9_appendix.tex:67: moved to the supplement on 12-02)."
+ ],
+ "sports": {
+  "amfootball": {
+   "summary": "Two teams of eight Booster T1 humanoids play tackle football under NFL rules on a field scaled to 1/3. More points after two 10-minute halves wins.",
+   "format_scoring": "Four downs to gain 10 yards (3.05 m); touchdown 6, try 1 (kick) or 2 (a play from the 2), field goal 3, safety 2. If level: one overtime series each from the opponents' 25-yard line, at most 3 rounds of 2-point tries, then a seeded coin toss.",
+   "match_length": "Two halves of 10 min with a 25 s play clock; about 35 min of real time after 2 h preparation.",
+   "fouls": "Only measurable fouls are called: offside or encroachment, false start, illegal formation, delay of game, illegal forward pass, pass interference and late hits; holding is not called. 12 delays of game in a row by one offence forfeit the match.",
+   "deviations": [
+    "Eight a side (NFHS 8-player team size) in place of 11",
+    "Every distance scaled to 1/3: a 30.5 m field of play, 10 yards = 3.05 m",
+    "Kicks are declared and executed by the referee",
+    "Two 10-minute halves, a 25 s play clock and no team timeouts",
+    "Overtime in the NCAA style"
+   ],
+   "source": {
+    "name": "NFL Official Playing Rules 2025 (11 v 11 tackle football), with the NFHS 8-player football rules for the team size",
+    "url": "https://operations.nfl.com/the-rules/nfl-video-rulebook/"
+   },
+   "evidence": {
+    "summary": "sports/amfootball/sport.toml:9; tasks/amfootball-duel-engineer-standard/instruction.md:10",
+    "format_scoring": "sports/amfootball/sport.toml:9; tasks/amfootball-duel-engineer-standard/instruction.md:10; sports/amfootball/sport.toml:59",
+    "match_length": "paper 9_appendix.tex:53; sports/amfootball/sport.toml:54; tasks/amfootball-duel-engineer-standard/instruction.md:20",
+    "fouls": "sports/amfootball/README.md:21; sports/amfootball/sport.toml:49; sports/amfootball/sport.toml:100",
+    "deviations": "sports/amfootball/sport.toml:29; sports/amfootball/sport.toml:34; sports/amfootball/sport.toml:39; sports/amfootball/sport.toml:54; sports/amfootball/sport.toml:59; paper 9_app_sports.tex:325-326",
+    "source": "sports/amfootball/sport.toml:22-24; paper 9_app_sports.tex:325"
+   },
+   "missing": []
+  },
+  "badminton": {
+   "summary": "Unitree G1 humanoids play singles on a court whose lines are 0.4 of the BWF lengths, with the BWF net height. Rally scoring, one game to 11.",
+   "format_scoring": "Rally scoring; the rally winner serves next and the server tosses the shuttle by command. First to 11 points; from 10-10 a 2-point lead is needed, at most 15 (14-14: the next point wins).",
+   "match_length": "One game to 11 (at most 15 points; also ends at the 400th hit or 40 points played); up to 4 h of real time after 2 h preparation.",
+   "fouls": "A shuttle crossing below the net top or outside the posts is the hitter's fault; a shuttle touching a robot's body is that robot's fault. The server must toss within 3 s. No touch for 6 s, or a serve not delivered within 6 s of its toss, loses the rally.",
+   "deviations": [
+    "One game to 11 in place of best of three games to 21",
+    "Court lines at 0.4 of their BWF length; net at the BWF height 1.524 m",
+    "The shuttle is tossed by command; the robot does not hold it",
+    "Head camera re-mounted tilted up 23 degrees",
+    "Anti-stalling: 6 s without a touch loses the rally"
+   ],
+   "source": {
+    "name": "BWF Laws of Badminton (BWF Statutes, Section 4.1, version 5.0)",
+    "url": "https://extranet.bwf.sport/docs/document-system/81/1466/1470/Section%204.1%20-%20Laws%20of%20Badminton%20-%2026%20April%202025%20V5.0%20(2)%20.pdf"
+   },
+   "evidence": {
+    "summary": "sports/badminton_g1/sport.toml:11; paper 9_app_sports.tex:107",
+    "format_scoring": "sports/badminton_g1/sport.toml:11; sports/badminton_g1/sport.toml:39; sports/badminton_g1/sport.toml:44; tasks/badminton_g1-duel-engineer-standard/instruction.md:10; paper 9_appendix.tex:43",
+    "match_length": "paper 9_appendix.tex:43; sports/badminton_g1/sport.toml:39; tasks/badminton_g1-duel-engineer-standard/instruction.md:20",
+    "fouls": "sports/badminton_g1/sport.toml:49; sports/badminton_g1/sport.toml:64; sports/badminton_g1/sport.toml:89",
+    "deviations": "sports/badminton_g1/sport.toml:39; sports/badminton_g1/sport.toml:74; sports/badminton_g1/sport.toml:44; sports/badminton_g1/sport.toml:94; sports/badminton_g1/sport.toml:89; paper 9_app_sports.tex:299-300",
+    "source": "sports/badminton_g1/sport.toml:32-34; paper 9_app_sports.tex:299"
+   },
+   "missing": []
+  },
+  "baseball": {
+   "summary": "Five Unitree G1 humanoids a side play baseball on a Little League Majors diamond under MLB rules, with Little League deviations and an automatic umpire. More runs after two innings wins.",
+   "format_scoring": "More runs wins. A half-inning ends at 3 outs, at the batting side's 5th run, after its 32nd pitch, or at 745 s. If level: up to 2 extra innings with a runner on second, then more hits, then fewer walks, then a seeded lot.",
+   "match_length": "2 innings, up to 2 extra innings; about 15 min of real time after 2 h preparation.",
+   "fouls": "The pitcher has 15 s to release (18 s with a runner on), else a ball; a release with the pelvis more than 0.6 m from the rubber is an illegal pitch. A robot over the power cap commits a foul judged as a pitcher's illegal act. Interference and obstruction are judged from simulator contacts.",
+   "deviations": [
+    "Five a side (Little League: nine)",
+    "Little League Majors field: bases 18.3 m apart, pitcher's plate 6.5 m from home",
+    "Two innings (Little League Majors: six) and a five-run cap per half-inning",
+    "Automatic umpire with MLB's 2026 automated strike zone",
+    "Each side knows its own robots' exact poses"
+   ],
+   "source": {
+    "name": "MLB Official Baseball Rules (OBR) 2026, with Little League Major Division rules where stated",
+    "url": "https://mktg.mlbstatic.com/mlb/official-information/2026-official-baseball-rules.pdf"
+   },
+   "evidence": {
+    "summary": "sports/baseball/sport.toml:8; paper 9_app_sports.tex:328",
+    "format_scoring": "tasks/baseball-duel-engineer-standard/instruction.md:10; sports/baseball/sport.toml:87; sports/baseball/sport.toml:167",
+    "match_length": "paper 9_appendix.tex:54; tasks/baseball-duel-engineer-standard/instruction.md:20",
+    "fouls": "sports/baseball/sport.toml:117; sports/baseball/sport.toml:173; sports/baseball/sport.toml:127",
+    "deviations": "sports/baseball/sport.toml:77; sports/baseball/sport.toml:72; sports/baseball/sport.toml:87; sports/baseball/sport.toml:92; sports/baseball/sport.toml:149; paper 9_app_sports.tex:328-329",
+    "source": "sports/baseball/sport.toml:64-67; paper 9_app_sports.tex:328"
+   },
+   "missing": []
+  },
+  "basketball": {
+   "summary": "Three Unitree G1 humanoids a side play FIBA 3x3 basketball on the official half court with a ball sized for the robot hand. 16 check balls, 8 per team; more points wins.",
+   "format_scoring": "Each check ball ends at a made basket or any stoppage, and the other team checks next. More points after the 16th check ball, or at 480 s of world time, wins; if level, a seeded coin toss.",
+   "match_length": "16 check balls within 8 min (480 s) of world time; up to 1.5 h of real time after 2 h preparation.",
+   "fouls": "An automatic referee calls only measurable pushing, contact with the ball's holder, and a down defender moving into the holder or the held ball. Walking with the ball counts as dribbling, and moving over 1.0 m after the dribble ended is travelling. 12 s shot clock.",
+   "deviations": [
+    "16 check balls replace the 10-minute or 21-point game",
+    "Ball sized for the G1 hand (0.141 m, 134 g); ring at the official 3.05 m",
+    "Walking with the ball counts as dribbling",
+    "No time-outs and no substitutes",
+    "No walking, balance, hold or get-up controller is given"
+   ],
+   "source": {
+    "name": "FIBA 3x3 Basketball Rules of the Game 2024 (and the FIBA Official Basketball Rules 2024 where the 3x3 rules refer to them)",
+    "url": "https://fiba3x3.com/docs/fiba-3x3-basketball-rules-full-version.pdf"
+   },
+   "evidence": {
+    "summary": "sports/basketball3x3/sport.toml:20; tasks/basketball3x3-duel-engineer-standard/instruction.md:10",
+    "format_scoring": "tasks/basketball3x3-duel-engineer-standard/instruction.md:10; sports/basketball3x3/sport.toml:47; paper 9_app_sports.tex:183",
+    "match_length": "paper 9_appendix.tex:52; tasks/basketball3x3-duel-engineer-standard/instruction.md:20",
+    "fouls": "sports/basketball3x3/sport.toml:62; sports/basketball3x3/sport.toml:115; sports/basketball3x3/sport.toml:87; sports/basketball3x3/sport.toml:47",
+    "deviations": "sports/basketball3x3/sport.toml:47; sports/basketball3x3/sport.toml:20; sports/basketball3x3/sport.toml:42; sports/basketball3x3/sport.toml:87; sports/basketball3x3/sport.toml:97; sports/basketball3x3/sport.toml:52; sports/basketball3x3/sport.toml:109; paper 9_app_sports.tex:322-323",
+    "source": "sports/basketball3x3/sport.toml:35-37; paper 9_app_sports.tex:322"
+   },
+   "missing": []
+  },
+  "beachvolleyball": {
+   "summary": "Two Unitree G1 humanoids a side play beach volleyball on an 8.4 x 4.2 m court with a 1.56 m net and the official ball. Rally scoring, one set to 15.",
+   "format_scoring": "Rally scoring: the side that wins a rally scores. One set to 15 with a 2-point lead; at 16-all the next point wins. Service goes in turns of two points a side.",
+   "match_length": "One set to 15 (at most 17:16); about 10 min of real time after 2 h preparation, with a review of up to 25 s after every rally.",
+   "fouls": "A service fault loses the point (no service within 5 s, into or under the net, outside the antennae, out). Touching an opponent past the net's plane, or standing past it within 1 m of the ball when an opponent hits, is a fault. A ball crossing outside the crossing space is out. A rally over 15 s goes against the side in possession.",
+   "deviations": [
+    "Court 8.4 x 4.2 m and net 1.56 m, scaled to the G1",
+    "One set to 15, sides switched every 5 points",
+    "Service changes every two points, whoever wins the rallies",
+    "Robots play with flat rubber palms; no finger action is judged",
+    "The sand is a flat rigid ground"
+   ],
+   "source": {
+    "name": "FIVB Official Beach Volleyball Rules 2025-2028",
+    "url": "https://www.fivb.com/wp-content/uploads/2025/05/FIVB-BeachVolleyball_Rules2025_2028-EN-v04.pdf"
+   },
+   "evidence": {
+    "summary": "sports/beachvolleyball/sport.toml:6; sports/beachvolleyball/sport.toml:62; paper 9_app_sports.tex:331",
+    "format_scoring": "tasks/beachvolleyball-duel-engineer-standard/instruction.md:10; sports/beachvolleyball/sport.toml:97; paper 9_appendix.tex:55",
+    "match_length": "paper 9_appendix.tex:55; sports/beachvolleyball/sport.toml:32; sports/beachvolleyball/sport.toml:92; tasks/beachvolleyball-duel-engineer-standard/instruction.md:20",
+    "fouls": "sports/beachvolleyball/sport.toml:77; sports/beachvolleyball/sport.toml:37; sports/beachvolleyball/sport.toml:52; sports/beachvolleyball/sport.toml:57",
+    "deviations": "sports/beachvolleyball/sport.toml:62; sports/beachvolleyball/sport.toml:32; sports/beachvolleyball/sport.toml:97; sports/beachvolleyball/sport.toml:42; sports/beachvolleyball/sport.toml:72; paper 9_app_sports.tex:331-332",
+    "source": "sports/beachvolleyball/sport.toml:25-27; paper 9_app_sports.tex:331"
+   },
+   "missing": []
+  },
+  "billiards": {
+   "summary": "A Unitree G1 humanoid plays one rack of 8-ball on a 7-ft pool table under WPA rules. Call every shot, clear your group, then pot the 8 in the called pocket.",
+   "format_scoring": "The rack is won by potting the 8 legally in the called pocket after clearing your group, and lost by an illegal 8. At the 60-shot limit, fewer balls left in your group wins; then more chess-clock time; then the player who did not break.",
+   "match_length": "One rack, at most 60 shots per player; turn-based, 2 h chess clock per side.",
+   "fouls": "WPA fouls apply. Also a foul: the robot, cue or bridge touching a ball before the tip meets the cue ball, a stroke that has not reached the cue ball 15 s after the robot starts, a fall, or a shot sent more than 120 s of own clock after the previous one.",
+   "deviations": [
+    "Every shot after the break called explicitly",
+    "A 60-shot limit per player replaces the stalemate rule",
+    "No walking: the robot is placed at its stance",
+    "Every stroke two-handed, with the cue in the bridge",
+    "A coin toss from the seed decides the break; no lag"
+   ],
+   "source": {
+    "name": "WPA Rules of Play, section 4 (8-Ball) with the general rules (section 1) and fouls (section 3)",
+    "url": "https://wpapool.com/wp-content/uploads/2025/09/2025.09.15-WPA-Rules.pdf"
+   },
+   "evidence": {
+    "summary": "sports/billiards_g1/sport.toml:11; paper 9_app_sports.tex:132",
+    "format_scoring": "tasks/billiards_g1-duel-engineer-standard/instruction.md:10",
+    "match_length": "paper 9_appendix.tex:46; tasks/billiards_g1-duel-engineer-standard/instruction.md:20; sports/billiards_g1/sport.toml:67",
+    "fouls": "sports/billiards_g1/sport.toml:25; sports/billiards_g1/sport.toml:102; sports/billiards_g1/sport.toml:107; sports/billiards_g1/sport.toml:132",
+    "deviations": "sports/billiards_g1/sport.toml:52; sports/billiards_g1/sport.toml:67; sports/billiards_g1/sport.toml:87; sports/billiards_g1/sport.toml:127; sports/billiards_g1/sport.toml:72; paper 9_app_sports.tex:308-309",
+    "source": "sports/billiards_g1/sport.toml:25-27; paper 9_app_sports.tex:308"
+   },
+   "missing": []
+  },
+  "curling": {
+   "summary": "A Unitree G1 robot delivers every stone of its team, five stones per end over four ends, without sweeping. Stones are counted per end; the higher total wins.",
+   "format_scoring": "Stones are counted per end; the higher total after 4 ends wins. If level, up to 3 extra ends; then more chess-clock time left; then the side with the hammer in end 1.",
+   "match_length": "4 ends of 5 stones per side, up to 3 extra ends; turn-based, 60 min chess clock per side.",
+   "fouls": "A stone still held when its front edge reaches the near hog line is removed. A delivery fault removes the stone: the robot falls before the release, the stone stops still held, leaves the hand faster than 3.35 m/s, or the robot touches it within 1 s after the release.",
+   "deviations": [
+    "4 ends of 5 stones per team (official: 8 or 10 ends of 8 stones)",
+    "No sweeping",
+    "Legs locked in the slide pose; the push out of the hack is commanded",
+    "Ice speed hidden and drawn per match, with no pre-game practice",
+    "At most 3 extra ends, then the chess clock decides"
+   ],
+   "source": {
+    "name": "World Curling, The Rules of Curling and Rules of Competition",
+    "url": "https://worldcurling.org/wp-content/uploads/2025/08/Rules-2025.pdf"
+   },
+   "evidence": {
+    "summary": "sports/curling_g1/sport.toml:11; sports/curling_g1/sport.toml:43; paper 9_app_sports.tex:124",
+    "format_scoring": "paper 9_app_sports.tex:124; tasks/curling_g1-duel-engineer-standard/instruction.md:10",
+    "match_length": "paper 9_appendix.tex:45; tasks/curling_g1-duel-engineer-standard/instruction.md:20",
+    "fouls": "sports/curling_g1/sport.toml:48; sports/curling_g1/sport.toml:88",
+    "deviations": "sports/curling_g1/sport.toml:33; sports/curling_g1/sport.toml:43; sports/curling_g1/sport.toml:63; sports/curling_g1/sport.toml:68; sports/curling_g1/sport.toml:38; paper 9_app_sports.tex:305-306",
+    "source": "sports/curling_g1/sport.toml:26-28; paper 9_app_sports.tex:305"
+   },
+   "missing": []
+  },
+  "drone": {
+   "summary": "A simulated 5-inch racing quadrotor flies three laps of a seeded circuit of numbered gates from its FPV camera and telemetry. A time trial alone, then heats and a final.",
+   "format_scoring": "Time trial: 3 rounds alone; the best round counts, by time when finished and by gates passed otherwise. Heats of three drones and a four-drone final: points by place.",
+   "match_length": "Flights of 3 laps within a 3-minute flight-time limit; time trial up to 25 min, final up to 65 min of real time after 1 h preparation.",
+   "fouls": "Any contact with a gate, stand, panel, shutter, floor, wall or ceiling ends the flight, as does leaving the arena. A gate counts only when the drone's centre crosses at least 0.2 m inside every edge. In shared races three warnings disqualify.",
+   "deviations": [
+    "Seeded circuits of 6, 8 or 10 gates in a 52 x 28 m hall",
+    "Any contact ends the flight",
+    "Moving shutters, wind, gusts and panels added",
+    "The clock starts when the world runs: no start tone or false start",
+    "An original simulated quadrotor within the F9U limits, flown by a program"
+   ],
+   "source": {
+    "name": "FAI Sporting Code Section 4 (Aeromodelling), Volume F9 Drone Sports, chapter C, class F9U Drone Racing",
+    "url": "https://www.fai.org/sites/default/files/document/file/SC4_volume_CIAM_F9_Drone_sports_2026.pdf"
+   },
+   "evidence": {
+    "summary": "sports/drone/sport.toml:79; paper 9_appendix.tex:57",
+    "format_scoring": "paper 9_app_sports.tex:225-226; tasks/drone-racing-engineer-standard/instruction.md:9; sports/drone/sport.toml:101",
+    "match_length": "paper 9_appendix.tex:57; sports/drone/sport.toml:96; tasks/drone-racing-engineer-standard/instruction.md:18; tasks/drone-race-engineer-standard/instruction.md:20",
+    "fouls": "sports/drone/sport.toml:131; sports/drone/sport.toml:126; sports/drone/README.md:134",
+    "deviations": "sports/drone/sport.toml:96; sports/drone/sport.toml:131; sports/drone/sport.toml:136; sports/drone/sport.toml:121; sports/drone/sport.toml:141; paper 9_app_sports.tex:335-336",
+    "source": "sports/drone/sport.toml:89-91; paper 9_app_sports.tex:335"
+   },
+   "missing": []
+  },
+  "hurdles": {
+   "summary": "A Unitree G1 humanoid runs 110 m over ten hurdles alone on a straight track, three times. The score is 110 m divided by the mean time of the three races.",
+   "format_scoring": "Three races alone; the score in m/s is 110 m over the mean time of the three races. A race without a valid finish counts the 150 s time limit.",
+   "match_length": "3 races, 150 s limit each; about 5 min of real time after 2 h preparation.",
+   "fouls": "A false start disqualifies at once. Leaving the lane or touching another lane's hurdle disqualifies. Any contact of a hand, wrist or forearm with a hurdle disqualifies; knocking hurdles down with the legs or body is no offence. A robot down for 10 s in a row does not finish.",
+   "deviations": [
+    "Hurdles 0.08 m high (official 1.067 m), set by what the G1 can clear",
+    "Hand contact with a hurdle disqualifies, since intent cannot be judged",
+    "Standing start without starting blocks",
+    "Straight 8-lane track with no curve",
+    "No qualification rounds: three attempts alone"
+   ],
+   "source": {
+    "name": "World Athletics Book of Rules: Competition Rules and Technical Rules (TR 16-20, TR 22 hurdle races)",
+    "url": "https://worldathletics.org/about-iaaf/documents/book-of-rules"
+   },
+   "evidence": {
+    "summary": "sports/athletics/sport.toml:10; paper 9_app_sports.tex:70; paper 9_app_sports.tex:73",
+    "format_scoring": "paper 9_app_sports.tex:73; sports/athletics/sport.toml:229; sports/athletics/sport.toml:67",
+    "match_length": "paper 9_appendix.tex:39; sports/athletics/sport.toml:67; tasks/athletics-110mh-engineer-standard/instruction.md:18",
+    "fouls": "sports/athletics/sport.toml:32; sports/athletics/sport.toml:57; sports/athletics/sport.toml:62; sports/athletics/sport.toml:67",
+    "deviations": "sports/athletics/sport.toml:37; sports/athletics/sport.toml:62; sports/athletics/sport.toml:27; sports/athletics/sport.toml:52; sports/athletics/sport.toml:42; paper 9_app_sports.tex:289-290",
+    "source": "sports/athletics/sport.toml:20-22; paper 9_app_sports.tex:289"
+   },
+   "missing": []
+  },
+  "javelin": {
+   "summary": "A Unitree G1 humanoid throws a 500 g javelin six times, alone, under World Athletics rules. Its result is its best valid mark.",
+   "format_scoring": "Six trials; the best valid mark counts. The score is that mark divided by the 14.30 m reference, 0 without a valid mark.",
+   "match_length": "6 trials, each with a 1-minute limit from the whistle; about 5 min of real time after 2 h preparation.",
+   "fouls": "A trial fails if the robot touches the arc, the lines from its ends or the ground beyond, falls before the javelin settles, or goes over the power cap; also if the tip does not land first, the javelin flies sideways (axis more than 15 deg from its velocity), the release is not over the shoulder, or the back is turned to the arc at release.",
+   "deviations": [
+    "500 g javelin (the under-18 women's) in a fixed fist hold",
+    "Six trials alone: no throwing order, place or winner",
+    "The robot is placed standing at its runway mark before it moves",
+    "A cap on whole-body power (2.7 kW over 10 ms, 1.0 kW over 1 s)",
+    "The wind changes once per trial and is read from windsocks"
+   ],
+   "source": {
+    "name": "World Athletics Book C - C2.1 Technical Rules (Javelin Throw: TR 25, 32, 38)",
+    "url": "https://worldathletics.org/about-iaaf/documents/book-of-rules"
+   },
+   "evidence": {
+    "summary": "sports/javelin/sport.toml:7; paper 9_app_sports.tex:81",
+    "format_scoring": "tasks/javelin-solo-engineer-standard/instruction.md:9; paper 9_app_sports.tex:81",
+    "match_length": "paper 9_appendix.tex:40; sports/javelin/sport.toml:31; tasks/javelin-solo-engineer-standard/instruction.md:18",
+    "fouls": "sports/javelin/sport.toml:26; sports/javelin/sport.toml:76; sports/javelin/sport.toml:61; sports/javelin/sport.toml:66; sports/javelin/sport.toml:46; sports/javelin/sport.toml:81",
+    "deviations": "sports/javelin/sport.toml:51; sports/javelin/sport.toml:26; sports/javelin/sport.toml:41; sports/javelin/sport.toml:56; sports/javelin/sport.toml:76; sports/javelin/sport.toml:36; sports/javelin/sport.toml:7; paper 9_app_sports.tex:292-293",
+    "source": "sports/javelin/sport.toml:19-21; paper 9_app_sports.tex:292"
+   },
+   "missing": []
+  },
+  "racing": {
+   "summary": "Simulated full-size autonomous single-seaters race 10 laps of a seeded 2.8-3 km circuit, all players on the track together. Places by laps, then race time with penalties.",
+   "format_scoring": "Classification: finished cars by laps, then race time plus time penalties; then cars still running, then retired, then disqualified. Points by place to classified cars (at least 90 % of the winner's laps): 25, 18, 15, 12, 10, 8 (seven-car race: also 6).",
+   "match_length": "One race of 10 laps (about 9 min of real time) from a rolling start; 1 h preparation.",
+   "fouls": "Track limits: the first three calls are free, each further call costs 5 s; the barrier retires the car. At-fault contacts, ignoring blue flags and weaving to defend on a straight draw time penalties; a third at-fault contact disqualifies. A stopped car or one driving the wrong way is retired.",
+   "deviations": [
+    "Rolling start from rest in a staggered single file",
+    "10 laps of a seeded 2.8-3.0 km circuit",
+    "Time penalties added at the finish by an automatic referee",
+    "A simple slipstream model",
+    "Distant cars drawn with a simplified shape in the onboard camera"
+   ],
+   "source": {
+    "name": "No public rule book: A2RL race format and race-control interface, Indy Autonomous Challenge passing rules, FIA track-limits practice",
+    "url": "https://indyautonomouschallenge.com/autonomous-challenge-ces-rules"
+   },
+   "evidence": {
+    "summary": "sports/racing_full/sport.toml:95; paper 9_appendix.tex:58",
+    "format_scoring": "tasks/racing_full-race-engineer-standard/instruction.md:10; tasks/racing_full-race7-engineer-standard/instruction.md:10; paper 9_app_sports.tex:233",
+    "match_length": "paper 9_appendix.tex:58; sports/racing_full/sport.toml:95; sports/racing_full/sport.toml:89; tasks/racing_full-race-engineer-standard/instruction.md:20",
+    "fouls": "sports/racing_full/sport.toml:113; sports/racing_full/sport.toml:101; sports/racing_full/sport.toml:107; sports/racing_full/sport.toml:125; sports/racing_full/sport.toml:131; sports/racing_full/sport.toml:119",
+    "deviations": "sports/racing_full/sport.toml:89; sports/racing_full/sport.toml:95; sports/racing_full/sport.toml:107; sports/racing_full/sport.toml:82; sports/racing_full/sport.toml:144; paper 9_app_sports.tex:338-339",
+    "source": "sports/racing_full/sport.toml:29-31; paper 9_app_sports.tex:338"
+   },
+   "missing": [],
+   "source_line": "No public rule book exists for autonomous racing: the race follows the A2RL race format, the Indy Autonomous Challenge passing rules and FIA track-limits practice"
+  },
+  "soccer_hsl": {
+   "summary": "Three Booster T1 humanoids a side play RoboCup Humanoid Soccer League soccer on a 14 x 9 m field; one agent commands the whole team. More goals wins.",
+   "format_scoring": "Goals. More goals after two halves wins, or a 10-goal lead at any time. If level, 3 penalty kicks each, then up to 3 sudden-death rounds judged by kick category, then a seeded coin toss.",
+   "match_length": "Two halves of 10 min of game time; about 30 min of real time after 2 h preparation.",
+   "fouls": "Measured pushing (an opponent falls within 0.5 s of a contact the offender drove into it), ball holding for more than 5 s (goalkeeper 10 s), and illegal positioning or motion in set. A fallen robot that fails to get up is removed as incapable.",
+   "deviations": [
+    "3 v 3 on the Large division's M-Field, robot 1 the goalkeeper",
+    "An automatic, deterministic referee and GameController",
+    "No timeouts",
+    "Exact own pose from the simulator",
+    "Free kicks without a brief stop"
+   ],
+   "source": {
+    "name": "RoboCup Humanoid Soccer League (HSL) Rule Book 2026, Laws 1-17",
+    "url": "https://github.com/RoboCup-HumanoidSoccerLeague/HSL-Rules"
+   },
+   "evidence": {
+    "summary": "sports/soccer_hsl/sport.toml:11; paper 9_app_sports.tex:154-158",
+    "format_scoring": "tasks/soccer_hsl-duel-engineer-standard/instruction.md:10; paper 9_app_sports.tex:158",
+    "match_length": "paper 9_appendix.tex:49; tasks/soccer_hsl-duel-engineer-standard/instruction.md:20",
+    "fouls": "sports/soccer_hsl/sport.toml:68; sports/soccer_hsl/sport.toml:73; sports/soccer_hsl/sport.toml:53",
+    "deviations": "sports/soccer_hsl/sport.toml:38; sports/soccer_hsl/sport.toml:33; sports/soccer_hsl/sport.toml:43; sports/soccer_hsl/sport.toml:48; sports/soccer_hsl/sport.toml:93; sports/soccer_hsl/sport.toml:58; paper 9_app_sports.tex:314-315",
+    "source": "sports/soccer_hsl/sport.toml:26-28; paper 9_app_sports.tex:314"
+   },
+   "missing": []
+  },
+  "soccer_hsl_team": {
+   "summary": "The same 3 v 3 RoboCup HSL match, with one agent and seat per robot. Each robot sees only its own camera; teammates share a folder in pauses and short messages in play.",
+   "format_scoring": "Goals, as humanoid soccer: more goals after two halves wins, or a 10-goal lead at any time; if level, a penalty shoot-out of 3 kicks each, sudden death, then a seeded coin toss.",
+   "match_length": "Two halves of 10 min of game time; about 30 min of real time after 2 h preparation.",
+   "fouls": "As humanoid soccer: measured pushing, ball holding for more than 5 s, illegal positioning; a fallen robot that fails to get up is removed. Each robot is commanded only by its own seat.",
+   "deviations": [
+    "One agent per robot (three per side)",
+    "No exact pose: IMU roll and pitch, joints and leg odometry only",
+    "Team messages of at most 512 bytes, one per robot every 0.2 s, 12,000 per team per match",
+    "The team workspace is shared only while the world stands still"
+   ],
+   "source": {
+    "name": "RoboCup Humanoid Soccer League (HSL) Rule Book 2026, Laws 1-17",
+    "url": "https://github.com/RoboCup-HumanoidSoccerLeague/HSL-Rules"
+   },
+   "evidence": {
+    "summary": "paper 9_app_sports.tex:161-163; paper 9_app_sports.tex:241-246; tasks/soccer_hsl-team-engineer-standard/instruction.md:17-19",
+    "format_scoring": "tasks/soccer_hsl-team-engineer-standard/instruction.md:10; paper 9_app_sports.tex:165",
+    "match_length": "paper 9_appendix.tex:50; tasks/soccer_hsl-team-engineer-standard/instruction.md:23",
+    "fouls": "sports/soccer_hsl/sport.toml:68; sports/soccer_hsl/sport.toml:73; sports/soccer_hsl/sport.toml:53; paper 9_app_sports.tex:248-249",
+    "deviations": "paper 9_app_sports.tex:317; paper 9_app_sports.tex:162-163; paper 9_app_sports.tex:246-248; sports/soccer_hsl/sport.toml:38; tasks/soccer_hsl-team-engineer-standard/instruction.md:18-19",
+    "source": "sports/soccer_hsl/sport.toml:26-28; paper 9_app_sports.tex:317"
+   },
+   "missing": []
+  },
+  "soccer_ssl": {
+   "summary": "Eleven SSL wheeled robots a side play RoboCup Small Size League Division A soccer on a 12 x 9 m field with an orange golf ball. More goals wins.",
+   "format_scoring": "Goals. More goals after two halves wins, or 10 goals with a lead of more than one, at once. If level, a shoot-out of 5 penalty kicks each, then sudden death.",
+   "match_length": "Two halves of 300 s of playing time; up to 2 h of real time after 1 h preparation.",
+   "fouls": "An automatic referee judges every rule an SSL auto-referee judges, with measurable definitions for calls left to the human referee; ball holding is two robots of a team within 0.15 m of the ball for 1 s with no opponent close.",
+   "deviations": [
+    "An automatic referee replaces the human referee and the game-controller operator",
+    "No halt, timeouts or substitution budget; the keeper is robot 0",
+    "No overtime: a shoot-out when level",
+    "Own robots known only from SSL-Vision detections: no pose or velocity",
+    "Robots modelled on TIGERs Mannheim's v2020 robot"
+   ],
+   "source": {
+    "name": "Rules of the RoboCup Small Size League (Division A)",
+    "url": "https://github.com/RoboCup-SSL/ssl-rules"
+   },
+   "evidence": {
+    "summary": "sports/soccer_ssl/sport.toml:13; paper 9_app_sports.tex:168",
+    "format_scoring": "tasks/soccer_ssl-duel-engineer-standard/instruction.md:10; paper 9_app_sports.tex:175",
+    "match_length": "paper 9_appendix.tex:51; sports/soccer_ssl/sport.toml:13; tasks/soccer_ssl-duel-engineer-standard/instruction.md:20",
+    "fouls": "sports/soccer_ssl/sport.toml:13; sports/soccer_ssl/sport.toml:38",
+    "deviations": "sports/soccer_ssl/sport.toml:38; sports/soccer_ssl/sport.toml:48; sports/soccer_ssl/sport.toml:53; sports/soccer_ssl/sport.toml:93; sports/soccer_ssl/sport.toml:88; paper 9_app_sports.tex:319-320",
+    "source": "sports/soccer_ssl/sport.toml:30-32; paper 9_app_sports.tex:319"
+   },
+   "missing": []
+  },
+  "sprint": {
+   "summary": "A Unitree G1 humanoid runs 100 m alone on a straight track, three times. The score is 100 m divided by the mean time of the three races.",
+   "format_scoring": "Three races alone; the score in m/s is 100 m over the mean time of the three races. A race without a valid finish counts the 120 s time limit.",
+   "match_length": "3 races, 120 s limit each; about 5 min of real time after 2 h preparation.",
+   "fouls": "A start movement earlier than 0.100 s after the gun is a false start and disqualifies at once. Leaving the lane (pelvis more than 0.61 m from the lane's centre line) disqualifies. A robot down for 10 s in a row does not finish.",
+   "deviations": [
+    "Standing start without starting blocks",
+    "Straight 8-lane track with no curve",
+    "No qualification rounds: three attempts alone",
+    "False start measured on the robot's pelvis and feet",
+    "Fully automatic timing by the torso crossing the finish plane"
+   ],
+   "source": {
+    "name": "World Athletics Book of Rules: Competition Rules and Technical Rules (TR 16-20, TR 22)",
+    "url": "https://worldathletics.org/about-iaaf/documents/book-of-rules"
+   },
+   "evidence": {
+    "summary": "sports/athletics/sport.toml:10; paper 9_app_sports.tex:63; paper 9_app_sports.tex:67",
+    "format_scoring": "paper 9_app_sports.tex:67; sports/athletics/sport.toml:229; sports/athletics/sport.toml:67",
+    "match_length": "paper 9_appendix.tex:38; sports/athletics/sport.toml:67; tasks/athletics-100m-engineer-standard/instruction.md:18",
+    "fouls": "sports/athletics/sport.toml:32; sports/athletics/sport.toml:57; sports/athletics/sport.toml:67",
+    "deviations": "sports/athletics/sport.toml:27; sports/athletics/sport.toml:52; sports/athletics/sport.toml:42; sports/athletics/sport.toml:32; sports/athletics/sport.toml:47; paper 9_app_sports.tex:286-287",
+    "source": "sports/athletics/sport.toml:20-22; paper 9_app_sports.tex:286"
+   },
+   "missing": []
+  },
+  "stuntcar": {
+   "summary": "A simulated cold-gas thruster stunt car takes off from a flat floor over parked vehicles and lands. Two practice runs, then three scored runs; the best two different jumps count.",
+   "format_scoring": "Each jump scores difficulty, measured from the car's attitude in the air by a published formula, times execution (landing quality). The best jump counts, plus a second jump weighted by how much it differs from the first.",
+   "match_length": "2 practice runs and 3 scored runs; up to 30 min of real time after 30 min preparation.",
+   "fouls": "A hard landing (sink above 5.0 m/s or load above 10 g) is a crash and the jump fails. A hop under 0.3 s or 0.5 m does not count, and a run without a landed jump scores 0.",
+   "deviations": [
+    "No judges: every score is measured",
+    "Difficulty from a published formula with no trick list",
+    "Every jump filled to the rated 690 bar of nitrogen",
+    "Nozzle thrust biases and regulator set points drawn per event and not published",
+    "Flat concrete floor with tyre friction drawn per run"
+   ],
+   "source": {
+    "name": "FIS Freestyle Skiing / Snowboard Judges Handbook (Big Air, Slopestyle) and FIS Aerials scoring, adapted to a stunt car; no official rulebook for vehicle stunts",
+    "url": "https://www.fis-ski.com/en/inside-fis/document-library/freestyle-documents"
+   },
+   "evidence": {
+    "summary": "sports/stuntcar/sport.toml:98; paper 9_appendix.tex:41",
+    "format_scoring": "sports/stuntcar/sport.toml:168; sports/stuntcar/sport.toml:333; paper 9_app_sports.tex:89",
+    "match_length": "paper 9_appendix.tex:41; tasks/stuntcar-trickopen-engineer-standard/instruction.md:18",
+    "fouls": "sports/stuntcar/sport.toml:435; sports/stuntcar/sport.toml:333; sports/stuntcar/sport.toml:367",
+    "deviations": "sports/stuntcar/sport.toml:142; sports/stuntcar/sport.toml:147; sports/stuntcar/sport.toml:157; sports/stuntcar/sport.toml:162; paper 9_app_sports.tex:295-296",
+    "source": "sports/stuntcar/sport.toml:109-111; paper 9_app_sports.tex:295"
+   },
+   "missing": [],
+   "source_line": "No official rulebook exists for vehicle stunts: the scoring is adapted from FIS Big Air, Slopestyle and Aerials judging"
+  },
+  "tabletennis": {
+   "summary": "Two Unitree G1 humanoids play singles table tennis under ITTF laws, serving with a toss device. One game to 11 points.",
+   "format_scoring": "Rally points: the first to 11 with a lead of 2, or the first to 15, wins. Service changes every 2 points (every point from 10:10); a let scores no point.",
+   "match_length": "One game (at most 15 scored points, 32 played); about 20 min of real time after 2 h preparation.",
+   "fouls": "The ball touching anything but the blade, any double hit, or touching the net assembly loses the point. A service must bounce at least 0.3 m from the net and at most 0.6 m from the centre line. The server must toss within 5 s; a third undue-delay fault loses the match.",
+   "deviations": [
+    "One game to 11 in place of a best-of-games match",
+    "A toss device on the robot makes the toss",
+    "Service bounce at least 0.3 m from the net and at most 0.6 m from the centre line",
+    "The 13-return expedite limit applies from the first point",
+    "A point not decided 30 s after its serve goes to the receiver"
+   ],
+   "source": {
+    "name": "ITTF Laws of Table Tennis (ITTF Statutes 2025, chapter 2)",
+    "url": "https://db.ittf.com/sites/default/files/public/2025-02/ITTF_Statutes_2025_tracked_changes_version.pdf"
+   },
+   "evidence": {
+    "summary": "sports/tabletennis_g1/sport.toml:12; paper 9_app_sports.tex:115",
+    "format_scoring": "tasks/tabletennis_g1-duel-engineer-standard/instruction.md:10; sports/tabletennis_g1/sport.toml:65; paper 9_appendix.tex:44",
+    "match_length": "paper 9_appendix.tex:44; sports/tabletennis_g1/sport.toml:40; sports/tabletennis_g1/sport.toml:75; tasks/tabletennis_g1-duel-engineer-standard/instruction.md:20",
+    "fouls": "sports/tabletennis_g1/sport.toml:50; sports/tabletennis_g1/sport.toml:60; sports/tabletennis_g1/sport.toml:55; sports/tabletennis_g1/sport.toml:100; sports/tabletennis_g1/sport.toml:105; sports/tabletennis_g1/sport.toml:85",
+    "deviations": "sports/tabletennis_g1/sport.toml:40; sports/tabletennis_g1/sport.toml:45; sports/tabletennis_g1/sport.toml:100; sports/tabletennis_g1/sport.toml:105; sports/tabletennis_g1/sport.toml:65; sports/tabletennis_g1/sport.toml:80; paper 9_app_sports.tex:302-303",
+    "source": "sports/tabletennis_g1/sport.toml:33-35; paper 9_app_sports.tex:302"
+   },
+   "missing": []
+  },
+  "tennis": {
+   "summary": "Two Unitree G1 humanoids play one tie-break game on an 11.0 x 5.5 m court under ITF rules, with a drop serve. First to 7 points with a lead of 2.",
+   "format_scoring": "One standard tie-break game: first to 7 points with a lead of 2; each player serves two points in turn. The game ends level at 10:10 or at its bound; in a duel a fair coin from the match seed then decides.",
+   "match_length": "One tie-break game (at most 60 points or 1500 s of game time); about 15 min of real time after 2 h preparation.",
+   "fouls": "Only the strings may play the ball: frame, throat or handle contacts lose the point. Any double hit, or a robot or racket touching the net, a post or the cord, loses the point. The drop serve must bounce behind the baseline before the strike. The toss is due within 8 s; a third undue-delay fault loses the match.",
+   "deviations": [
+    "Court 11.0 x 5.5 m (ITF red-court range), net 0.80 m",
+    "One tie-break game in place of a match of sets",
+    "A toss device and a drop serve, after the wheelchair-tennis rule",
+    "A ball off the frame loses the point",
+    "A point lasting 88 s of game time is replayed as a let"
+   ],
+   "source": {
+    "name": "ITF Rules of Tennis 2026",
+    "url": "https://www.itftennis.com/media/7221/2026-rules-of-tennis-english.pdf"
+   },
+   "evidence": {
+    "summary": "sports/tennis_g1/sport.toml:13; sports/tennis_g1/sport.toml:96; paper 9_app_sports.tex:140",
+    "format_scoring": "tasks/tennis_g1-duel-engineer-standard/instruction.md:10; sports/tennis_g1/sport.toml:46; paper 9_appendix.tex:47",
+    "match_length": "paper 9_appendix.tex:47; sports/tennis_g1/sport.toml:71; tasks/tennis_g1-duel-engineer-standard/instruction.md:20",
+    "fouls": "sports/tennis_g1/sport.toml:56; sports/tennis_g1/sport.toml:61; sports/tennis_g1/sport.toml:66; sports/tennis_g1/sport.toml:96; sports/tennis_g1/sport.toml:81",
+    "deviations": "sports/tennis_g1/sport.toml:41; sports/tennis_g1/sport.toml:46; sports/tennis_g1/sport.toml:51; sports/tennis_g1/sport.toml:96; sports/tennis_g1/sport.toml:56; sports/tennis_g1/sport.toml:76; paper 9_app_sports.tex:311-312",
+    "source": "sports/tennis_g1/sport.toml:34-36; paper 9_app_sports.tex:311"
+   },
+   "missing": []
+  }
+ }
+}

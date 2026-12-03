@@ -126,6 +126,9 @@
    "band": {
     "action": "Joint targets for its own robot (23) + team messages",
     "control": "Real time · every 20 ms",
+    "short": {
+     "action": "Own joint targets (23), team messages"
+    },
     "_source": "official rc4 instruction.md of the medal board's task (§4 Robot and control, Control timing)"
    }
   },
@@ -133,7 +136,7 @@
    "id": "soccer_ssl",
    "name": "Wheeled Soccer",
    "category": "Team ball",
-   "pitch": "Eleven fast wheeled robots a side, RoboCup Small Size League rules, and a strongest opponent built on a RoboCup champion team's open-source software.",
+   "pitch": "Eleven fast wheeled robots a side, RoboCup Small Size League rules, and a practice player built on a RoboCup champion team's open-source software.",
    "body": "Omnidirectional small-size wheeled robot (public TIGERs v2020 dimensions) with flat / chip kicker and dribbler",
    "team": "11 v 11; one agent controls the whole team",
    "kind": "Head-to-head",
@@ -190,6 +193,11 @@
    "band": {
     "action": "Velocity, kick and dribbler for each of 11 robots",
     "control": "Real time · every 10 ms",
+    "short": {
+     "body": "Omnidirectional wheeled robot",
+     "observation": "Shared overhead vision, referee messages",
+     "action": "Velocity, kick, dribbler × 11 robots"
+    },
     "_source": "official rc4 instruction.md of the medal board's task (§4 Robot and control, Control timing)"
    }
   },
@@ -205,7 +213,7 @@
    "field": "FIBA 3x3 half court, 15 x 11 m; ring at 3.05 m; ball scaled 0.6 to the robot hand",
    "length": "16 check balls, 8 per team",
    "sees": "Head cameras only",
-   "control": "Targets for all 29 joints every 10 ms (an optional walking service is available; its use is recorded)",
+   "control": "Targets for all 29 joints every 20 ms, plus hand open / close; no walking or balance controller",
    "hard": [
     "Walking in with the ball and shooting under joint noise (the check ball starts beyond any standing throw)",
     "Staying up in contact without gaining from running into opponents",
@@ -252,6 +260,9 @@
    "band": {
     "action": "Joint targets: 29 joints × 3 robots, hands open / close",
     "control": "Real time · every 20 ms",
+    "short": {
+     "action": "Joint targets (29 × 3), hands open / close"
+    },
     "_source": "official rc4 instruction.md of the medal board's task (§4 Robot and control, Control timing)"
    }
   },
@@ -261,7 +272,7 @@
    "category": "Team ball",
    "pitch": "Two humanoids a side, a ball in the wind, and only two windsocks to read it.",
    "body": "Unitree G1 humanoid (29 joints), rubber hands with flat palms",
-   "team": "2 v 2; agents per team: TODO",
+   "team": "2 v 2; one agent controls both robots",
    "kind": "Head-to-head",
    "rules": "FIVB Beach Volleyball Rules 2025-2028",
    "field": "8.4 x 4.2 m court, net 1.56 m (scaled to the G1's reach)",
@@ -302,7 +313,7 @@
     "Olympics Championship (Persistent; round robin, then semifinals, final and bronze; medals)",
     "Open Arena (Fresh; round robin)"
    ],
-   "medals": true,
+   "medals": false,
    "page_url": "/sports/beachvolleyball",
    "card": {
     "en": "https://github.com/CHIGUI0/embodied-olympics-site/blob/dev/pingyue-release-cards/cards/beachvolleyball_g1/card.en.md",
@@ -329,7 +340,7 @@
    "field": "NFL field scaled 1/3: 30.5 m field of play, two 3.05 m end zones, 16.3 m wide",
    "length": "2 x 10 min, 25 s play clock; kicks are declared and executed by the referee",
    "sees": "Head cameras only",
-   "control": "TODO",
+   "control": "Targets for all 23 joints every 20 ms, plus hand grip and ball actions (snap, hand-off, pass release, punt / field-goal / try calls)",
    "hard": [
     "Walking, balance and getting up under contact",
     "Tackling and ball security",
@@ -338,14 +349,32 @@
    ],
    "thumb": {
     "url": "/eo/img/sports/amfootball.jpg",
-    "size": "640x360"
+    "size": "960x540"
    },
    "still": {
     "url": "/eo/img/sports/amfootball.jpg",
-    "size": "960x540 source (promo still)"
+    "size": "960x540 (frame of amfootball_r1107)"
    },
-   "clips": [],
-   "footage_todo": "No match video yet; one promo still only",
+   "clips": [
+    {
+     "id": "amfootball_r1107",
+     "shows": "A tackle: the defender dives at the ball carrier and knocks the ball loose",
+     "status": "Official r1107 match, venue render (Blender Cycles) of the recorded states",
+     "duration_s": 13.4,
+     "aspect": "16:9",
+     "web_720p": {
+      "url": "/eo/media/amfootball_r1107.mp4"
+     },
+     "master_1440p": {
+      "url": "/exam-media/masters/amfootball_r1107/video.mp4"
+     },
+     "poster": {
+      "url": "/eo/img/poster/amfootball_r1107.jpg",
+      "size": "1280x720"
+     },
+     "match": "AMF2-F10"
+    }
+   ],
    "track": "Engineer",
    "boards": [
     "Olympics Championship (Persistent; round robin, then semifinals, final and bronze; medals)",
@@ -363,6 +392,9 @@
    "band": {
     "action": "Joint targets: 23 joints × 8 robots, grip and play actions",
     "control": "Real time · every 20 ms",
+    "short": {
+     "action": "Joint targets (23 × 8), grip, play actions"
+    },
     "_source": "official rc4 instruction.md of the medal board's task (§4 Robot and control, Control timing)"
    }
   },
@@ -375,10 +407,10 @@
    "team": "5 robots per team (9 on the field at once)",
    "kind": "Head-to-head",
    "rules": "MLB 2026 rules; deviations follow Little League (Major division)",
-   "field": "Scaled to the G1: 10 m bases, 6.5 m pitching distance, fence at 33.3 m",
+   "field": "Little League diamond: bases 18.3 m apart, fence at 61 m; pitching distance 6.5 m (scaled to the G1)",
    "length": "2 innings (up to 2 extra); a half-inning ends at 3 outs, the 5th run, the 32nd pitch or 745 s",
    "sees": "Head cameras and two broadcast cameras; no ball position given",
-   "control": "Targets for 29 joints every 10 ms; no walking policy given",
+   "control": "Targets for 29 joints every 20 ms; no walking policy given",
    "hard": [
     "Pitching control",
     "Seeing the ball's flight from the cameras",
@@ -391,21 +423,22 @@
    "still": null,
    "clips": [
     {
-     "id": "baseball_g1",
-     "shows": "Pitch and swing",
-     "status": "Showcase render from development",
-     "duration_s": 8.27,
+     "id": "baseball_r1203b",
+     "shows": "A base hit: the pitch, the swing in slow motion from the front and from behind, and the ball past the pitcher",
+     "status": "Official r1107 match, venue render (Blender Cycles) of the recorded states",
+     "duration_s": 5.87,
      "aspect": "16:9",
      "web_720p": {
-      "url": "/eo/media/baseball_g1.mp4"
+      "url": "/eo/media/baseball_r1203b.mp4"
      },
      "master_1440p": {
-      "url": "/exam-media/masters/baseball_g1/video.mp4"
+      "url": "/exam-media/masters/baseball_r1203b/video.mp4"
      },
      "poster": {
-      "url": "/eo/img/poster/baseball_g1.jpg",
+      "url": "/eo/img/poster/baseball_r1203b.jpg",
       "size": "1280x720"
-     }
+     },
+     "match": "BSB2-F12"
     }
    ],
    "track": "Engineer",
@@ -425,6 +458,10 @@
    "band": {
     "action": "Joint targets: 29 joints per robot, ball release, bat drop",
     "control": "Real time · every 20 ms",
+    "short": {
+     "format": "Team · 5 robots per team",
+     "action": "Joint targets (29), ball release, bat drop"
+    },
     "_source": "official rc4 instruction.md of the medal board's task (§4 Robot and control, Control timing)"
    }
   },
@@ -432,14 +469,14 @@
    "id": "badminton",
    "name": "Badminton",
    "category": "Racket",
-   "pitch": "A humanoid with a racket, one depth camera in its head, and a shuttle that flies like the real thing.",
+   "pitch": "A humanoid with a racket, a stereo camera pair in its head, and a shuttle that flies like the real thing.",
    "body": "Unitree G1 humanoid (29 joints) with a 0.675 m racket",
    "team": "1 v 1 singles",
    "kind": "Head-to-head",
    "rules": "BWF singles rules",
    "field": "Court lengths scaled 0.4; net 1.524 m",
    "length": "One game to 11",
-   "sees": "One head depth camera only",
+   "sees": "Two head cameras, the G1's stereo pair (left and right, 480 × 360 each); no depth image",
    "control": "Targets for 29 joints every 10 ms; no walking or stroke policy given",
    "hard": [
     "Keeping the shuttle in view from the head camera",
@@ -490,6 +527,9 @@
    "band": {
     "action": "Joint targets: 29 joints, shuttle toss to serve",
     "control": "Real time · every 10 ms",
+    "short": {
+     "action": "Joint targets (29), shuttle toss to serve"
+    },
     "_source": "official rc4 instruction.md of the medal board's task (§4 Robot and control, Control timing)"
    }
   },
@@ -505,7 +545,7 @@
    "field": "11.0 x 5.5 m court (ITF red-court range), net 0.80 m",
    "length": "One tie-break game: first to 7, win by 2",
    "sees": "Two cameras",
-   "control": "Joint targets every 10 ms with its own gains; one GPU and 2 h of preparation",
+   "control": "Joint targets every 10 ms with its own gains; half a GPU and 2 h of preparation",
    "hard": [
     "Standing and balance",
     "Getting to the ball",
@@ -543,7 +583,7 @@
     "Olympics Championship (Persistent; round robin, then semifinals, final and bronze; medals)",
     "Open Arena (Fresh; round robin)"
    ],
-   "medals": true,
+   "medals": false,
    "page_url": "/sports/tennis",
    "card": {
     "en": "https://github.com/CHIGUI0/embodied-olympics-site/blob/card/tennis_g1-v1/cards/tennis_g1/card.en.md",
@@ -555,6 +595,9 @@
    "band": {
     "action": "Joint targets: 29 joints, ball drop to serve",
     "control": "Real time · every 10 ms",
+    "short": {
+     "action": "Joint targets (29), ball drop to serve"
+    },
     "_source": "official rc4 instruction.md of the medal board's task (§4 Robot and control, Control timing)"
    }
   },
@@ -567,8 +610,8 @@
    "team": "1 v 1 singles",
    "kind": "Head-to-head",
    "rules": "ITTF singles rules with declared deviations",
-   "field": "TODO",
-   "length": "One game to 5 points (from 4-4 win by 2; at 6-6 the next point wins)",
+   "field": "Official table, 2.74 x 1.525 m; net 15.25 cm",
+   "length": "One game to 11 points (from 10-10 win by 2; at 14-14 the next point wins)",
    "sees": "Two fixed cameras (behind and beside the robot); no ball coordinates",
    "control": "Targets for 29 joints at 100 Hz plus a serve toss; no walking service",
    "hard": [
@@ -637,6 +680,9 @@
    "band": {
     "action": "Joint targets: 29 joints, ball toss to serve",
     "control": "Real time · every 10 ms",
+    "short": {
+     "action": "Joint targets (29), ball toss to serve"
+    },
     "_source": "official rc4 instruction.md of the medal board's task (§4 Robot and control, Control timing)"
    }
   },
@@ -652,7 +698,7 @@
    "field": "Official sheet; ice friction random each match and not told",
    "length": "4 ends, 5 stones per team per end; 3600 s game clock per player",
    "sees": "Top view of the house and a head camera",
-   "control": "Push-off acceleration profile, direction and release spin per delivery",
+   "control": "Push-off acceleration profile, aim, release time and upper-body joint targets per delivery; spin comes from turning the handle",
    "hard": [
     "Shot selection",
     "Reading the ice",
@@ -702,6 +748,9 @@
    "band": {
     "action": "One delivery: push-off, aim, release, arm targets",
     "control": "Turn-based · one delivery per turn",
+    "short": {
+     "action": "Push-off, aim, release, arm targets"
+    },
     "_source": "official rc4 instruction.md of the medal board's task (§4 Robot and control, Control timing)"
    }
   },
@@ -731,19 +780,19 @@
    "still": null,
    "clips": [
     {
-     "id": "billiards_r1107",
+     "id": "billiards_r1203",
      "shows": "The break, then the called 8 that wins the match",
      "status": "Official r1107 match, venue render (Blender Cycles) of the recorded states",
-     "duration_s": 14.8,
+     "duration_s": 15.27,
      "aspect": "16:9",
      "web_720p": {
-      "url": "/eo/media/billiards_r1107.mp4"
+      "url": "/eo/media/billiards_r1203.mp4"
      },
      "master_1440p": {
-      "url": "/exam-media/masters/billiards_r1107/video.mp4"
+      "url": "/exam-media/masters/billiards_r1203/video.mp4"
      },
      "poster": {
-      "url": "/eo/img/poster/billiards_r1107.jpg",
+      "url": "/eo/img/poster/billiards_r1203.jpg",
       "size": "1280x720"
      },
      "match": "BIL2-F13"
@@ -766,6 +815,9 @@
    "band": {
     "action": "One stroke: stance, bridge and a joint plan",
     "control": "Turn-based · one stroke per shot",
+    "short": {
+     "action": "Stance, bridge and a joint plan"
+    },
     "_source": "official rc4 instruction.md of the medal board's task (§4 Robot and control, Control timing)"
    }
   },
@@ -902,10 +954,10 @@
    "team": "Solo",
    "kind": "Solo",
    "rules": "World Athletics javelin final (rule book 2025)",
-   "field": "TODO",
+   "field": "Runway 4 m wide, 8 m arc, 28.96° landing sector; 0.5 kg, 2.0 m javelin",
    "length": "Six throws; best valid throw counts",
    "sees": "Head colour camera only",
-   "control": "TODO",
+   "control": "A start position, then targets for 29 joints every 10 ms and the release time; no walking policy",
    "hard": [
     "Whole-body force and balance (release speed)",
     "Javelin flight: release timing, angle and a tip-first landing",
@@ -951,6 +1003,9 @@
    "band": {
     "action": "Start position, joint targets (29) and the release",
     "control": "Real time · every 10 ms",
+    "short": {
+     "action": "Start position, joint targets (29), release"
+    },
     "_source": "official rc4 instruction.md of the medal board's task (§4 Robot and control, Control timing)"
    }
   },
@@ -960,11 +1015,11 @@
    "category": "Speed",
    "pitch": "A 750 kg, 405 kW single-seater driven through the same drive-by-wire interface autonomous racing leagues use.",
    "body": "Original EAV24-class single-seater: 750 kg, 405 kW, six gears, downforce",
-   "team": "Solo",
-   "kind": "Solo (time trial)",
-   "rules": "Time trial; series rules basis: TODO",
-   "field": "TODO",
-   "length": "Two runs of two timed laps; score = reference lap time / best valid lap; run 2 has a 100 km/h double-yellow sector",
+   "team": "One agent per car; 7 cars in the Episodic race, 6 in each Continual race",
+   "kind": "Race (6 or 7 cars)",
+   "rules": "A2RL 2025 Grand Final race format; FIA Formula 1 points, classification and time penalties",
+   "field": "Seeded 2.8-3.0 km night circuit, 14 m wide",
+   "length": "10 laps from a rolling start; points 25-18-15-12-10-8 (6 for 7th in the seven-car race); Continual: a series of three races, ranked by total points",
    "sees": "Front onboard camera, noisy GNSS/INS, wheel speeds, engine and timing data",
    "control": "Throttle, brake, steering and gear at 100 Hz (drive-by-wire)",
    "hard": [
@@ -1000,7 +1055,7 @@
    "track": "Engineer",
    "boards": [
     "Olympics Championship (series of six-car races; medals)",
-    "Open Arena: TODO"
+    "Open Arena (Fresh; one seven-car race)"
    ],
    "medals": true,
    "page_url": "/sports/racing",
@@ -1014,6 +1069,9 @@
    "band": {
     "action": "Throttle, brake, steering and gear",
     "control": "Real time · every 10 ms",
+    "short": {
+     "observation": "Onboard camera, noisy GNSS/INS, telemetry"
+    },
     "_source": "official rc4 instruction.md of the medal board's task (§4 Robot and control, Control timing)"
    }
   },
@@ -1027,7 +1085,7 @@
    "kind": "Solo (time trial, heats)",
    "rules": "After FAI F9U indoor drone racing (2026)",
    "field": "52 x 28 x 8 m hall, 1.5 x 1.5 m gates, seeded circuits with wind, gusts and moving shutters",
-   "length": "3 laps; 3 rounds per event; best round counts",
+   "length": "Flights of 3 laps: a time trial of 3 rounds (best counts), heats of three drones (3 races), a four-drone final (4 races); points 1-2-3-4, fewer is better",
    "sees": "One FPV camera (320 x 240) and the flight controller's IMU; no position from the simulator",
    "control": "Throttle and body rates every 10 ms (acro mode)",
    "hard": [
@@ -1077,6 +1135,9 @@
    "band": {
     "action": "Throttle and body rates (acro)",
     "control": "Real time · every 10 ms",
+    "short": {
+     "observation": "FPV camera and flight-controller IMU"
+    },
     "_source": "official rc4 instruction.md of the medal board's task (§4 Robot and control, Control timing)"
    }
   },
@@ -1088,10 +1149,10 @@
    "body": "Cold-gas thruster stunt car: 10 nozzles (rear main thrust over 80 kN), 600 L of nitrogen at 690 bar",
    "team": "Solo",
    "kind": "Solo",
-   "rules": "Trick show after FIS big air scoring; distance flight",
+   "rules": "Trick show after the FIS Big Air rule",
    "field": "Indoor stunt arena; take-off over 2-3 cars up to a truck, landing in an 8 m corridor",
-   "length": "Trick show: 2 practice + 3 scored runs, best two different tricks count; distance flight: 1 practice + 3 scored runs",
-   "sees": "INS + GNSS estimate, wheel speeds, tank and manifold pressures; the course is public",
+   "length": "Trick show: 2 practice + 3 scored runs; the best two scored jumps of different tricks count",
+   "sees": "INS + GNSS estimate, wheel speeds, tank and manifold pressures, a driver's-eye camera (320 × 240, an image on request); the course is public",
    "control": "10 valve openings, drive torques, brakes and steering",
    "hard": [
     "Attitude manoeuvres in the air",
@@ -1156,6 +1217,10 @@
    "band": {
     "action": "10 air-jet valves, wheel motors, brakes, steering",
     "control": "Real time · every 10 ms",
+    "short": {
+     "observation": "INS + GNSS, wheels, pressures, camera",
+     "action": "Air-jet valves, motors, brakes, steering"
+    },
     "_source": "official rc4 instruction.md of the medal board's task (§4 Robot and control, Control timing)"
    }
   }
