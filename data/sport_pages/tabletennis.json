@@ -3886,7 +3886,7 @@
    "No ready-made skills: no walking or balance service; the legs belong to the program from the start of every point.",
    "Timing: a control step every 10 ms; the world runs at real speed and never waits; a command acts at the next step, one command in flight.",
    "Rules: ITTF table tennis, one game to 11 with a lead of 2 (or first to 15).",
-   "Before the match: 2 hours of preparation with a full practice copy of the table, the practice player and half an RTX PRO 6000 GPU."
+   "Before the match: 2 hours of preparation with a full practice copy of the table, the practice player and a GPU."
   ]
  }
 }

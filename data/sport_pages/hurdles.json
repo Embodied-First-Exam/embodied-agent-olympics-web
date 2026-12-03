@@ -1308,7 +1308,7 @@
    "Timing: the race runs at real speed and never waits; a command acts at the next 10 ms step. After each race the world freezes for up to 5 minutes for a review.",
    "Race rules: ten hurdles 0.08 m high, the first at 13.72 m and then every 9.14 m; knocking them down is allowed; a foot or leg beside a hurdle, or a hand or arm touching one, is a disqualification; a standing start, the time from the gun to the torso reaching the line, time limit 150 s.",
    "A match is three races alone; its score is the distance divided by the mean race time (a race without a valid finish counts the time limit). The medal series is three such matches.",
-   "Before the match: 2 hours of preparation with a full practice copy of the race, a practice runner in the next lane, and half an RTX PRO 6000 GPU."
+   "Before the match: 2 hours of preparation with a full practice copy of the race, a practice runner in the next lane, and a GPU."
   ]
  },
  "episodic_extra": {

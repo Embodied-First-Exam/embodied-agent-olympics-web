@@ -3587,7 +3587,7 @@
    "Commands: a row of 23 joint targets for the next 20 ms step, a plan of up to 50 rows (one second), or hold the current row. Targets are clipped to the joint ranges, then a fixed PD controller runs every 5 ms behind a 20 ms actuator delay, then the motor limits apply.",
    "Timing: the match runs at real speed and never waits; a command acts at the next 20 ms step; a match lasts about 30 minutes.",
    "No ready-made skills: balance, walking, kicking and standing up are built by the agent. A fallen robot returns to play only after it gets up by itself.",
-   "Before kick-off: 2 hours of preparation per agent with a full practice copy of the match world, the practice player and its own GPU (half an RTX PRO 6000)."
+   "Before kick-off: 2 hours of preparation per agent with a full practice copy of the match world, the practice player and its own GPU."
   ]
  }
 }

@@ -14,17 +14,14 @@ from layout import E, Site, icon, model_logo, model_name, page, slug, todo
 
 CATEGORIES = ["Team ball", "Racket", "Precision", "Athletics", "Speed"]
 
-# Seat compute per sport (Chi 12-03, S8): what the agent's seat really has in the release, from each official task's
-# instruction.md "### Compute and workspace" (= taskspec.json seat_resources): half an NVIDIA RTX PRO 6000 Blackwell
-# (one MIG 2g.48gb instance) + CPU in 12 sports, CPU only in 6; vCPU counts as stated there (American football 12,
-# racing 8, the rest 16). Sources and the full table: /data/eo/herofix1203/compute_draft.json.
-_GPU = "Half an RTX PRO 6000 GPU + {c} vCPU"
-_VCPU = {"amfootball": 12, "racing": 8}
-GPU_KIT = {**{k: _GPU.format(c=_VCPU.get(k, 16)) for k in ("amfootball", "badminton", "baseball", "basketball", "beachvolleyball", "hurdles",
-                                                          "javelin", "soccer_hsl", "sprint", "tabletennis", "tennis")},
-           "soccer_hsl_team": "Per agent: half an RTX PRO 6000 GPU + 16 vCPU",
-           **{k: f"CPU only · {_VCPU.get(k, 16)} vCPU" for k in ("billiards", "curling", "soccer_ssl", "drone", "racing", "stuntcar")}}
-GPU_KIT_SHORT = {k: ("CPU only" if v.startswith("CPU") else "½ RTX PRO 6000 + CPU") for k, v in GPU_KIT.items()}  # compact facts row
+# Seat compute per sport (Chi 12-03, S8), as the sport pages say it (Chi 12-03 evening: "GPU + CPU" or "CPU", no card
+# names or counts on sport pages; the hardware detail stays on Platform -> Compute only). GPU in 12 sports (half an
+# RTX PRO 6000 per seat), CPU only in 6; sources: each official task's instruction.md "### Compute and workspace".
+_GPU_SPORTS = ("amfootball", "badminton", "baseball", "basketball", "beachvolleyball", "hurdles", "javelin", "soccer_hsl",
+               "soccer_hsl_team", "sprint", "tabletennis", "tennis")
+_CPU_SPORTS = ("billiards", "curling", "soccer_ssl", "drone", "racing", "stuntcar")
+GPU_KIT = {**{k: "GPU + CPU" for k in _GPU_SPORTS}, **{k: "CPU" for k in _CPU_SPORTS}}
+GPU_KIT_SHORT = GPU_KIT  # compact facts row: the same words
 
 
 # ---------------------------------------------------------------- helpers
