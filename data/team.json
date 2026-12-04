@@ -1,0 +1,136 @@
+{
+ "_note": "Home page 'Our Team' (Chi 12-04): people, order and marks as the paper's author block (arxiv.tex, Overleaf 1a63685). url: the person's public page as linked by the Embodied First Exam site's team section (empty = no link). photo: a 256 px portrait under assets/ (the eleven from the Embodied First Exam site; empty = an initials placeholder). Edit names here; site.json home_team switches the section.",
+ "title": "Our Team",
+ "legend": [
+  [
+   "*",
+   "Equal contribution"
+  ],
+  [
+   "§",
+   "Core contributor"
+  ]
+ ],
+ "members": [
+  {
+   "name": "Chi Gui",
+   "marks": "*",
+   "affiliation": "Northwestern",
+   "affiliation_full": "Northwestern University",
+   "url": "https://chigui0.github.io/",
+   "photo": "img/people/chi-gui.webp",
+   "initials": "CG",
+   "photo_source": "https://www.embodied-first-exam.ai/assets/people/chi-gui.webp"
+  },
+  {
+   "name": "Pingyue Zhang",
+   "marks": "*",
+   "affiliation": "Northwestern",
+   "affiliation_full": "Northwestern University",
+   "url": "https://williamzhangsjtu.github.io/",
+   "photo": "img/people/pingyue-zhang.webp",
+   "initials": "PZ",
+   "photo_source": "https://www.embodied-first-exam.ai/assets/people/pingyue-zhang.webp"
+  },
+  {
+   "name": "Kangrui Wang",
+   "marks": "*",
+   "affiliation": "Northwestern",
+   "affiliation_full": "Northwestern University",
+   "url": "https://jameskrw.github.io/",
+   "photo": "img/people/kangrui-wang.webp",
+   "initials": "KW",
+   "photo_source": "https://www.embodied-first-exam.ai/assets/people/kangrui-wang.webp"
+  },
+  {
+   "name": "Changhe Chen",
+   "marks": "*",
+   "affiliation": "Northwestern",
+   "affiliation_full": "Northwestern University",
+   "url": "https://scholar.google.com/citations?user=PfhZFzYAAAAJ",
+   "photo": "img/people/changhe-chen.webp",
+   "initials": "CC",
+   "photo_source": "https://www.embodied-first-exam.ai/assets/people/changhe-chen.webp"
+  },
+  {
+   "name": "Qineng Wang",
+   "marks": "§",
+   "affiliation": "Northwestern",
+   "affiliation_full": "Northwestern University",
+   "url": "https://qinengwang-aiden.github.io/",
+   "photo": "img/people/qineng-wang.webp",
+   "initials": "QW",
+   "photo_source": "https://www.embodied-first-exam.ai/assets/people/qineng-wang.webp"
+  },
+  {
+   "name": "Zihan Wang",
+   "marks": "",
+   "affiliation": "Northwestern",
+   "affiliation_full": "Northwestern University",
+   "url": "https://zihanwang314.github.io/",
+   "photo": "img/people/zihan-wang.webp",
+   "initials": "ZW",
+   "photo_source": "https://www.embodied-first-exam.ai/assets/people/zihan-wang.webp"
+  },
+  {
+   "name": "Yining Hong",
+   "marks": "",
+   "affiliation": "Stanford",
+   "affiliation_full": "Stanford University",
+   "url": "https://evelinehong.github.io/",
+   "photo": "img/people/yining-hong.webp",
+   "initials": "YH",
+   "photo_source": "https://evelinehong.github.io/assets/images/credit_to_zeng.jpg (her homepage portrait; Chi 12-04)"
+  },
+  {
+   "name": "Yuejiang Liu",
+   "marks": "",
+   "affiliation": "Stanford",
+   "affiliation_full": "Stanford University",
+   "url": "https://yuejiangliu.github.io/",
+   "photo": "img/people/yuejiang-liu.webp",
+   "initials": "YL",
+   "photo_source": "https://www.embodied-first-exam.ai/assets/people/yuejiang-liu.webp"
+  },
+  {
+   "name": "Jiajun Wu",
+   "marks": "",
+   "affiliation": "Stanford",
+   "affiliation_full": "Stanford University",
+   "url": "https://jiajunwu.com/",
+   "photo": "img/people/jiajun-wu.webp",
+   "initials": "JW",
+   "photo_source": "https://www.embodied-first-exam.ai/assets/people/jiajun-wu.webp"
+  },
+  {
+   "name": "Guanya Shi",
+   "marks": "",
+   "affiliation": "CMU",
+   "affiliation_full": "Carnegie Mellon University",
+   "url": "https://www.gshi.me/",
+   "photo": "img/people/guanya-shi.webp",
+   "initials": "GS",
+   "photo_source": "https://www.embodied-first-exam.ai/assets/people/guanya-shi.webp"
+  },
+  {
+   "name": "Ruohan Zhang",
+   "marks": "",
+   "affiliation": "Northwestern",
+   "affiliation_full": "Northwestern University",
+   "url": "https://ruohanzhang.com/",
+   "photo": "img/people/ruohan-zhang.webp",
+   "initials": "RZ",
+   "photo_source": "https://www.embodied-first-exam.ai/assets/people/ruohan-zhang.webp"
+  },
+  {
+   "name": "Manling Li",
+   "marks": "",
+   "affiliation": "Northwestern",
+   "affiliation_full": "Northwestern University",
+   "url": "https://limanling.github.io/",
+   "photo": "img/people/manling-li.webp",
+   "initials": "ML",
+   "photo_source": "https://www.embodied-first-exam.ai/assets/people/manling-li.webp"
+  }
+ ]
+}

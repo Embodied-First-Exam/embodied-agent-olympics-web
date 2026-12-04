@@ -1447,3 +1447,23 @@ a.fm-key{color:inherit;text-decoration:none}a.fm-key:hover,a.fm-key:focus-visibl
 .link.jlink:hover,.link.jlink:focus-visible{color:var(--accent-ink, var(--accent))}
 .lbx-more{margin-top:16px}
 .fw-ptr{color:inherit}
+
+/* Home: Our Team (Chi 12-04): the Embodied First Exam card (round portrait, name with marks, short affiliation, the card
+   links to the person's page), laid out for twelve: 6 x 2 across the content column on desktop, 4 x 3 on tablets, 3 x 4 on phones */
+.team-sec{padding:72px 0 88px;border-top:1px solid var(--hair)}
+.team-sec .ch-head{display:block;margin-bottom:40px}
+.team-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:44px 24px;align-content:start;align-items:start}
+.team-grid .tmc{display:flex;flex-direction:column;align-items:center;text-align:center;color:inherit;text-decoration:none}
+.team-grid img,.team-grid .tm-ph{width:128px;height:128px;border-radius:50%;object-fit:cover;background:var(--bg-3);
+  box-shadow:0 0 0 1px var(--hair),0 8px 22px -12px rgba(15,23,42,.4);transition:transform .3s ease,box-shadow .3s ease}
+.team-grid .tm-ph{display:grid;place-items:center;font:600 30px/1 var(--f-sans);letter-spacing:.02em;color:var(--fg-3);font-style:normal}
+.team-grid a.tmc:hover img,.team-grid a.tmc:focus-visible img{transform:translateY(-3px);box-shadow:0 0 0 2px var(--accent),0 12px 28px -14px rgba(15,23,42,.5)}
+.team-grid b{display:block;margin-top:14px;font:600 16.5px/1.3 var(--f-sans);letter-spacing:-.01em;color:var(--fg)}
+.team-grid a.tmc:hover b{color:var(--accent-ink, var(--accent))}
+.team-grid sup,.team-legend sup{font:600 .72em/0 var(--f-mono);color:var(--accent);margin-left:1px}
+.team-grid .tmc>span{display:block;margin-top:3px;font:400 13.5px/1.35 var(--f-sans);color:var(--fg-3)}
+.team-legend{margin:40px 0 0;font-size:14px;color:var(--fg-3)}
+.team-legend>span{white-space:nowrap}
+@media (max-width:1099px){.team-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:40px 20px}.team-grid img,.team-grid .tm-ph{width:116px;height:116px}}
+@media (max-width:600px){.team-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 12px}.team-grid img,.team-grid .tm-ph{width:88px;height:88px}
+  .team-grid .tm-ph{font-size:22px}.team-grid b{margin-top:10px;font-size:14px}.team-grid .tmc>span{font-size:13px}.team-legend{margin-top:30px;font-size:13px}}
