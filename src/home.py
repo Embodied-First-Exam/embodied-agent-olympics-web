@@ -1323,6 +1323,36 @@ def leaderboards(site: Site) -> str:
 # ---------------------------------------------------------------- page
 
 
+def team_section(site: Site) -> str:
+    """Our Team (Chi 12-04): the paper's authors in the format of the Embodied First Exam home page's team block (round
+    portrait, name with its marks, short affiliation; the card links to the person's page; one legend line).
+    data/team.json, site.json home_team."""
+    import json  # noqa: PLC0415
+    from layout import ROOT  # noqa: PLC0415
+    f = ROOT / "data" / "team.json"
+    if not f.is_file() or str(site.cfg.get("home_team", "")).strip().lower() not in ("1", "true", "on", "yes"):
+        return ""
+    d = json.loads(f.read_text(encoding="utf-8"))
+    li = []
+    for m in d["members"]:
+        mk = f'<sup>{E(m["marks"])}</sup>' if m.get("marks") else ""
+        pic = (f'<img src="{site.vasset(m["photo"])}" alt="" width="256" height="256" loading="lazy" decoding="async">' if m.get("photo")
+               else f'<i class="tm-ph" aria-hidden="true">{E(m.get("initials") or "")}</i>')
+        inner = (f'{pic}<b>{E(m["name"])}{mk}</b>'
+                 f'<span title="{E(m.get("affiliation_full") or m["affiliation"])}">{E(m["affiliation"])}</span>')
+        li.append(f'<li><a class="tmc" href="{E(m["url"])}" target="_blank" rel="noopener">{inner}</a></li>' if m.get("url")
+                  else f'<li><div class="tmc">{inner}</div></li>')
+    leg = " · ".join(f'<span><sup>{E(k)}</sup> {E(v)}</span>' for k, v in d.get("legend") or [])
+    return f"""
+<section class="band team-sec" id="team">
+  <div class="wrap">
+    <header class="ch-head ch-head--k"><h2>{E(d.get("title") or "Our Team")}</h2></header>
+    <ul class="team-grid">{"".join(li)}</ul>
+    <p class="team-legend">{leg}</p>
+  </div>
+</section>"""
+
+
 def home(site: Site, measure_variant: str = "a", nav: str = "left", intro: str = "strip", arena: str = "figures"):
     """intro="loops" / arena="video" switch on the real-footage sports row and arena clip (kept for later, off by default)."""
     clips = clip_index(site)
@@ -1361,7 +1391,7 @@ def home(site: Site, measure_variant: str = "a", nav: str = "left", intro: str =
                + (hero3.film_band(site, film_on(site)) if hero3.variant(site) == "B" else ""))
     else:
         top = '<div class="stagebg" data-hero2>' + hero(site, clips) + '</div>' + (sport_wall_section(site) if wm == "under" else "")
-    body = (top + order
+    body = (top + order + team_section(site)
             + f'<nav class="snav{" snav--left" if nav == "left" else ""}" aria-label="Sections" data-snav-bar></nav>'
             + f'<script src="{site.asset("js/home.js")}" defer></script>')
     body = re.sub(r'<span class="ch-n">.*?</span>', "", body)  # the left rail marks the chapters; no counters
