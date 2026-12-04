@@ -125,7 +125,16 @@ def build(base: str | None = None) -> int:
     elif maxq.hd_only(cfg):  # production (Chi 12-03): HD for everyone, 720p kept only as decode-error fallback
         mlog = {}
         out = [(p, maxq.rewrite(h, mlog, keep_fallback=True)) for p, h in out]
+    from layout import abs_url as _abs  # noqa: PLC0415
+    def canon(path: str, html: str) -> str:
+        """rel=canonical and og:url at the page's own production address (from CNAME), unless the page sets its own."""
+        u = _abs(path)
+        if not u or path.endswith(".html") or 'rel="canonical"' in html:
+            return html
+        return html.replace('<meta property="og:type" content="website">',
+                            f'<link rel="canonical" href="{u}">\n<meta property="og:url" content="{u}">\n<meta property="og:type" content="website">', 1)
     for path, html in out:
+        html = canon(path, html)
         target = DIST / path if path.endswith(".html") else DIST / path / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(html, encoding="utf-8")
@@ -145,7 +154,15 @@ def build(base: str | None = None) -> int:
                         f'<meta http-equiv="refresh" content="0; url={target}"><a href="{target}">Moved here</a>\n', encoding="utf-8")
     if (ROOT / "favicon.ico").is_file():  # browsers ask the site root for /favicon.ico (16/32/48 px)
         shutil.copy(ROOT / "favicon.ico", DIST / "favicon.ico")
-    (DIST / "robots.txt").write_text("User-agent: *\nAllow: /\n", encoding="utf-8")  # every page may be indexed
+    from layout import abs_url, origin  # noqa: PLC0415
+    robots = "User-agent: *\nAllow: /\n"   # every page may be indexed
+    if origin():   # sitemap.xml: the indexable pages at the production address (no 404, no noindex forwarding pages)
+        locs = [abs_url(p) for p, h in out
+                if not p.endswith(".html") and 'name="robots" content="noindex"' not in h and not p.startswith("hd-check")]
+        (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                          + "".join(f"  <url><loc>{u}</loc></url>\n" for u in locs) + "</urlset>\n", encoding="utf-8")
+        robots += f"Sitemap: {origin()}/sitemap.xml\n"
+    (DIST / "robots.txt").write_text(robots, encoding="utf-8")
     if (ROOT / "CNAME").is_file():  # custom domain for GitHub Pages
         shutil.copy(ROOT / "CNAME", DIST / "CNAME")
     return len(out)
