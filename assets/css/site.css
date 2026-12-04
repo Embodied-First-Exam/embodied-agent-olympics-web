@@ -1468,6 +1468,45 @@ a.fm-key{color:inherit;text-decoration:none}a.fm-key:hover,a.fm-key:focus-visibl
 @media (max-width:600px){.team-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 12px}.team-grid img,.team-grid .tm-ph{width:88px;height:88px}
   .team-grid .tm-ph{font-size:22px}.team-grid b{margin-top:10px;font-size:14px}.team-grid .tmc>span{font-size:13px}.team-legend{margin-top:30px;font-size:13px}}
 
+/* Findings, Co-adaptation: how we measure it, the Competitive Self-Improvement score (Chi 12-04): the full content width,
+   body-size text, formulas about 1.3x and centred, two balanced rows (legend | 2 x 2 table; score | values) */
+.csi{margin:30px 0 10px;padding:30px 34px 22px;border:1px solid var(--hair);border-radius:16px;background:var(--bg-2);
+  scroll-margin-top:calc(var(--top, 64px) + 12px)}
+.csi-h{margin:0 0 8px;font-size:clamp(22px,1.9vw,26px);font-weight:650;letter-spacing:-.015em;line-height:1.25;color:var(--fg)}
+.csi-p{margin:0 0 12px;font-size:clamp(16.5px,1.25vw,18px);line-height:1.6;color:var(--fg-2)}
+.csi-kind{color:var(--fg-3)}
+.csi-step{margin:26px 0 2px;font:500 13.5px/1.2 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent-ink)}
+.csi .fd-math{font-size:clamp(20px,1.65vw,23.5px);margin:14px 0 18px;text-align:center}
+.csi .fd-im{font-size:1.08em}
+.csi-row{display:grid;grid-template-columns:minmax(0,55fr) minmax(0,45fr);gap:16px 44px;align-items:center}
+.csi-row--2{align-items:start}
+.csi-legend{margin:0;padding-left:20px}
+.csi-legend li{margin:0 0 8px;font-size:clamp(16.5px,1.25vw,18px);line-height:1.6;color:var(--fg-2)}
+.csi-legend b{color:var(--fg);font-weight:600}
+.csi-gridbox{justify-self:center;width:100%}
+.csi-grid{border-collapse:collapse;width:100%;font-size:17px}
+.csi-grid th,.csi-grid td{border:1px solid var(--hair);padding:12px 14px;text-align:center;color:var(--fg-2);white-space:nowrap}
+.csi-grid thead th,.csi-grid tbody th{font-weight:600;color:var(--fg);background:var(--bg-3)}
+.csi-gridcap{margin:10px 0 0;font-size:15.5px;line-height:1.5;color:var(--fg-3)}
+.csi-row--2 .fd-math{margin-top:8px}
+.csi-col--res{padding-top:10px}
+.csi-res{color:var(--fg)}
+.csi-tab{border-collapse:collapse;width:100%;font-size:17.5px;margin:4px 0 0}
+.csi-tab th,.csi-tab td{padding:11px 14px 11px 0;border-bottom:1px solid var(--hair);text-align:left;font-variant-numeric:tabular-nums}
+.csi-tab thead th{font:500 12.5px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--fg-3)}
+.csi-tab tbody th{font-weight:600;color:var(--fg);white-space:nowrap}.csi-tab td{color:var(--fg-2)}
+.csi-status{margin-top:22px;padding-top:16px;border-top:1px solid var(--hair)}
+.csi cite{font-style:normal;border-bottom:1px dotted var(--fg-3);cursor:help}
+@media (max-width:1100px){.csi{scroll-margin-top:calc(var(--top, 64px) + 66px)}}
+@media (max-width:860px){.csi-row,.csi-row--2{grid-template-columns:1fr}.csi-col--res{padding-top:0}}
+@media (max-width:600px){.csi{padding:18px 14px 12px}.csi .fd-math{font-size:15px}.csi-grid{font-size:12.5px}.csi-grid th,.csi-grid td{padding:7px 4px}
+  .csi-tab{font-size:15px}.csi-tab th,.csi-tab td{padding-right:10px}.csi-tab thead th{font-size:10.5px;letter-spacing:.06em}
+  .csi-legend{padding-left:18px}}
+/* formulas in a font with a MATH table (macOS: STIX Two Math, Windows: Cambria Math), so sums and limits set properly */
+.fd-math,.fd-im{font-family:"STIX Two Math","Cambria Math","Latin Modern Math","DejaVu Math TeX Gyre",math}
+.fd-math-p{display:none}
+@media (max-width:600px){.fd-math-w{display:none}.fd-math-p{display:block}.fd-math-p .fd-math{margin:4px 0}.csi .fd-math,.fd-fold .fd-math{font-size:14px}}
+
 /* /paper/: the hosted paper (Chi 12-04) */
 .pp-head .kicker{margin-bottom:14px}
 .pp-title{font-size:clamp(30px,4.2vw,56px);line-height:1.06;font-weight:650;letter-spacing:-.025em;max-width:1000px;margin:0 0 18px}

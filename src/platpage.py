@@ -361,7 +361,7 @@ PARTS = [
     ("real", "Part 1", "What makes a match real?",
      [("Real time", "The world runs on the wall clock and never waits."),
       ("Realistic robot limits", "Bodies keep the published limits of the real hardware: torque, speed and actuation delay."),
-      ("Realistic sensors", "What a robot's own computer would get, a little late."),
+      ("Realistic sensors", "Programs see only through the robot's cameras and onboard sensors, slightly delayed. No ground\u2011truth\u00a0state."),
       ("Real sport rules", "Each sport follows its official rule book, adapted to the robots where needed."),
       ("Low-level control", "Programs send the real robot's own low-level commands; no walking or balance controller is supplied.")]),
     ("run", "Part 2", "The Framework Behind Every Match",
@@ -446,7 +446,7 @@ KEY_ICONS = {"realtime": "clock", "limits": "robot", "control": "step", "sees": 
              "realistic-robot-limits": "robot", "realistic-sensors": "cam", "real-sport-rules": "rec", "framework": "step", "native": "c",
              "compute": "chip", "valid": "gauge", "same-result": "judge"}
 # Parts 2 and 3 as three cards (K1): a short label per point, the sub-section it jumps to
-KEY_LABELS = {"run": [("Seven concepts", "framework"), ("Sport plugins", "framework"), ("Speed and compute", "native")],
+KEY_LABELS = {"run": [("Eight concepts", "framework"), ("Sport plugins", "framework"), ("Speed and compute", "native")],
               "trust": [("Kept real time", "valid"), ("Judged again", "same-result"), ("Fixed versions", "same-result")]}
 
 
@@ -482,8 +482,9 @@ def keys_block(site: Site, pid: str, pts_: list, subs: list, box: str) -> str:
         if pid == "real":
             txt = ("Every match is real in five ways: in <b>real time</b>, the world never waits for a program; with <b>realistic robot "
                    "limits</b>, bodies keep their hardware limits; with <b>low-level control</b>, programs send the commands the "
-                   "real robot accepts; with <b>realistic sensors</b>, a program gets what a "
-                   "robot&rsquo;s own computer would get, a little late; and under <b>real sport rules</b>, each sport follows its official "
+                   "real robot accepts; with <b>realistic sensors</b>, a program sees only "
+                   "through the robot&rsquo;s cameras and onboard sensors, slightly delayed, and never the simulator&rsquo;s "
+                   "ground-truth state; and under <b>real sport rules</b>, each sport follows its official "
                    "rule book, adapted to the robots where needed.")
         else:
             txt = " ".join(E(t) for _, t in pts_)
@@ -618,8 +619,8 @@ def feas_block() -> str:
     return tab + line + fold
 
 
-SEES_LINE = ("A program gets what a robot&rsquo;s own computer would get: camera images that arrive a little late and the "
-             "robot&rsquo;s own readings, never the true state of ball or opponents.")
+SEES_LINE = ("A program sees only through the robot&rsquo;s cameras and onboard sensors, slightly delayed: its camera "
+             "images and its own readings. It never gets the simulator&rsquo;s ground-truth state of ball or opponents.")
 
 
 def compute_block(site: Site) -> str:
