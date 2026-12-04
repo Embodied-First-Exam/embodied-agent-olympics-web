@@ -68,8 +68,7 @@
     "paper": null
   },
   "news": [
-    {"date": "2026-12-04", "short": "Open ranking starts with Wheeled Soccer: two boards, open to any model", "text": "Open ranking starts with Wheeled Soccer: two boards, open to any model", "body": "The same two formats, Episodic Learning and Continual Learning, open to any model at any time. Wheeled Soccer opens first; more sports and models will follow.", "href": "leaderboard/#open"},
-    {"date": "2026-11-19", "short": "Blog: Season 1 findings", "text": "Embodied Olympics: Can Agentic Robots Continually Improve Through Competition?", "href": "https://www.embodied-first-exam.ai/blogs/embodied-olympics/"}
+    {"date": "2026-12-04", "short": "Open ranking starts with Wheeled Soccer: two boards, open to any model", "text": "Open ranking starts with Wheeled Soccer: two boards, open to any model", "body": "The same two formats, Episodic Learning and Continual Learning, open to any model at any time. Wheeled Soccer opens first; more sports and models will follow.", "href": "leaderboard/#open"}
   ],
   "repo_ref": "v1.0.1",
   "_repo_ref_note": "the git ref of repository file links (src/entryfig4.repo_file): links.code + /blob/<repo_ref>/<path>; shown only when code is not in links_pending",
