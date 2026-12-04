@@ -216,8 +216,8 @@
      ],
      "say_text": "Claude Fable 5.2 leads Episodic Learning with 12 of 16 gold medals; GPT-6 Astra leads Continual Learning.",
      "fig": "paper:F2g_wide",
-     "alt": "The paper's overall figure: medals per sport for each agent in both formats, and Bradley–Terry strength with 95 % intervals from official matches and from match replays.",
-     "line": "a: each agent's medals, sport by sport. b: strength on an Elo scale; dots from official matches, ticks from replays of the same programs.",
+     "alt": "The paper's overall figure: medals per sport for each agent in both formats, and Bradley–Terry strength with 95 % intervals from official matches and from Checkpoint Evaluation replays.",
+     "line": "a: each agent's medals, sport by sport. b: strength on an Elo scale; dots from official matches, ticks from Checkpoint Evaluation, replays of the same programs.",
      "more": [["overall", 1], ["overall", 0]],
      "native": "overall",
      "sub": "Overall"
