@@ -64,7 +64,7 @@
   "_replay_note": "Match videos for the sport pages' in-page player. null = not hosted yet (pages show 'at release'). Hosted on the public HF dataset embodied-olympics/release1-replays (replays/<key>/<FIXTURE>.mp4 + .jpg, highlights/<key>/<FIXTURE>.mp4 + .jpg + .events.json); a re-render is uploaded to the same paths, so this needs no change. A base may use {path} (file path in the media repo, e.g. matches/tennis_g1/<board>/<fixture>/replay.mp4), {key} (sport key) and {fixture}; the preview build sets EO_REPLAY_BASE / EO_HIGHLIGHT_BASE.",
   "links": {
     "docs": null,
-    "code": "https://github.com/CHIGUI0/embodied-olympics",
+    "code": "https://github.com/mll-lab-nu/embodied-olympics",
     "paper": null
   },
   "news": [
@@ -330,7 +330,7 @@
     {"id": "sprint_r1107", "in": 7, "out": 15.5, "speed": [[13.5, 15.53, "0.5×"]], "speed_src": "render plan mediaunify/drafts/sprint_r1107/plan.json", "speed_conf": "high"},
     {"id": "hurdles_r1107", "in": 0, "out": 7.7, "speed": [[7.7, 10.6, "0.5×"]], "speed_src": "render plan mediaunify/drafts/hurdles_r1107/plan.json", "speed_conf": "high"}
   ],
-  "hero_buttons": {"paper": {"href": null, "_note": "arXiv URL next week; until then the hosted PDF"}, "code": {"href": "https://github.com/CHIGUI0/embodied-olympics", "_note": "public repo, not public yet"}},
+  "hero_buttons": {"paper": {"href": null, "_note": "arXiv URL next week; until then the hosted PDF"}, "code": {"href": "https://github.com/mll-lab-nu/embodied-olympics", "_note": "public repo, not public yet"}},
   "sport_wall_copy": [
     {"h": "18 sports. One benchmark.", "p": "Solo, duel, team and race, played in real time by robot athletes that AI agents build."},
     {"h": "Every sport, in motion.", "p": "Humanoids, wheeled robots, cars and drones in 18 sports of real-time physical competition."},

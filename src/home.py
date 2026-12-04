@@ -223,7 +223,7 @@ GLANCE_IC_ALT = {  # alternatives shown on the preview's /fact-icons/ page
 # the five items (Chi 12-03: the four real/realistic items, then Low-level control; tiles show icon + label only, the line is the link's title): the same lines as the Platform page's Part 1 key points, each linked to its sub-section
 GLANCE = [("time", "Real time", "The world runs on the wall clock and never waits."),
           ("limits", "Realistic robot limits", "Bodies keep the published limits of the real hardware: torque, speed and actuation delay."),
-          ("sees", "Realistic sensors", "What a robot's own computer would get, a little late."),
+          ("sees", "Realistic sensors", "Programs see only through the robot's cameras and onboard sensors, slightly delayed. No ground-truth state."),
           ("rules", "Real sport rules", "Each sport follows its official rule book, adapted to the robots where needed."),
           ("control", "Low-level control", "Programs send the real robot's own low-level commands; no walking or balance controller is supplied.")]
 

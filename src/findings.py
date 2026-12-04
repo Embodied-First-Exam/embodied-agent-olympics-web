@@ -189,7 +189,7 @@ def findings_page(site: Site):
                 subs.append((sid_, b["sub"]))
             intro = f'<p class="fd-intro">{E(b["intro"])}</p>' if b.get("intro") else ""
             body += (f'<div class="fd-blk{" fd-blk--sub" if head else ""}">{head}{intro}<p class="fd-say">{E(b.get("say_text") or f0["claim"])}</p>{fig}'
-                     f'<p class="fd-line">{E(b["line"])}</p>'
+                     f'<p class="fd-line">{E(b["line"])}</p>{findfold.AFTER[sid_]() if sid_ in findfold.AFTER else ""}'
                      f'<details class="fd-more"><summary>More on this</summary>{findfold.FOLDS.get(sid_, "")}<ul class="fd-list2">{more}</ul>{about}</details></div>')
         nav.append((p["id"], p["n"], p["title"], subs))
         out.append(f'<section class="fd-sec" id="{E(p["id"])}" data-fd-sec>'
@@ -230,7 +230,11 @@ SHORT = [("overall", "Overall", "overall", ("capability", 0)),
          ("engineering", "Engineering", "what-agents-build", ("engineering-part", 0)),
          ("self-improving", "Self-improvement", "across-matches", ("adaptive-part", 0)),
          ("co-adaptation", "Co-adaptation", "co-adaptation", ("adaptive-part", 1)),
-         ("self-assessment", "Self-assessment", "update-loop", ("adaptive-part", 2))]
+         ("self-assessment", "Self-assessment", "update-loop", ("adaptive-part", 2)),
+         ("csi", "Competitive Self-Improvement score", "csi", ("adaptive-part", 1))]
+# a short address whose description is not the part's takeaway (Chi 12-04)
+SHORT_DESC = {"csi": "Competitive Self-Improvement score (CSI), per own update in goal share: GPT-6.2 Astra 0.12 [0.08, 0.15], "
+                     "Claude Fable 5.2 0.09 [0.07, 0.13], Gemini 4 Carbon 0.07 [0.03, 0.12]."}
 
 
 def short_pages(site: Site) -> list:
@@ -243,7 +247,7 @@ def short_pages(site: Site) -> list:
     out = []
     for slug, label, anchor, (pid, k) in SHORT:
         t = parts[pid]["takeaways"][k]
-        desc = f'{wording(d, t["head"])} {t["line"]}'
+        desc = SHORT_DESC.get(slug) or f'{wording(d, t["head"])} {t["line"]}'
         title = f"Findings: {label} · {name}"
         to = site.url("findings/") + "#" + anchor
         img = og_image(site)
