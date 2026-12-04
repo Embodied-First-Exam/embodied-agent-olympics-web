@@ -281,6 +281,19 @@ def lazy_media(html_s: str) -> str:
 OG_IMAGE = "assets/media/eo/img/poster/soccer_ssl_r1107.jpg"  # an existing 1280x720 still (Wheeled Soccer, 11 v 11)
 
 
+def origin() -> str:
+    """"https://<custom domain>" from the repository's CNAME (empty without one): the site's absolute address."""
+    f = ROOT / "CNAME"
+    host = f.read_text(encoding="utf-8").strip() if f.is_file() else ""
+    return f"https://{host}" if host else ""
+
+
+def abs_url(path: str) -> str:
+    """The production address of a site path (canonical links, og:url, sitemap): origin + "/" + path, base path ignored."""
+    o = origin()
+    return (o + "/" + path.lstrip("/")) if o else ""
+
+
 def og_image(site: Site) -> str:
     """Absolute URL of the share image: the custom domain (CNAME) + the page's base path."""
     f = ROOT / "CNAME"

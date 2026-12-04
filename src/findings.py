@@ -241,8 +241,7 @@ def short_pages(site: Site) -> list:
     from layout import og_image  # noqa: PLC0415
     d = load()
     parts = {p["id"]: p for p in d.get("parts") or []}
-    cn = ROOT / "CNAME"   # "https://<custom domain>" (empty without a CNAME), as layout.og_image
-    host = f"https://{cn.read_text(encoding='utf-8').strip()}" if cn.is_file() and cn.read_text(encoding="utf-8").strip() else ""
+    from layout import abs_url  # noqa: PLC0415
     name = site.cfg["name"]
     out = []
     for slug, label, anchor, (pid, k) in SHORT:
@@ -254,9 +253,9 @@ def short_pages(site: Site) -> list:
         html = (f'<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
                 f'<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>{E(title)}</title>\n'
                 f'<meta name="description" content="{E(desc)}">\n<meta name="robots" content="noindex">\n'
-                f'<link rel="canonical" href="{E(host + site.url("findings/"))}">\n'
+                f'<link rel="canonical" href="{E(abs_url("findings/"))}">\n'
                 f'<meta property="og:title" content="{E(title)}">\n<meta property="og:description" content="{E(desc)}">\n'
-                f'<meta property="og:type" content="website">\n<meta property="og:url" content="{E(host + site.url("findings/" + slug + "/"))}">\n'
+                f'<meta property="og:type" content="website">\n<meta property="og:url" content="{E(abs_url("findings/" + slug + "/"))}">\n'
                 f'<meta property="og:image" content="{E(img)}">\n<meta name="twitter:card" content="summary_large_image">\n'
                 f'<meta name="twitter:title" content="{E(title)}">\n<meta name="twitter:description" content="{E(desc)}">\n'
                 f'<meta name="twitter:image" content="{E(img)}">\n'
