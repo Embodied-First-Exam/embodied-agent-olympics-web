@@ -90,38 +90,38 @@
    "findings": [
     {
      "claim": "The first program largely decides the match.",
-     "support": "Almost every agent delivers a working system, yet quality varies widely: Initial programs win over half the points against fixed opponents for Fable 5.2 and under a tenth for Kimi, DeepSeek and GLM. In decisive Episodic matches where Initial levels differ, the side with the stronger Initial program wins 89 of 98, and Final programs improve little over Initial ones.",
-     "source": "4.2 at 0b0698b (sec/5_6_engineering.tex)"
+     "support": "Initial programs, fielded at the start of the first game, win over half the points against fixed opponents for Fable 5.2 and under a tenth for Kimi, DeepSeek and GLM. In decisive Episodic matches where Initial levels differ, the side with the stronger Initial program wins 89 of 98, and Final programs improve little over Initial ones.",
+     "source": "4.2 at f41ee56 (sec/5_6_engineering.tex; text unchanged since 0b0698b)"
     },
     {
      "claim": "Code as policy is far more common than agent as policy.",
-     "support": "Programs issue all but two of the 22.6 million real-time commands. Agents use learning mainly for locomotion: in the 57 records we read, they learn locomotion in 23, a ball or task skill in one, and decisions in none.",
-     "source": "4.2 at 0b0698b (sec/5_6_engineering.tex)"
+     "support": "Programs issue all but two of the 22.6 million real-time commands. They are small classical controllers of a few hundred lines that track objects, predict flight from physics, and make decisions with rules or a state machine. Agents use learning mainly for locomotion: in the 57 records we read, they learn locomotion in 23, a ball or task skill in one, and decisions in none.",
+     "source": "4.2 at f41ee56 (sec/5_6_engineering.tex; text unchanged since 0b0698b)"
     },
     {
      "claim": "Agents pick methods that fit the embodiment, yet no choice shows a link to level.",
-     "support": "In walking and running sports, agents train a policy in 168 of 173 seat-matches with a GPU, compared with about one in five in net sports, where they compute the arm stroke with inverse kinematics.",
-     "source": "4.2 at 0b0698b (sec/5_6_engineering.tex)"
+     "support": "In walking and running sports, agents train a policy in 168 of 173 seat-matches with a GPU, compared with about one in five in net sports, where they compute the arm stroke with inverse kinematics and search its parameters while holding the legs still. They usually choose between candidate methods by a measured result, such as the fall counts of two walking policies. Within the same agent and sport, the Final level is 1.1 points lower when the agent trains than when it does not (95% interval −7.8 to +4.1), and no other choice we measured shows a detectable link to level; the interval is wide, so a moderate effect in either direction remains possible.",
+     "source": "4.2 at f41ee56 (sec/5_6_engineering.tex; text unchanged since 0b0698b)"
     },
     {
      "claim": "Agents set up training themselves, but trained skills often fail in matches.",
-     "support": "In about half of the seat-matches with a GPU, the fielded program loads a policy the agent trained. Of the 46 fielded policies we read, only 15 work fully.",
-     "source": "4.2 at 0b0698b (sec/5_6_engineering.tex)"
+     "support": "In about half of the seat-matches with a GPU, the fielded program loads a policy the agent trained. Agents write the reward, add random disturbances, and run thousands of parallel environments on the GPU copy of the robot themselves. Yet of the 46 fielded policies we read, only 15 work fully: most others are walking policies that fall when the robot waits, turns, or is pushed, and few get-up policies get the robot back up even in the agent's own tests. Agents notice this gap: \"The GPU twin's contact solver is materially more forgiving than the real sim, so policies trained there were brittle\" (GLM, humanoid soccer).",
+     "source": "4.2 at f41ee56 (sec/5_6_engineering.tex; text unchanged since 0b0698b)"
     },
     {
      "claim": "Agents test their first program, but rarely the changes they make during a match.",
-     "support": "Agents write their own benchmark scripts and practice in 402 of 478 seat-matches. They rehearse about two in five Initial versions, compared with only 119 of 1,631 versions deployed during play.",
-     "source": "4.2 at 0b0698b (sec/5_6_engineering.tex)"
+     "support": "Agents write their own benchmark scripts and practice in 402 of 478 seat-matches, most often against the practice player. They rehearse about two in five Initial versions, compared with only 119 of 1,631 versions deployed during play, mostly patches written in a review window and deployed within seconds. In 36 of the 57 records we read, the last version commanding the robots was deployed without running the change. These counts are lower bounds: the practice journal misses tests stepped in the local simulator.",
+     "source": "4.2 at f41ee56 (sec/5_6_engineering.tex; text unchanged since 0b0698b)"
     },
     {
      "claim": "Programs are designed for real time, but many cannot keep up.",
-     "support": "In about half of the records we read, the agent notices its program falling behind. In wheeled soccer, the median program sends commands on 74% of control steps.",
-     "source": "4.2 at 0b0698b (sec/5_6_engineering.tex)"
+     "support": "Agents often run perception and control in concurrent loops and set a control rate. In about half of the records we read, the agent notices its program falling behind. In wheeled soccer, where one command per control step drives the whole team, the median program sends commands on 74% of control steps.",
+     "source": "4.2 at f41ee56 (sec/5_6_engineering.tex; text unchanged since 0b0698b)"
     },
     {
      "claim": "In four audited matches, failures happen where components meet.",
-     "support": "Four Episodic seat-matches, one for each pattern above and chosen before the audit, were audited end to end.",
-     "source": "4.2 at 0b0698b (sec/5_6_engineering.tex)"
+     "support": "We audited four Episodic seat-matches end to end, one for each pattern above, chosen before the audit. GPT-6 Astra trained walking and getting up; its robots got up after 35 of 36 falls, and it won. GLM fine-tuned its walking policy ten times on CPU copies running the training kit's MuJoCo version instead of the match version, and none of these policies reached the field. Fable 5.2 won 10:0 with a hand-written program that sent commands on only 62% of control steps, though the agent believed it ran at about 100 Hz. DeepSeek deployed versions it had never run in practice; one crashed, and its team stood still for most of the match. The four cases illustrate the patterns above and do not measure how common they are.",
+     "source": "4.2 at f41ee56 (sec/5_6_engineering.tex; text unchanged since 0b0698b)"
     }
    ],
    "card": {
@@ -299,6 +299,7 @@
    "blocks": [
     {
      "sub": "What agents build",
+     "say_text": "Almost every agent delivers a working system, yet quality varies widely.",
      "say": [
       "engineering",
       0
@@ -307,7 +308,7 @@
      "maxw": 460,
      "native": "engineering",
      "alt": "Panel a of the paper's engineering figure: each agent's final level against the cost of one seat-match.",
-     "line": "Final level (share of points against fixed opponents) against the cost of one Episodic seat-match, per agent.",
+     "line": "Final level per agent (share of points won against fixed opponents in seven real-time duel and team sports) against the median cost of one Episodic seat-match.",
      "more": [
       [
        "engineering",
@@ -321,6 +322,7 @@
     },
     {
      "sub": "Trained skills",
+     "say_text": "Agents train policies mainly for locomotion and write the rest by hand, and trained skills often fail in matches.",
      "say": [
       "engineering",
       3
@@ -358,7 +360,7 @@
      "fig": "paper:F_eng_dev_bc",
      "maxw": 820,
      "alt": "Panels b and c of the paper's development figure: what agents practise against, and the share of versions rehearsed before they play.",
-     "line": "b: what agents practise against. c: versions rehearsed before they play: most Initial versions, few of the later ones.",
+     "line": "b: what agents practise against. c: share of versions rehearsed before deployment: about two in five Initial versions, far fewer of those deployed during play.",
      "more": [
       [
        "engineering",

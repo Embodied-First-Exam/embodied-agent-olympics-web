@@ -3801,7 +3801,7 @@
   "details": [
    "Cameras: two fixed cameras of the player's own, one behind and above its baseline looking down the court, one beside the court looking across at the net. Each image is 2 rows × 4 columns of 640 × 480 frames, 40 ms apart, each stamped with its step; it arrives 60 ms after it was taken.",
    "Not given: where the ball is or how fast it moves. The ball is drawn at its true size, and the program finds it in the frames.",
-   "Own robot: all 29 joint angles, speeds and torques (with real sensor noise), the targets and gains in use, the pelvis IMU, the pelvis position, speed and heading from the venue's motion capture, and the racket's position and face direction.",
+   "Own robot: all 29 joint angles, speeds and torques (with realistic sensor noise), the targets and gains in use, the pelvis IMU, the pelvis position, speed and heading from the venue's motion capture, and the racket's position and face direction.",
    "Referee: point and score, whose serve, the serve's phase and deadline, whether the ball is in play and coming to it, and the last points with how each was won.",
    "Hearing: the hits, bounces (on which side) and net touches since the ball was last played, with their times.",
    "Command: targets for all 29 joints (or the 17 of waist and arms), one row or up to 300 rows, one per 10 ms step; optional stiffness and damping per joint and velocity targets. Targets are clipped to the joint ranges and speed limits; the joint controller runs 1000 times a second through the motors' torque–speed curves.",

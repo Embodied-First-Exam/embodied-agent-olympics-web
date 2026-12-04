@@ -119,7 +119,7 @@ def sports_index(site: Site):
         ss = [site.sport_by_id[r[1]] for r in sportsoverview.ROWS if r[0] == key and r[1] in site.sport_by_id]  # the paper's order, as the Overview
         groups.append(f'<section class="vg" id="{key.lower()}"><h2 class="h3">{home.fmt_mark(key.lower(), "fm vg-fm")}{E(key)} <small>{len(ss)}</small></h2><p class="vg-l">{E(line)}</p><div class="vgrid">'
                       + "".join(_vcard(site, s, PLATFORM[s["id"]]) for s in ss) + "</div></section>")
-    body = phead(f"{len(site.sports)} sports", "Real time · Real robot limits · Real sensors · Real rules · Low-level control")
+    body = phead(f"{len(site.sports)} sports", "Real time · Realistic robot limits · Realistic sensors · Real sport rules · Low-level control")
     body += f'<section class="band so-band"><div class="wrap">{sportsoverview.table(site)}</div></section>'
     body += f'<section class="band" style="padding-top:0"><div class="wrap">{"".join(groups)}</div></section>'
     return "sports/", page(site, path="sports/", title="Sports", body=body)
