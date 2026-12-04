@@ -127,6 +127,27 @@
 .clx .op-wdl{font-size:13px;color:var(--fg-3);font-variant-numeric:tabular-nums;white-space:nowrap;width:64px}
 /* open boards in the Strength component: room for a two-digit rank at phone width */
 @media (max-width:900px){.sdb.op-sdb .mdb-row{grid-template-columns:38px minmax(0,1fr) minmax(0,.9fr) 62px}}
+/* phones (Chi 12-04): each open-board row as a compact card of two lines: rank, logo, name and rating on one line; the
+   strength axis across the full row under it, with room between the official dot and the Checkpoint Evaluation tick */
+@media (max-width:600px){
+  .sdb.op-sdb .mdb-row{grid-template-columns:28px minmax(0,1fr) auto!important;grid-template-rows:auto auto;row-gap:0;padding-top:10px;padding-bottom:6px}
+  .sdb.op-sdb .mdb-row>.mdb-rank{grid-column:1!important;grid-row:1;padding-left:0;font-size:17px}
+  .sdb.op-sdb .mdb-row>.mdb-who{grid-column:2!important;grid-row:1;min-width:0;gap:10px;padding-right:8px}
+  .sdb.op-sdb .mdb-who strong,.sdb.op-sdb .mdb-row.is-1 .mdb-who strong{font-size:16.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sdb.op-sdb .mdb-who .mlogo,.sdb.op-sdb .mdb-row.is-1 .mdb-who .mlogo{width:22px;height:22px}
+  .sdb.op-sdb .mdb-row>.sdb-elo{grid-column:3!important;grid-row:1;font-size:20px;padding-right:2px;text-align:right}
+  .sdb.op-sdb .mdb-row>.sdb-ci,.sdb.op-sdb .sdb-head>span:nth-child(5){display:none!important}
+  .sdb.op-sdb .mdb-row>.sdb-chart{grid-column:1 / -1!important;grid-row:2;padding:2px 2px 0 28px}
+  .sdb.op-sdb .sdb-bar{height:36px}
+  .sdb.op-sdb .sdb-head{padding-top:4px;padding-bottom:2px}
+  .sdb.op-sdb .sdb-head>span:nth-child(1){grid-column:1!important;grid-row:1}
+  .sdb.op-sdb .sdb-head>span:nth-child(2){grid-column:2!important;grid-row:1}
+  .sdb.op-sdb .sdb-head>span:nth-child(3){grid-column:1 / -1!important;grid-row:2;padding:4px 2px 0 28px}
+  .sdb.op-sdb .sdb-head>span:nth-child(4){grid-column:3!important;grid-row:1}
+  .sdb.op-sdb .of-ax span{font-size:12px}}
+/* phones: the fold's bar tables keep each agent's name on one line */
+@media (max-width:600px){.clx .clb-t .clb-who strong{white-space:nowrap;font-size:14px}.clx .clb-t .clb-who small{white-space:nowrap}
+  .clx .clb-t td,.clx .clb-t th{padding-left:4px;padding-right:4px}}
 /* the entry diagram, visible on the Open ranking tab (12-03) */
 .clx .op-entry{margin:4px 0 clamp(26px,3vw,40px)}
 .clx .op-entry .el-fig{margin-top:0}
@@ -459,3 +480,9 @@
 .op-meta{margin:-2px 0 12px;font-size:14.5px;color:var(--fg-2)}
 .clx .cl-board.op-first{margin-top:clamp(36px,4.5vw,56px)}
 .op-proto{margin-bottom:0}
+
+/* Checkpoint Evaluation on the open boards (Chi 12-04): ticks only; the provisional marker beside the meta line */
+.op-prov{display:inline-block;margin-left:10px;padding:1px 8px;border:1px solid var(--accent);border-radius:999px;font-size:12.5px;color:var(--accent-ink, var(--accent));white-space:nowrap}
+@media (max-width:900px){.op-prov{margin:6px 0 0;display:table}}
+/* phones: the entry diagram's return bracket stays inside the page (it stuck out 12 px at 390) */
+@media (max-width:700px){.e4s{padding-right:34px}.e4s-ret{right:2px}}

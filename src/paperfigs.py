@@ -244,7 +244,7 @@ def strength(site: Site, mode: str) -> str:
                      f'<line x1="{sx(o["elo"]):.1f}" x2="{sx(o["elo"]):.1f}" y1="15" y2="15" class="of-dot"/>')
         bar = f'<svg class="of-bar sdb-bar{" sdb-bar--both" if both else ""}" viewBox="0 0 {W} 30" preserveAspectRatio="none" aria-hidden="true">{grid}{marks}</svg>'
         ci = f'{rnd(o["elo_ci"][0])}–{rnd(o["elo_ci"][1])}'
-        lab = f'official 95 % interval {ci}; replay {rnd(r["elo"])}' + (f', 95 % interval {rnd(r["elo_ci"][0])}–{rnd(r["elo_ci"][1])}' if both else "")
+        lab = f'official 95 % interval {ci}; Checkpoint Evaluation {rnd(r["elo"])}' + (f', 95 % interval {rnd(r["elo_ci"][0])}–{rnd(r["elo_ci"][1])}' if both else "")
         rows.append(f'<div class="mdb-row sdb-row{" is-1" if i == 0 else ""}" role="row">'
                     f'<span class="mdb-rank" role="cell">{i + 1}</span><span class="mdb-who" role="rowheader">{who}</span>'
                     f'<span class="sdb-chart" role="cell" aria-label="{lab}">{bar}</span>'
@@ -255,14 +255,14 @@ def strength(site: Site, mode: str) -> str:
     cov = replay_coverage(mode)
     games = f' on {cov["replay_games"]:,} replay games' if cov.get("replay_games") else ""
     if both:
-        key = ('<i class="of-key-dot"></i>official <i class="of-key-ci"></i>95 % <i class="of-key-tick"></i>replay '
+        key = ('<i class="of-key-dot"></i>official <i class="of-key-ci"></i>95 % <i class="of-key-tick"></i>Checkpoint Evaluation '
                '<i class="of-key-rci"></i>95 %')
-        rep_s = (f'Tick and thin line: the same fit{games}, with its 95 % interval; the two Final programs of each match play '
-                 'it again on new seeds, without model access (Checkpoint Evaluation).')
+        rep_s = (f'Tick and thin line: Checkpoint Evaluation, the same fit{games}, with its 95 % interval; the two Final programs '
+                 'of each match play it again on new seeds, without model access.')
     else:
-        key = '<i class="of-key-dot"></i>official <i class="of-key-ci"></i>95 % interval <i class="of-key-tick"></i>replay'
-        rep_s = (f'Replay tick: the same fit{games}, when the two Final programs of each match play it again on new seeds, '
-                 'without model access (Checkpoint Evaluation).')
+        key = '<i class="of-key-dot"></i>official <i class="of-key-ci"></i>95 % interval <i class="of-key-tick"></i>Checkpoint Evaluation'
+        rep_s = (f'Tick: Checkpoint Evaluation, the same fit{games}, when the two Final programs of each match play it again '
+                 'on new seeds, without model access.')
     return (f'<div class="mdb sdb" role="table" aria-label="Strength: Bradley–Terry Elo">{head}{"".join(rows)}</div>'
             f'<p class="of-k sdb-k"><span class="of-key">{key}</span>'
             f'Bradley–Terry strength on an Elo scale (1000 = average entrant), fitted on the {st["official_matches"]} official duel and team '
