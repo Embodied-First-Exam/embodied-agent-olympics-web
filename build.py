@@ -99,6 +99,9 @@ def build(base: str | None = None) -> int:
     out += [pages.sport_page(site, i) for i in range(len(site.sports))]
     out += [findings.findings_page(site), home.news_page(site)]
     out += findings.short_pages(site)   # /findings/<section>/ -> /findings/#<anchor> (Chi 12-04)
+    import paperpage  # noqa: PLC0415
+    if paperpage.on(site):   # /paper/: the hosted paper (Chi 12-04)
+        out.append(paperpage.paper_page(site))
     import paperfig  # noqa: PLC0415
     hw = paperfig.how_page(site)  # the paper's Figure 3 on its own page (site.json paper_fig3 = t*-p2)
     if hw:

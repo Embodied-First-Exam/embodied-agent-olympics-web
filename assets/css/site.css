@@ -1467,3 +1467,32 @@ a.fm-key{color:inherit;text-decoration:none}a.fm-key:hover,a.fm-key:focus-visibl
 @media (max-width:1099px){.team-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:40px 20px}.team-grid img,.team-grid .tm-ph{width:116px;height:116px}}
 @media (max-width:600px){.team-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 12px}.team-grid img,.team-grid .tm-ph{width:88px;height:88px}
   .team-grid .tm-ph{font-size:22px}.team-grid b{margin-top:10px;font-size:14px}.team-grid .tmc>span{font-size:13px}.team-legend{margin-top:30px;font-size:13px}}
+
+/* /paper/: the hosted paper (Chi 12-04) */
+.pp-head .kicker{margin-bottom:14px}
+.pp-title{font-size:clamp(30px,4.2vw,56px);line-height:1.06;font-weight:650;letter-spacing:-.025em;max-width:1000px;margin:0 0 18px}
+.pp-authors{font-size:17px;line-height:1.6;color:var(--fg);max-width:980px;margin:0 0 6px}
+.pp-authors sup,.pp-affil sup,.pp-marks sup{font-size:.7em;color:var(--accent-ink, var(--accent));margin-left:1px}
+.pp-au{white-space:nowrap}
+.pp-affil{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;color:var(--fg-2);margin:0 0 4px}
+.pp-marks{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--fg-3);margin:0 0 24px}
+.pp-btns{display:flex;flex-wrap:wrap;gap:10px}
+.pp-b{border:1px solid color-mix(in srgb,var(--fg) 22%,transparent);color:var(--fg);background:transparent;text-decoration:none;cursor:pointer}
+.pp-b:hover{border-color:var(--fg)}
+.pp-b--pri{background:var(--fg);color:var(--bg);border-color:var(--fg)}.pp-b--pri:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.pp-band{padding-top:clamp(28px,4vw,48px)}
+.pp-h{font-size:22px;font-weight:650;margin:0 0 12px}
+.pp-abs{font-size:17px;line-height:1.65;color:var(--fg-2);max-width:900px;margin:0 0 36px}
+.pp-viewer{margin:0 0 44px}
+.pp-obj{display:block;width:100%;height:90vh;border:1px solid var(--hair);border-radius:12px;background:#fff}
+.pp-fallback{padding:24px;color:var(--fg-2)}
+.pp-p1{display:none}
+.pp-bib{position:relative;max-width:900px}
+.pp-bib pre{margin:0;padding:18px 20px;padding-right:96px;border:1px solid var(--hair);border-radius:12px;background:var(--bg-2);
+  font:500 13.5px/1.55 var(--f-mono);color:var(--fg);white-space:pre-wrap;word-break:break-word}
+.pp-copy{position:absolute;top:10px;right:10px;height:36px;padding:0 16px;font-size:13.5px}
+@media (max-width:760px){.pp-obj{display:none}
+  .pp-p1{display:block;position:relative;text-decoration:none}
+  .pp-p1 img{display:block;width:100%;height:auto;border:1px solid var(--hair);border-radius:10px;background:#fff}
+  .pp-p1 .pp-b{position:absolute;left:50%;bottom:18px;transform:translateX(-50%)}
+  .pp-authors{font-size:15.5px}.pp-abs{font-size:16px}.pp-bib pre{font-size:12px;padding-right:20px;padding-top:54px}}
