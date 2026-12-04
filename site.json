@@ -290,6 +290,8 @@
   "sport_fold": "a",
   "so_cpu_mark": "",
   "home_team": true,
+  "paper_page": true,
+  "_paper_page_note": "/paper/: the hosted paper (assets/paper/embodied-olympics.pdf; Chi 12-04). The hero and footer Paper links go there until hero_buttons.paper.href names a public archive page.",
   "_home_team_note": "Home page: the Our Team section before the footer (data/team.json; Chi 12-04).",
   "platform_feasibility_title": "Feasibility",
   "_platform_feasibility_note": "Platform Part 1 closing block (Chi 12-03): its heading and sidebar entry, \"Feasibility\" or e.g. \"Scaled so the robot can play\".",

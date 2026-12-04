@@ -62,9 +62,11 @@ def buttons(site: Site, with_film: bool) -> str:
     """Four one-word buttons of one style (Chi 12-03): Leaderboard, Paper, Code, Film."""
     b = site.cfg.get("hero_buttons") or {}
     out = f'<a class="btn h3-b" href="{site.url("leaderboard/")}">Leaderboard</a>'
+    import paperpage  # noqa: PLC0415  (Paper: the hosted paper page until a public archive link is set; Chi 12-04)
     for key, label in (("paper", "Paper"), ("code", "Code")):
-        href = (b.get(key) or {}).get("href") or "#"
-        out += f'<a class="btn h3-b" href="{E(href)}" data-placeholder="{E(key)}">{label}</a>'
+        href = (paperpage.href(site) if key == "paper" else None) or (b.get(key) or {}).get("href") or "#"
+        ph = "" if href != "#" else f' data-placeholder="{E(key)}"'
+        out += f'<a class="btn h3-b" href="{E(href)}"{ph}>{label}</a>'
     if with_film:
         ln = (site.cfg.get("film") or {}).get("length") or ""   # Chi 12-03: a play mark and the film's length
         out += ('<button type="button" class="btn h3-b h3-b--film" data-film-open>'

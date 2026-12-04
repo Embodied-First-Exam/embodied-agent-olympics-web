@@ -309,7 +309,11 @@ def model_vars(site: Site) -> str:
 def footer(site: Site) -> str:
     cfg = site.cfg
     explore = "".join(f'<li><a href="{site.url(p)}">{E(l)}</a></li>' for p, l in NAV + ([("platform/", "Platform")] if _platform_nav(cfg) else []) + [("watch/", "Watch")])
-    res = "".join(f"<li>{x}</li>" for k, l in [("docs", "Docs"), ("code", "Code"), ("paper", "Paper")] if (x := site.ext_link(k, l)))
+    import paperpage  # noqa: PLC0415  (the hosted paper, Chi 12-04)
+    pp = paperpage.href(site)
+    res = ((f'<li><a href="{E(pp)}">Paper</a></li>' if pp else "")
+           + "".join(f"<li>{x}</li>" for k, l in [("docs", "Docs"), ("code", "Code"), ("paper", "Paper")]
+                     if not (k == "paper" and pp) and (x := site.ext_link(k, l))))
     return f"""
 <footer class="foot">
   <div class="wrap">
