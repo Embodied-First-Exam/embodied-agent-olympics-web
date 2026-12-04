@@ -33,13 +33,17 @@ ROWS = [
     # release's persistent task (sports/racing_full/sport.toml:11, 137, 178; data/sport_pages/racing.json championship)
 ]
 EVENTS = ("Solo", "Duel", "Team", "Race")
-# GPU column (Chi 12-03): an accent dot where the seat has a GPU, a muted ring where it is CPU only (unlike the black and
-# grey format balls of the group rows)
-GPU_MARK = '<svg class="so-g so-g--y" viewBox="0 0 12 12" role="img" aria-label="GPU"><circle cx="6" cy="6" r="4.6"/></svg>'
-CPU_MARK = '<svg class="so-g so-g--n" viewBox="0 0 12 12" role="img" aria-label="CPU only"><circle cx="6" cy="6" r="4"/></svg>'
+# GPU column (Chi 12-03 evening): a check mark in the table's text colour where the seat has a GPU (inline SVG, so no
+# font turns it into an emoji); CPU-only sports get an empty cell or a very faint dash (site.json so_cpu_mark: "" | "dash")
+GPU_MARK = ('<svg class="so-g so-g--y" viewBox="0 0 12 12" role="img" aria-label="GPU">'
+            '<path d="M2.4 6.4 4.9 8.9 9.8 3.3"/></svg>')
+DASH_MARK = '<svg class="so-g so-g--n" viewBox="0 0 12 12" role="img" aria-label="CPU only"><path d="M3.6 6h4.8"/></svg>'
+EMPTY_MARK = '<span class="so-cpu">CPU only</span>'   # read by screen readers only
 
 
 def table(site: Site) -> str:
+    dash = str(site.cfg.get("so_cpu_mark") or "").strip().lower() == "dash"
+    CPU_MARK = DASH_MARK if dash else EMPTY_MARK
     import home  # noqa: PLC0415  (the paper's format marks)
     head = ('<thead><tr><th scope="col" class="so-sp">Sport</th><th scope="col">Robots</th><th scope="col">Demands</th>'
             '<th scope="col" class="so-match">Match</th><th scope="col">Timing</th><th scope="col" class="so-c so-prep">Prep</th>'
@@ -55,12 +59,13 @@ def table(site: Site) -> str:
                 continue
             name = (f'<a href="{site.sport_url(s)}">{icon(sid, "so-ic")}<span>{E(s["name"])}</span></a>')
             body.append(f'<tr><th scope="row" class="so-sp">{name}</th><td>{E(bod)}</td><td>{E(dem)}</td>'
-                        f'<td class="so-match">{E(rule)}</td><td class="so-t{" so-t--turn" if timing != "real time" else ""}">{E(timing)}</td>'
+                        f'<td class="so-match">{E(rule)}</td><td class="so-t">{E(timing)}</td>'
                         f'<td class="so-c so-prep">{E(prep)}</td><td class="so-c">{GPU_MARK if gpu else CPU_MARK}</td></tr>')
     cap = ("G1, T1: Unitree G1 and Booster T1 humanoids; SSL: Small Size League robot; the count is the robots of one player. "
            "Real time: the world advances at 1/1 speed. Prep: preparation time. ")
     cap = E(cap) + (f'<span class="so-key">{GPU_MARK.replace("so-g ", "so-g so-g--i ")} the seat has a GPU</span> '
-                    f'<span class="so-key">{CPU_MARK.replace("so-g ", "so-g so-g--i ")} CPU only</span>')
+                    + (f'<span class="so-key">{DASH_MARK.replace("so-g ", "so-g so-g--i ")} CPU only</span>' if dash
+                       else '<span class="so-key">no mark: CPU only</span>'))
     return (f'<section class="so" id="overview" aria-labelledby="so-h"><h2 class="h3 so-h" id="so-h">Overview</h2>'
             f'<p class="so-hint" aria-hidden="true">Scroll sideways for all columns →</p>'
             f'<div class="so-tw" tabindex="0" role="region" aria-labelledby="so-h"><table class="so-tab">'

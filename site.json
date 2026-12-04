@@ -288,6 +288,8 @@
   },
   "news_layout": "s1",
   "sport_fold": "a",
+  "so_cpu_mark": "",
+  "_so_cpu_mark_note": "Sports overview GPU column (Chi 12-03): a check mark where the seat has a GPU; CPU-only rows: \"\" = empty cell, \"dash\" = a very faint dash.",
   "paper_fig2": "t2-pa",
   "lifecycle": "full",
   "home_layout": "R2",
