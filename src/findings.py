@@ -219,3 +219,46 @@ def side_js() -> str:
           'var s=document.querySelector(".fd-side");if(s&&s.scrollWidth>s.clientWidth){var a=L.filter(function(x){return x.classList.contains("is-on")}).pop();if(a)s.scrollTo({left:a.offsetLeft-16})}}'
           'addEventListener("scroll",on,{passive:true});addEventListener("hashchange",function(){setTimeout(on,60)});on();'
           'addEventListener("load",function(){var t=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1)));if(t)t.scrollIntoView();setTimeout(on,50)})})();</script>')
+
+
+# Short addresses for the Findings sections without "#" (Chi 12-04: X reads "#" in a link as a hashtag). Each is a small
+# page that sends the reader on to the section's anchor; it carries the Findings page's share card with the section's
+# takeaway as its description. (address, label, anchor, (part id, takeaway index))
+SHORT = [("overall", "Overall", "overall", ("capability", 0)),
+         ("physical", "Physical", "physical", ("capability", 1)),
+         ("competitive", "Competitive", "competitive", ("capability", 2)),
+         ("engineering", "Engineering", "what-agents-build", ("engineering-part", 0)),
+         ("self-improving", "Self-improvement", "across-matches", ("adaptive-part", 0)),
+         ("co-adaptation", "Co-adaptation", "co-adaptation", ("adaptive-part", 1)),
+         ("self-assessment", "Self-assessment", "update-loop", ("adaptive-part", 2))]
+
+
+def short_pages(site: Site) -> list:
+    from layout import og_image  # noqa: PLC0415
+    d = load()
+    parts = {p["id"]: p for p in d.get("parts") or []}
+    cn = ROOT / "CNAME"   # "https://<custom domain>" (empty without a CNAME), as layout.og_image
+    host = f"https://{cn.read_text(encoding='utf-8').strip()}" if cn.is_file() and cn.read_text(encoding="utf-8").strip() else ""
+    name = site.cfg["name"]
+    out = []
+    for slug, label, anchor, (pid, k) in SHORT:
+        t = parts[pid]["takeaways"][k]
+        desc = f'{wording(d, t["head"])} {t["line"]}'
+        title = f"Findings: {label} · {name}"
+        to = site.url("findings/") + "#" + anchor
+        img = og_image(site)
+        html = (f'<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+                f'<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>{E(title)}</title>\n'
+                f'<meta name="description" content="{E(desc)}">\n<meta name="robots" content="noindex">\n'
+                f'<link rel="canonical" href="{E(host + site.url("findings/"))}">\n'
+                f'<meta property="og:title" content="{E(title)}">\n<meta property="og:description" content="{E(desc)}">\n'
+                f'<meta property="og:type" content="website">\n<meta property="og:url" content="{E(host + site.url("findings/" + slug + "/"))}">\n'
+                f'<meta property="og:image" content="{E(img)}">\n<meta name="twitter:card" content="summary_large_image">\n'
+                f'<meta name="twitter:title" content="{E(title)}">\n<meta name="twitter:description" content="{E(desc)}">\n'
+                f'<meta name="twitter:image" content="{E(img)}">\n'
+                f'<meta http-equiv="refresh" content="0; url={E(to)}">\n'
+                f'<script>location.replace({json.dumps(to)})</script>\n'
+                f'<style>body{{font:16px/1.5 system-ui,sans-serif;margin:40px 16px;color:#0F141A;background:#F4F6F9}}a{{color:#C8380C}}</style>\n'
+                f'</head>\n<body>\n<p><a href="{E(to)}">{E(label)} · Findings · {E(name)} →</a></p>\n</body>\n</html>\n')
+        out.append((f"findings/{slug}/", html))
+    return out
