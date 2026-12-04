@@ -1,6 +1,6 @@
 # Embodied Olympics — website
 
-The public site of **Embodied Olympics**, published at <https://olympics.embodied-first-exam.ai/>.
+The public site of **Embodied Olympics**, published at <https://embodied-olympics.embodied-first-exam.ai/>.
 
 The repository holds the **source**: page templates, styles, data and media. GitHub Actions builds the static site and
 publishes it to GitHub Pages; the built HTML is never committed.
