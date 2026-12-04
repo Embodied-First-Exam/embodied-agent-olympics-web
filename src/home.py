@@ -220,11 +220,11 @@ GLANCE_IC_ALT = {  # alternatives shown on the preview's /fact-icons/ page
     "sees": '<rect x="3.5" y="7" width="17" height="11" rx="2"/><circle cx="12" cy="12.5" r="3.2"/><path d="M8.5 7l1.4-2.2h4.2L15.5 7"/>',
     "rules": '<rect x="5.5" y="3.5" width="13" height="17" rx="2"/><path d="M9 8.5h6M9 12h6M9 15.5h4"/>',
 }
-# the five items (Chi 12-03: the four reals, then Low-level control; tiles show icon + label only, the line is the link's title): the same lines as the Platform page's Part 1 key points, each linked to its sub-section
+# the five items (Chi 12-03: the four real/realistic items, then Low-level control; tiles show icon + label only, the line is the link's title): the same lines as the Platform page's Part 1 key points, each linked to its sub-section
 GLANCE = [("time", "Real time", "The world runs on the wall clock and never waits."),
-          ("limits", "Real robot limits", "Bodies keep their real hardware limits: torque, speed and actuation delay."),
-          ("sees", "Real sensors", "What a robot's own computer would get, a little late."),
-          ("rules", "Real rules", "Each sport follows its official rule book, adapted to the robots where needed."),
+          ("limits", "Realistic robot limits", "Bodies keep the published limits of the real hardware: torque, speed and actuation delay."),
+          ("sees", "Realistic sensors", "What a robot's own computer would get, a little late."),
+          ("rules", "Real sport rules", "Each sport follows its official rule book, adapted to the robots where needed."),
           ("control", "Low-level control", "Programs send the real robot's own low-level commands; no walking or balance controller is supplied.")]
 
 

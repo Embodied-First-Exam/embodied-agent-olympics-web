@@ -25,7 +25,7 @@ import os
 from layout import E, Site, icon, page
 
 PATH = "platform/"
-ANCHORS = {"time": "realtime", "limits": "limits", "control": "control", "sees": "sees", "rules": "rules"}  # home glance row -> sections
+ANCHORS = {"time": "realtime", "limits": "realistic-robot-limits", "control": "control", "sees": "realistic-sensors", "rules": "real-sport-rules"}  # home glance row -> sections
 
 
 def on(site: Site) -> bool:
@@ -360,9 +360,9 @@ def parts_on(site: Site) -> bool:
 PARTS = [
     ("real", "Part 1", "What makes a match real?",
      [("Real time", "The world runs on the wall clock and never waits."),
-      ("Real robot limits", "Bodies keep their real hardware limits: torque, speed and actuation delay."),
-      ("Real sensors", "What a robot's own computer would get, a little late."),
-      ("Real rules", "Each sport follows its official rule book, adapted to the robots where needed."),
+      ("Realistic robot limits", "Bodies keep the published limits of the real hardware: torque, speed and actuation delay."),
+      ("Realistic sensors", "What a robot's own computer would get, a little late."),
+      ("Real sport rules", "Each sport follows its official rule book, adapted to the robots where needed."),
       ("Low-level control", "Programs send the real robot's own low-level commands; no walking or balance controller is supplied.")]),
     ("run", "Part 2", "The Framework Behind Every Match",
      [("", "One framework runs every match: each sport a plugin, each harness a player, every result judged again."),
@@ -442,7 +442,8 @@ def fw_concepts(s4: str, site: Site = None) -> str:
             + ISOLATION + fold)
 
 
-KEY_ICONS = {"realtime": "clock", "limits": "robot", "control": "step", "sees": "cam", "rules": "rec", "framework": "step", "native": "c",
+KEY_ICONS = {"realtime": "clock", "limits": "robot", "control": "step", "sees": "cam", "rules": "rec",
+             "realistic-robot-limits": "robot", "realistic-sensors": "cam", "real-sport-rules": "rec", "framework": "step", "native": "c",
              "compute": "chip", "valid": "gauge", "same-result": "judge"}
 # Parts 2 and 3 as three cards (K1): a short label per point, the sub-section it jumps to
 KEY_LABELS = {"run": [("Seven concepts", "framework"), ("Sport plugins", "framework"), ("Speed and compute", "native")],
@@ -479,10 +480,10 @@ def keys_block(site: Site, pid: str, pts_: list, subs: list, box: str) -> str:
         return f'<div class="pk-band"><p class="pk-k">In short</p><ul>{li}</ul></div>'
     if v == "k3":
         if pid == "real":
-            txt = ("Every match is real in five ways: in <b>real time</b>, the world never waits for a program; with <b>real robot "
+            txt = ("Every match is real in five ways: in <b>real time</b>, the world never waits for a program; with <b>realistic robot "
                    "limits</b>, bodies keep their hardware limits; with <b>low-level control</b>, programs send the commands the "
-                   "real robot accepts; with <b>real sensors</b>, a program gets what a "
-                   "robot&rsquo;s own computer would get, a little late; and under <b>real rules</b>, each sport follows its official "
+                   "real robot accepts; with <b>realistic sensors</b>, a program gets what a "
+                   "robot&rsquo;s own computer would get, a little late; and under <b>real sport rules</b>, each sport follows its official "
                    "rule book, adapted to the robots where needed.")
         else:
             txt = " ".join(E(t) for _, t in pts_)
@@ -498,8 +499,14 @@ def keys_block(site: Site, pid: str, pts_: list, subs: list, box: str) -> str:
     return f'<div class="fd-box fd-box--big pt-keys pt-keys2"><p class="kicker">Key points</p><ul>{rows}</ul></div>'
 
 
+# earlier ids of renamed sub-sections, kept as anchors so old links (home tiles, README, shared URLs) still land
+# (Chi 12-03: the five features renamed Realistic robot limits / Realistic sensors / Real sport rules)
+SUB_ALIASES = {"framework": ("seven-concepts",), "realistic-robot-limits": ("limits",), "realistic-sensors": ("sees",),
+               "real-sport-rules": ("rules",)}
+
+
 def _psub(sid: str, title: str, line: str, inner: str) -> str:
-    alias = '<span class="pt-subanchor" id="seven-concepts" aria-hidden="true"></span>' if sid == "framework" else ""
+    alias = "".join(f'<span class="pt-subanchor" id="{a}" aria-hidden="true"></span>' for a in SUB_ALIASES.get(sid, ()))
     return (f'{alias}<section class="pt-psub" id="{sid}"><h3 class="pt-h3">{E(title)}</h3>'
             + (f'<p class="pt-one pt-one--s">{line}</p>' if line else "") + f'{inner}</section>')
 
@@ -520,10 +527,11 @@ def three_parts(site: Site, head: str, s1, s2, s3, s3c, s4, s5, cb, s6a, s6b, s6
              f'where needed. <a class="link" href="{u("sports/")}">Each sport page states its rules and their source →</a></p>')
     subs = {
         "real": [("realtime", "Real time", "The world runs on the wall clock and never waits; a late program acts less often.", s1),
-                 ("limits", "Real robot limits", PARTS[0][3][1][1], s3),
-                 ("sees", "Real sensors", SEES_LINE, s2),
-                 ("rules", "Real rules", "", rules),
-                 ("control", "Low-level control", PARTS[0][3][4][1], s3c)],   # last (Chi 12-03)
+                 ("realistic-robot-limits", "Realistic robot limits", PARTS[0][3][1][1], s3),
+                 ("realistic-sensors", "Realistic sensors", SEES_LINE, s2),
+                 ("real-sport-rules", "Real sport rules", "", rules),
+                 ("control", "Low-level control", PARTS[0][3][4][1], s3c),   # last of the five (Chi 12-03)
+                 ("feasibility", feas_title(site), FEAS_LINE, feas_block())],   # closing block, no key row (Chi 12-03)
         "run": [("framework", "The framework", FW_LEAD,
                  fw_concepts(s4, site), "The framework")]
                + [("native", "Fast enough for real time", "In the Host and the sport plugins. " + nl, nb, "Fast enough for real time")]
@@ -537,7 +545,7 @@ def three_parts(site: Site, head: str, s1, s2, s3, s3c, s4, s5, cb, s6a, s6b, s6
         body = "".join(_psub(*x[:4]) for x in subs[pid])
         nav.append((pid, kick, q, [(x[0], x[4] if len(x) > 4 else x[1]) for x in subs[pid]]))
         out.append(f'<section class="fd-sec pt-part" id="{pid}" data-fd-sec><h2 class="h2 fd-h"><span class="fd-n">{E(kick)}</span>{E(q)}</h2>'
-                   f'{keys_block(site, pid, pts_, subs[pid], box)}{body}</section>')
+                   f'{keys_block(site, pid, pts_, [x for x in subs[pid] if x[0] != "feasibility"], box)}{body}</section>')
     from homelayout import _fw_btn  # noqa: PLC0415
     _ = _fw_btn
     links = "".join(x for x in (
@@ -549,6 +557,65 @@ def three_parts(site: Site, head: str, s1, s2, s3, s3c, s4, s5, cb, s6a, s6b, s6
             + findings.side_js())
     return PATH, page(site, path=PATH, title="Platform", body=body, description=LEDE,
                       css=("css/platform.css",) + (("css/cl.css",) if take_part_on(site) else ()))
+
+
+# Feasibility (Chi 12-03): a closing block after the five features; facts from the paper (sec/3_benchmark.tex, sec/9_app_sports.tex
+# "Venues scaled to the robot" and tab:app-rulebooks at f41ee56) and the sport cards ("Differences from the real sport").
+def feas_title(site: Site) -> str:
+    """site.json platform_feasibility_title: "Feasibility" (default) or another heading, e.g. "Scaled so the robot can play"."""
+    return str(site.cfg.get("platform_feasibility_title") or "Feasibility").strip()
+
+
+FEAS_LINE = "Each venue is scaled so that the robot can perform the basic actions of the sport within these limits."
+# (sport, scaled to the robot (sport card), feasibility test: requirement; recorded value (paper tab:app-rulebooks))
+FEAS_SCALED = [
+    ("Badminton", "Court lines at 0.4 of their BWF length; net at the BWF height (1.524 m)",
+     "A receiver with the true state returns at least 90% of legal serves; 95.1%, and 91.7% of clears and lifts"),
+    ("Tennis", "Court 11.0 × 5.5 m (ITF red-court range), net 0.80 m", "At least 90% of good serves returned; 80 of 80"),
+    ("Beach Volleyball", "Court 8.4 × 4.2 m and net 1.56 m", "Receivers with the true state receive some legal services (no 90% threshold); 56 of 100"),
+    ("110 m Hurdles", "Hurdles 0.08 m high (official 1.067 m)",
+     "A reference program finishes over ten hurdles from the camera in under 60 s; 20 of 20 seeds, 46.6–47.6 s"),
+    ("American Football", "Every distance scaled to 1/3",
+     "A standing throw of at least 5.7 m/s at 15–60° without a fumble or a fall; pass or fail"),
+    ("Baseball", "Little League Majors field: bases 18.3 m apart", "At least 50% strikes and 75% fair hits; 66% strikes, 75–88% fair hits"),
+    ("Javelin", "500 g javelin (the under-18 women's)", "A standing technique gives a valid mark in at least 90% of match conditions; no recorded rate"),
+]
+FEAS_TESTS = [
+    ("100 m Sprint", "A reference runner finishes 100 m in under 30 s with no command refused; 20 of 20 seeds finish"),
+    ("110 m Hurdles", FEAS_SCALED[3][2]), ("Javelin", FEAS_SCALED[6][2]),
+    ("Stunt Car", "A reference program passes the success line of sample events; 8 of 10 seeds at each of three levels"),
+    ("Badminton", FEAS_SCALED[0][2]),
+    ("Table Tennis", "At least 90% of legal serves returned; 157 of 168 (93.5%) and 219 of 241 (90.9%) on two serve sets"),
+    ("Curling", "At least 90% of 60 legal shots delivered within 0.10 m of the ideal release; no recorded rate"),
+    ("Billiards", "At least 90% of turns offer a playable legal stroke; 7,826 of 8,267 turns (94.7%) over 200 racks"),
+    ("Tennis", FEAS_SCALED[1][2]),
+    ("Humanoid Soccer", "A robot that knows the ball's position walks to it and moves it toward the goal without a fall; pass or fail"),
+    ("Humanoid Soccer · Team", "As humanoid soccer"),
+    ("Wheeled Soccer", "One pass received and held for 0.5 s, then a shot that scores; pass or fail"),
+    ("3×3 Basketball", "A basket from at least 15 of 16 court spots; 16 of 16"),
+    ("American Football", FEAS_SCALED[4][2]), ("Baseball", FEAS_SCALED[5][2]), ("Beach Volleyball", FEAS_SCALED[2][2]),
+    ("Drone Racing", "Each of at least 50 flight requests met within tolerance without contact; pass or fail"),
+    ("Full-size Racing", "None declared"),
+]
+
+
+def feas_block() -> str:
+    """The scaled sports as a compact table, one line on badminton, every sport's test in a fold."""
+    rows = "".join(f'<tr><th scope="row">{E(a)}</th><td>{E(b)}</td><td>{E(c)}</td></tr>' for a, b, c in FEAS_SCALED)
+    tab = ('<div class="pt-tw"><table class="pt-tab pt-tab--feas"><caption class="sr-only">Venues scaled to the robot and their feasibility tests</caption>'
+           '<thead><tr><th scope="col">Sport</th><th scope="col">Scaled to the robot</th><th scope="col">Feasibility test: requirement; recorded</th></tr></thead>'
+           f'<tbody>{rows}</tbody></table></div>')
+    line = ('<p class="pt-cap">On the badminton court at 0.4, a receiver that knows the true state returns 95.1% of legal serves, '
+            'so a missed shuttle is the program&rsquo;s miss.</p>')
+    tests = "".join(f'<tr><th scope="row">{E(a)}</th><td>{E(b)}</td></tr>' for a, b in FEAS_TESTS)
+    fold = det('<p>The feasibility tests are run by reference programs under the realistic robot limits. The three '
+               'racket sports, curling, billiards and javelin require a rate of at least 90%, and baseball requires lower rates. '
+               'Beach volleyball records its rate without a threshold, full-size racing declares no feasibility test, and the other '
+               'nine sports require a fixed drill to succeed. Heights follow the robot&rsquo;s stature, lengths its mobility and '
+               'reach; each sport page lists its scaling under Differences from the real sport.</p>'
+               '<div class="pt-tw"><table class="pt-tab pt-tab--feas2"><thead><tr><th scope="col">Sport</th><th scope="col">Feasibility test: '
+               f'requirement; recorded</th></tr></thead><tbody>{tests}</tbody></table></div>', "Details: every sport's feasibility test")
+    return tab + line + fold
 
 
 SEES_LINE = ("A program gets what a robot&rsquo;s own computer would get: camera images that arrive a little late and the "
@@ -991,7 +1058,7 @@ def limits_table() -> str:
              "missed and false detections as in the league's simulator."),
             ("Quadrotor, cars", "Each sport brings its own machine, such as the quadrotor with its 500 Hz rate loop.")]
     tr = "".join(f'<tr><th scope="row">{E(a)}</th><td>{E(b)}</td></tr>' for a, b in rows)
-    return (f'<div class="pt-tw"><table class="pt-tab pt-tab--lim"><caption class="sr-only">Real robot limits per body</caption>'
+    return (f'<div class="pt-tw"><table class="pt-tab pt-tab--lim"><caption class="sr-only">Realistic robot limits per body</caption>'
             f'<tbody>{tr}</tbody></table></div>')
 
 
@@ -1012,7 +1079,7 @@ def contracts_table() -> str:
 
 
 # ---------------------------------------------------------------- shared pieces
-SECTIONS = [("realtime", "Real time"), ("limits", "Real robot limits"), ("sees", "What a program sees"),
+SECTIONS = [("realtime", "Real time"), ("limits", "Realistic robot limits"), ("sees", "What a program sees"),
             ("framework", "Framework"), ("valid", "When a match is void")]   # Chi 12-03 order
 
 GROUPS = [("10 ms", "11 sports", ["sprint", "hurdles", "javelin", "badminton", "tabletennis", "tennis", "beachvolleyball",
@@ -1219,7 +1286,7 @@ def platform_page(site: Site):
     # 3 Real robots
     s3 = (two(chain_svg(), chain_svg(phone=True), "pt-fig--chain")
           + '<p class="pt-cap">The humanoids&rsquo; chain; the other robots: Details.</p>'
-          + '<p class="pt-def"><b>Real robot limits</b> Each body keeps the vendor&rsquo;s model and published limits, enforced by one '
+          + '<p class="pt-def"><b>Realistic robot limits</b> Each body keeps the vendor&rsquo;s model and published limits, enforced by one '
             'robot library. Not modelled: motor heating, bus power, back-EMF braking, unpublished motor curves.</p>'
           + det('<p>Every command passes through the vendor&rsquo;s control loop, the published torque–speed curves and the '
                 'actuation latency. Which readings carry noise in which sport: What a program sees, Details. Balls, implements and surfaces are '
@@ -1319,7 +1386,7 @@ def platform_page(site: Site):
            ("valid", "", "Void matches", [("same-result", "Same result")])]
     secs = "".join([
         sec("realtime", "Real time", "The world runs on the wall clock and never waits; a late program acts less often.", s1 + s5 + cb),
-        sec("limits", "Real robot limits", PARTS[0][3][1][1], s3),
+        sec("limits", "Realistic robot limits", PARTS[0][3][1][1], s3),
         sec("sees", "What a program sees", SEES_LINE, s2),
         sec("framework", "Framework", "The pieces that run every match, in this order.", s4),
         sec("valid", VOID_TITLE, VOID_LINE, s6),

@@ -289,6 +289,8 @@
   "news_layout": "s1",
   "sport_fold": "a",
   "so_cpu_mark": "",
+  "platform_feasibility_title": "Feasibility",
+  "_platform_feasibility_note": "Platform Part 1 closing block (Chi 12-03): its heading and sidebar entry, \"Feasibility\" or e.g. \"Scaled so the robot can play\".",
   "_so_cpu_mark_note": "Sports overview GPU column (Chi 12-03): a check mark where the seat has a GPU; CPU-only rows: \"\" = empty cell, \"dash\" = a very faint dash.",
   "paper_fig2": "t2-pa",
   "lifecycle": "full",

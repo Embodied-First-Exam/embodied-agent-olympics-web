@@ -3717,7 +3717,7 @@
   },
   "details": [
    "Cameras: one in each robot's head, 480 × 360 pixels, 58° vertical field of view, tilted slightly down. Each camera takes a frame every 20 ms; the newest frame a program can fetch is 40 ms old, stamped with its step.",
-   "Own robots: exact position, speed and orientation on the court, the IMU, the 29 joints' angles and speeds as real joint sensors report them (with their noise), torques and targets, the hands, whether a robot holds the ball, and whether it has fallen.",
+   "Own robots: exact position, speed and orientation on the court, the IMU, the 29 joints' angles and speeds with realistic joint-sensor noise, torques and targets, the hands, whether a robot holds the ball, and whether it has fallen.",
    "Referee: score, which of the 16 check balls is in play and whose it is, team fouls, game clock and shot clock, possession, whether the ball has been cleared beyond the arc, and every foul with its reason.",
    "Not given: where the ball and the other robots are. The programs find them in the camera images.",
    "Commands, per robot: joint targets for all 29 joints (or only the waist and arms), one row or a sequence of rows 10 ms apart, with optional speeds, extra torque and the stiffness and damping of each joint; a plan of rows for some joint groups; open or close either hand.",

@@ -1363,7 +1363,7 @@
   "details": [
    "Camera: one driver's-eye camera bolted to the car body (left seat, 1.15 m above the floor at rest), looking forward through the windshield, 320 × 240 pixels, 90° wide. It turns with the car in roll, pitch and yaw. A picture is taken when the program asks for it and arrives 20 ms later, stamped with its step.",
    "Car estimate: position, velocity, attitude and turn rates from the car's own navigation unit, with small noise and 10 ms old.",
-   "Car state: the four wheels, the air left in each tank, the manifold pressures (real gauges with bias and noise), and the command in force.",
+   "Car state: the four wheels, the air left in each tank, the manifold pressures (gauge readings with realistic bias and noise), and the command in force.",
    "Referee: run number, practice or scored, run time, how the run ended, jumps landed, and each run's result: clearance, peak load, landing, difficulty, execution and points.",
    "Command: ten valve openings from 0 to 1 (four rear main jets, four corner jets pointing down, two front yaw jets; valves follow 20-25 ms late), torque for the two rear-wheel motors, brakes from 0 to 1, front-wheel steering, and how long to hold it (0.01 to 1 s). After that the valves close and the brakes go on.",
    "Timing: a control step every 10 ms; the world runs at real speed and never waits; a command acts at the next step, one in flight at a time.",
