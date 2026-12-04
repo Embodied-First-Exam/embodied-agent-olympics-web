@@ -1,0 +1,74 @@
+{
+ "schema": "eo-open-checkpoint-strength/1 (shape agreed with the site agent SITECL 12-04)",
+ "label": "Checkpoint Evaluation, not the board rating",
+ "condition": "each series match's two saved programs (A_k v B_k, the post-match restart versions), 4 seeds x 2 seat orders, no model access; existing released cross-play games (ADAPTX condition B, diagonal cells)",
+ "games_planned": 168,
+ "games_done": 168,
+ "final": true,
+ "status": "final",
+ "updated": "2026-12-04 06:02 CT",
+ "scale": "Bradley-Terry, Elo scale, half-win prior, mean of the three fitted agents = 1000 (as the Continual board's official rating); 95 % percentile bootstrap over matches (eight-game cells, B = 2000)",
+ "min_games": 12,
+ "matches": 21,
+ "matches_on_board": 21,
+ "matches_note": "all 21 board matches (S1f GPT-6.2 v Fable, S2f Fable v Carbon, S3f2 GPT-6.2 v Carbon, matches 1-7 each); the champion-software series are not part of this fit",
+ "boards": {
+  "episodic": [],
+  "continual": [
+   {
+    "entrant": "GPT-6.2 Astra",
+    "id": "astra62-sub",
+    "elo": 1130.3,
+    "lo": 1065.3,
+    "hi": 1216.5,
+    "games": 112,
+    "score": 82.5,
+    "official_rating": 1034,
+    "primary_score_variant": {
+     "elo": 1124.6,
+     "lo": 1054.9,
+     "hi": 1226.8
+    }
+   },
+   {
+    "entrant": "Claude Fable 5.2",
+    "id": "fable52-cc322",
+    "elo": 1050.2,
+    "lo": 1000.2,
+    "hi": 1107.3,
+    "games": 112,
+    "score": 66.0,
+    "official_rating": 1100,
+    "primary_score_variant": {
+     "elo": 1066.0,
+     "lo": 1012.8,
+     "hi": 1139.4
+    }
+   },
+   {
+    "entrant": "Gemini 4 Carbon",
+    "id": "gemini-carbon",
+    "elo": 819.4,
+    "lo": 711.2,
+    "hi": 891.7,
+    "games": 112,
+    "score": 19.5,
+    "official_rating": 866,
+    "primary_score_variant": {
+     "elo": 809.4,
+     "lo": 667.9,
+     "hi": 891.8
+    }
+   }
+  ]
+ },
+ "condition_detail": {
+  "source": "/data/eo/adaptx_release_1130/{S1f,S2f,S3f2}_cross.csv (released 11-30 / 12-01, Chi), rows with version == opp_version",
+  "programs": "version k = the post-match restart target of live match k (final snapshot + post-match controller.toml, A-01)",
+  "games_per_match": "8 = ADAPTX analysis seeds 27112701-27112704 x seat orders o1 / o2 (the Episodic batch: 6 = CE seeds 31111101-03 x 2)",
+  "code": "the series' own tree (v101rt, release v1.0.1 real-time line, core 0.5.41), ADAPTX X-kit (eo_live frozen-program runner)",
+  "nodes": "Quest quest13 / quest14 Xeon Platinum 8592+ (own, borrowed nrt4945, borrowed byn3936) and MBZUAI CPU nodes: {\"quest\": 39, \"mbz\": 62, \"questch\": 23, \"questml\": 44}; S2f entirely on MBZUAI; machine class passed the registered cross-class check (A-21)",
+  "score": "regulation goals, win 1 / level 0.5 / loss 0 (as the Episodic tick); primary_score_variant = ADAPTX primary score A-04 (shoot-out win counts as a win)",
+  "validity": "ADAPTX blind gate (A-15 / A-24 machine-pause rule); all games valid (voids replayed)"
+ }
+}

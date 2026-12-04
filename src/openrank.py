@@ -43,6 +43,7 @@ def _no_new(site: Site) -> bool:
 def table(site: Site, d: dict) -> str:
     """Elo as a horizontal bar per model from a common baseline of Elo 0, its 95 % interval as an error bar, the Elo number
     after the interval; rank range kept. One neutral bar colour (Chi 11-25)."""
+    import clseries  # noqa: PLC0415  (the Checkpoint Evaluation tick, Chi 12-04)
     by = _models(site, d)
     top = max(r["elo"] + r["pm"] for r in d["rows"])
     scale = (int(top / 250) + 1) * 250  # axis end: the next 250 above the highest interval end
@@ -54,14 +55,14 @@ def table(site: Site, d: dict) -> str:
         body.append(
             f'<tr><td class="mt-rank">{r["rank"]}</td><td>{_who(site, by.get(r["model"], {"name": r["model"]}), r.get("new") and not _no_new(site))}</td>'
             f'<td class="orb-c"><div class="orb"><i class="orb-bar" style="width:{pc(r["elo"]):.2f}%"></i>'
-            f'<i class="orb-ci" style="left:{pc(lo):.2f}%;width:{pc(hi) - pc(lo):.2f}%"></i>'
-            f'<b class="orb-n" style="left:{pc(hi):.2f}%">{r["elo"]}</b></div></td>'
+            f'<i class="orb-ci" style="left:{pc(lo):.2f}%;width:{pc(hi) - pc(lo):.2f}%"></i>{clseries.orb_ck(site, r["model"], pc)}'
+            f'<b class="orb-n" style="left:{pc(clseries.orb_ck_end(site, r["model"], hi)):.2f}%">{r["elo"]}</b></div></td>'
             f'<td class="or-k">{r["range"][0]}–{r["range"][1]}</td></tr>')
     return (f'<div class="mt-wrap"><table class="mt mt--home or-t or-t--bar"><thead><tr><th>#</th><th>AI agent</th>'
             f'<th class="orb-c"><span class="orb-ax">{ticks}</span></th><th>Rank range</th></tr></thead><tbody>{"".join(body)}</tbody></table></div>'
             f'<p class="rp-note">{len(d["rows"])} models, all confirmed · {E(d["protocol"])} · Bradley–Terry rating on the Elo scale. '
             f'Bars start at Elo 0 (the scale has no natural zero; differences between models are what counts); the line on each bar is the '
-            f'95 % interval, the number is the rating. Rank range = the places the matches cannot yet rule out. Updated {E(d.get("updated", ""))}.</p>')
+            f'95 % interval, the number is the rating. Rank range = the places the matches cannot yet rule out. Updated {E(d.get("updated", ""))}.{clseries.orb_ck_note(site)}</p>')
 
 
 def entries(site: Site, d: dict) -> str:

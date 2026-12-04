@@ -570,6 +570,8 @@ img.mark--ink{display:none}
 /* round 5: open board as bars with 95 % error bars (neutral) */
 .or-t--bar .orb-c{width:56%!important;text-align:left!important}
 .orb{position:relative;height:22px}
+/* Checkpoint Evaluation tick on the open board's bar views (Chi 12-04) */
+.orb-ck{position:absolute;top:0;width:3px;height:22px;margin-left:-1.5px;background:var(--accent);border-radius:1.5px}
 .orb-bar{position:absolute;left:0;top:5px;height:12px;background:var(--fg-3);border-radius:0 3px 3px 0}
 .orb-ci{position:absolute;top:10px;height:2px;background:var(--fg)}
 .orb-ci::before,.orb-ci::after{content:"";position:absolute;top:-4px;width:2px;height:10px;background:var(--fg)}

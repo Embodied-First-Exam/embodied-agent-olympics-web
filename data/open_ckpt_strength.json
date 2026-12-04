@@ -1,0 +1,130 @@
+{
+ "schema": "eo-open-checkpoint-strength/1 (shape agreed with the site agent SITECL 12-04)",
+ "label": "Checkpoint Evaluation, not the board rating",
+ "condition": "each official match's two Final programs, 3 seeds x 2 seat orders, no model access; v1.0.1 code on whole Quest nodes",
+ "games_planned": 192,
+ "games_done": 192,
+ "final": true,
+ "status": "final",
+ "updated": "2026-12-04 05:39 CT",
+ "scale": "Bradley-Terry, Elo scale, half-win prior, mean of the ten fitted models = 1000 (as the official open board); 95 % percentile bootstrap over matches (six-game cells, B = 2000)",
+ "min_games": 12,
+ "matches": 32,
+ "matches_on_board": 34,
+ "matches_note": "32 of the board's 34 official matches; SSLA-F03 and SSLA-F09 had a no-show and no program to replay",
+ "boards": {
+  "episodic": [
+   {
+    "entrant": "GPT-6.2 Astra",
+    "id": "astra62-sub",
+    "elo": 1489.1,
+    "lo": 1297.5,
+    "hi": 1725.7,
+    "games": 24,
+    "score": 20.0,
+    "official_rating": 1537
+   },
+   {
+    "entrant": "Claude Fable 5.2",
+    "id": "fable52-cc322",
+    "elo": 1422.5,
+    "lo": 1186.6,
+    "hi": 1789.6,
+    "games": 54,
+    "score": 44.5,
+    "official_rating": 1424
+   },
+   {
+    "entrant": "Gemini 4 Carbon",
+    "id": "gemini-carbon",
+    "elo": 1303.5,
+    "lo": 1018.8,
+    "hi": 1664.4,
+    "games": 30,
+    "score": 19.5,
+    "official_rating": 1307
+   },
+   {
+    "entrant": "Gemini 4 Neon",
+    "id": "gemini-neon",
+    "elo": 1214.3,
+    "lo": 829.2,
+    "hi": 1555.9,
+    "games": 30,
+    "score": 15.5,
+    "official_rating": 1168
+   },
+   {
+    "entrant": "Gemini 4 Argon",
+    "id": "gemini",
+    "elo": 1184.0,
+    "lo": 853.8,
+    "hi": 1565.7,
+    "games": 54,
+    "score": 32.5,
+    "official_rating": 954
+   },
+   {
+    "entrant": "Claude Opus 5.5",
+    "id": "opus",
+    "elo": 1173.7,
+    "lo": 939.4,
+    "hi": 1421.3,
+    "games": 48,
+    "score": 26.0,
+    "official_rating": 1060
+   },
+   {
+    "entrant": "GPT-6 Astra",
+    "id": "astra-sub",
+    "elo": 929.4,
+    "lo": 642.4,
+    "hi": 1117.6,
+    "games": 48,
+    "score": 16.0,
+    "official_rating": 844
+   },
+   {
+    "entrant": "Kimi 3.1 Pro",
+    "id": "kimi",
+    "elo": 716.1,
+    "lo": 440.8,
+    "hi": 994.2,
+    "games": 30,
+    "score": 11.5,
+    "official_rating": 739
+   },
+   {
+    "entrant": "DeepSeek V4.1 Flash",
+    "id": "deepseek-flash-sh",
+    "elo": 371.8,
+    "lo": 39.5,
+    "hi": 629.2,
+    "games": 36,
+    "score": 5.0,
+    "official_rating": 382
+   },
+   {
+    "entrant": "GLM 5.3 Flash",
+    "id": "glm-flash-sh",
+    "elo": 195.8,
+    "lo": 9.6,
+    "hi": 609.4,
+    "games": 30,
+    "score": 1.5,
+    "official_rating": 586
+   }
+  ],
+  "continual": []
+ },
+ "continual_note": "not covered: these games replay the Episodic board's official matches; the Continual board's rows are three agents' series, which this batch does not replay",
+ "condition_detail": {
+  "code": "release/v1.0.1 = f615b3f90 (soccer_ssl-19a, core 0.5.41); Task soccer_ssl-duel-engineer-standard release sha256:8cd39fad (identical to releases/as_run_v1.0.1.json)",
+  "deviation": "framework/growth/runjob.py state_held forwards *args, **kw (fail_unknown) to Scheduler.state (review round 5 bug); patched copy sha256 58267f9f..., original b29546d8...",
+  "nodes": "Northwestern Quest quest13 | quest14 (Intel Xeon Platinum 8592+), whole node, two games per node, 48 CPUs per game (world 12, seats 16 + 16), apptainer backend (Singularity 3.8.1), local scheduler",
+  "programs": "framework/ckpt/replay.py target (which = final), model access cut, fresh state",
+  "score": "regulation goals (world scores); win 1, level 0.5, loss 0",
+  "validity": "framework verdict valid + late-step p99 <= 50 ms and world lag p99 <= 0.5 s + world steps > 0, no no-show seat, each program >= 0.5 x its official live acts per step"
+ },
+ "attempts": 192
+}

@@ -140,7 +140,8 @@ def board2_rated(site: Site, d: dict, scale: int, champion: bool = False) -> str
             f'<td class="clb-n cl-pl">{pl}</td><td class="clb-n cl-wdl">{wl}</td>'
             f'<td class="orb-c"><div class="orb{" orb--ref" if ref else ""}"><i class="orb-bar" style="width:{pc(r["elo"]):.2f}%"></i>'
             f'<i class="orb-ci" style="left:{pc(r["lo"]):.2f}%;width:{pc(r["hi"]) - pc(r["lo"]):.2f}%"></i>'
-            f'<b class="orb-n" style="left:{pc(r["hi"]):.2f}%">{r["elo"]}</b></div></td>'
+            + ("" if ref or champion else orb_ck(site, r["entrant"], pc, "continual"))
+            + f'<b class="orb-n" style="left:{pc(r["hi"] if ref or champion else orb_ck_end(site, r["entrant"], r["hi"], "continual")):.2f}%">{r["elo"]}</b></div></td>'
             f'<td class="clb-n cl-rr">{r["range"][0]}–{r["range"][1]}</td></tr>')
     head = (f'<tr><th>#</th><th>{L("Entrant" if champion else "AI agent")}</th><th class="clb-n cl-pl">{L("Played")}</th><th class="clb-n cl-wdl">{L("W–D–L")}</th>'
             f'<th class="orb-c">{L("Strength")}<span class="orb-ax">{ticks}</span></th><th class="clb-n cl-rr">{L("Rank range")}</th></tr>')
@@ -167,7 +168,8 @@ def board2_rated(site: Site, d: dict, scale: int, champion: bool = False) -> str
                  "Release v1.0.1 series: GPT-6.2 Astra, Claude Fable 5.2 and Gemini 4 Carbon. ") + "Each pair plays a series of seven matches; an agent "
                 "keeps its workspace from match to match, and the program it leaves after each match is saved.", "p", "cl-sub")
             + f'<div class="mt-wrap clb-mt"><table class="mt clb-t cl-ep"><thead>{head}</thead><tbody>{"".join(body)}</tbody></table></div>'
-            + L(f'{E(R.get("note", ""))} {E(R.get("how", ""))} Line on each bar: 95 % interval.'.replace("  ", " "), "p", "cl-fine")
+            + L((f'{E(R.get("note", ""))} {E(R.get("how", ""))} Line on each bar: 95 % interval.'.replace("  ", " ")
+                 + ("" if champion else orb_ck_note(site, "continual"))), "p", "cl-fine")
             + '<div class="cl-csi"><p>'
             + L("<b>Competitive Self-Improvement (CSI)</b> is an exploratory measure of the gain per own update, from one sport and "
                 "three pairs of agents, and it depends on the opponents each agent faced.")
@@ -227,8 +229,8 @@ def episodic(site: Site, d: dict) -> str:
             f'<tr><td class="mt-rank">{r["rank"]}</td><td><span class="mt-model">{model_logo(site, m)}<span class="clb-who">'
             f'<strong>{E(r["model"])}</strong><small>{E(sub)}</small></span></span></td>{rc}'
             f'<td class="orb-c"><div class="orb"><i class="orb-bar" style="width:{pc(r["elo"]):.2f}%"></i>'
-            f'<i class="orb-ci" style="left:{pc(lo):.2f}%;width:{pc(hi) - pc(lo):.2f}%"></i>'
-            f'<b class="orb-n" style="left:{pc(hi):.2f}%">{r["elo"]}</b></div></td>'
+            f'<i class="orb-ci" style="left:{pc(lo):.2f}%;width:{pc(hi) - pc(lo):.2f}%"></i>{orb_ck(site, r["model"], pc)}'
+            f'<b class="orb-n" style="left:{pc(orb_ck_end(site, r["model"], hi)):.2f}%">{r["elo"]}</b></div></td>'
             f'<td class="clb-n cl-rr">{r["range"][0]}–{r["range"][1]}</td></tr>')
     rh = (f'<th class="clb-n cl-pl">{L("Played")}</th><th class="clb-n cl-wdl">{L("W–D–L")}</th>' if rec else "")
     head = (f'<tr><th>#</th><th>{L("AI agent")}</th>{rh}<th class="orb-c">{L("Strength")}<span class="orb-ax">{ticks}</span></th>'
@@ -239,7 +241,7 @@ def episodic(site: Site, d: dict) -> str:
             + f'<div class="mt-wrap clb-mt"><table class="mt clb-t cl-ep{"" if rec else " cl-ep--norec"}"><thead>{head}</thead>'
               f'<tbody>{"".join(body)}</tbody></table></div>'
             + L(f"Line on each bar: 95 % interval. Rank range: the places the matches cannot yet rule out. W–D–L counts official "
-                f"matches; a shoot-out win is a win. {E(d.get('protocol', ''))}, updated {E(d.get('updated', ''))}.", "p", "cl-fine")
+                f"matches; a shoot-out win is a win. {E(d.get('protocol', ''))}, updated {E(d.get('updated', ''))}.{orb_ck_note(site)}", "p", "cl-fine")
             + enters_fold(site, d) + '</section>')
 
 
@@ -252,12 +254,90 @@ def plain(site: Site) -> str:
 
 
 # the open boards in the Strength view's component (paperfigs.strength: .mdb.sdb rows, of-bar SVG, of-ax ticks; Chi 12-03).
-# The open board has no replay fit (Checkpoint Evaluation replayed only the first edition's matches), so no replay tick.
+# Checkpoint Evaluation of the open board (Chi 12-04): data/open_ckpt_strength.json from the replay batch of the Episodic
+# board's official matches (schema eo-open-checkpoint-strength/1, agreed with the replay agent): a tick + thin capped line
+# under the official bar, as the Season 1 Strength view draws its replay fit; no number column (Chi 12-04), the value is in
+# the row's accessible text. A board without any tick keeps the plain look and no Checkpoint Evaluation legend.
+CK_FILE = ROOT / "data" / "open_ckpt_strength.json"
+CK_FILE_C = ROOT / "data" / "open_ckpt_strength_continual.json"   # the Continual series' cross-play (Chi 12-04)
+
+
+def ckpt(site: Site) -> dict | None:
+    """The Checkpoint Evaluation file, or None. A provisional file (final false) shows only in preview builds
+    (EO_PREVIEW_MAXQ set by the preview tool), so production never ships partial replay data."""
+    if not CK_FILE.is_file() or str(_sw(site, "open_ckpt") or "on").strip().lower() in ("0", "off", "false", "no"):
+        return None
+    d = json.loads(CK_FILE.read_text(encoding="utf-8"))
+    if not d.get("final") and not os.environ.get("EO_PREVIEW_MAXQ"):
+        print("open boards: Checkpoint Evaluation file is provisional; left out of this build")
+        return None
+    d.setdefault("boards", {})
+    if CK_FILE_C.is_file():   # the Continual board's file: its rows and its own final flag
+        c = json.loads(CK_FILE_C.read_text(encoding="utf-8"))
+        if c.get("final") or os.environ.get("EO_PREVIEW_MAXQ"):
+            d["boards"]["continual"] = (c.get("boards") or {}).get("continual") or []
+            d["continual_meta"] = c
+    return d
+
+
+def ck_rows(d: dict | None, board: str) -> dict | None:
+    """name -> row with enough games (others: no tick); None when the feature is off or the board has no tick at all."""
+    if d is None:
+        return None
+    mg = int(d.get("min_games") or 0)
+    rows = {r["entrant"]: r for r in (d.get("boards") or {}).get(board) or [] if (r.get("games") or 0) >= mg}
+    return rows or None
+
+
+CK_TERM = "Checkpoint Evaluation"
+SDB_KEY_CK = ('<span class="of-key"><i class="of-key-dot"></i>official <i class="of-key-ci"></i>95 % '
+              f'<i class="of-key-tick"></i>{CK_TERM} <i class="of-key-rci"></i>95 %</span>')
+
+
+CK_HOW = {"episodic": "the two programs saved at the end of each official match play each other again, six games on new seeds",
+          "continual": "the two programs saved at the end of each official match play each other again, eight games on new seeds"}
+
+
+def ck_line(d: dict, board: str = "episodic") -> str:
+    """The board's line on Checkpoint Evaluation (two plain statements, the same form on both boards; Chi 12-04); the
+    minimum-games note only when a model of the board lacks a tick."""
+    rows = (d.get("boards") or {}).get(board) or []
+    short = any((r.get("games") or 0) < int(d.get("min_games") or 0) for r in rows)
+    return (f"{CK_TERM}: {CK_HOW[board]}, without the models. It is a separate estimate; the board rating comes from "
+            "official matches only." + (f" A model with fewer than {d.get('min_games')} replay games has no tick." if short else ""))
+
+
+def orb_ck(site: Site, name: str, pc, board: str = "episodic") -> str:
+    """The Checkpoint Evaluation tick on the bar boards (the open board's other views: the Wheeled Soccer page and the
+    Leaderboard's fold), on the bar's own scale."""
+    c = (ck_rows(ckpt(site), board) or {}).get(name)
+    return (f'<i class="orb-ck" style="left:{pc(c["elo"]):.2f}%" title="{CK_TERM} {round(c["elo"])}" aria-label="{CK_TERM} {round(c["elo"])}"></i>'
+            if c else "")
+
+
+def orb_ck_end(site: Site, name: str, hi: float, board: str = "episodic") -> float:
+    """Where the bar's number goes: after the interval, or after the tick when the tick lies further right."""
+    c = (ck_rows(ckpt(site), board) or {}).get(name)
+    return max(hi, c["elo"] + 25) if c else hi
+
+
+def orb_ck_note(site: Site, board: str = "episodic") -> str:
+    d = ckpt(site)
+    return (f' Accent tick, {E(ck_line(d, board))}' if ck_rows(d, board) else "")
+
+
+def ck_flag(d: dict, board: str = "episodic") -> str:
+    m = d.get("continual_meta") if board == "continual" else d
+    if not m or m.get("final"):
+        return ""
+    d = m
+    return (f'<span class="op-prov">{CK_TERM} provisional, {int(d.get("games_done") or 0)} of '
+            f'{int(d.get("games_planned") or 0)} games</span>')
 SDB_LO, SDB_HI, SDB_W, SDB_TICKS = 100.0, 1850.0, 260, [400, 700, 1000, 1300, 1600]
 SDB_KEY = '<span class="of-key"><i class="of-key-dot"></i>rating <i class="of-key-ci"></i>95 % interval</span>'
 
 
-def sdb_board(site: Site, rows: list, label: str, mark: tuple = (), mark_label: str = "") -> str:
+def sdb_board(site: Site, rows: list, label: str, mark: tuple = (), mark_label: str = "", ck: dict | None = None) -> str:
     """rows: (rank, model dict, elo, lo, hi). Same markup and axis ticks as the Strength view (domain from 100 so the
     lowest open interval fits)."""
     sx = lambda v: max(0.0, min(SDB_W, (v - SDB_LO) / (SDB_HI - SDB_LO) * SDB_W))  # noqa: E731
@@ -265,13 +345,26 @@ def sdb_board(site: Site, rows: list, label: str, mark: tuple = (), mark_label: 
     out = []
     for i, (rank, m, elo, lo, hi) in enumerate(rows):
         grid = "".join(f'<line x1="{sx(t):.1f}" x2="{sx(t):.1f}" y1="0" y2="30" class="of-g{" of-g--ref" if t == 1000 else ""}"/>' for t in SDB_TICKS)
-        marks = (f'<rect x="{sx(lo):.1f}" y="10" width="{sx(hi) - sx(lo):.1f}" height="10" rx="5" class="of-ci"/>'
-                 f'<line x1="{sx(elo):.1f}" x2="{sx(elo):.1f}" y1="15" y2="15" class="of-dot"/>')
-        bar = f'<svg class="of-bar sdb-bar" viewBox="0 0 {SDB_W} 30" preserveAspectRatio="none" aria-hidden="true">{grid}{marks}</svg>'
+        c = ck.get(m["name"]) if ck is not None else None
+        if ck is None:
+            marks = (f'<rect x="{sx(lo):.1f}" y="10" width="{sx(hi) - sx(lo):.1f}" height="10" rx="5" class="of-ci"/>'
+                     f'<line x1="{sx(elo):.1f}" x2="{sx(elo):.1f}" y1="15" y2="15" class="of-dot"/>')
+        else:   # as the Season 1 Strength view with both intervals: official bar + dot above, replay line (caps) + tick below
+            marks = f'<rect x="{sx(lo):.1f}" y="5" width="{sx(hi) - sx(lo):.1f}" height="9" rx="4.5" class="of-ci"/>'
+            if c:
+                a, b2 = sx(c["lo"]), sx(c["hi"])
+                marks += (f'<line x1="{a:.1f}" x2="{b2:.1f}" y1="23" y2="23" class="of-rci"/>'
+                          f'<line x1="{a:.1f}" x2="{a:.1f}" y1="20" y2="26" class="of-rci"/><line x1="{b2:.1f}" x2="{b2:.1f}" y1="20" y2="26" class="of-rci"/>'
+                          f'<line x1="{sx(c["elo"]):.1f}" x2="{sx(c["elo"]):.1f}" y1="17.5" y2="28.5" class="of-rep"/>')
+            marks += f'<line x1="{sx(elo):.1f}" x2="{sx(elo):.1f}" y1="9.5" y2="9.5" class="of-dot"/>'
+        bar = (f'<svg class="of-bar sdb-bar{" sdb-bar--both" if ck is not None else ""}" viewBox="0 0 {SDB_W} 30" '
+               f'preserveAspectRatio="none" aria-hidden="true">{grid}{marks}</svg>')
         ci = f'{round(lo)}–{round(hi)}'
+        lab = f"official 95 % interval {ci}" + ((f"; {CK_TERM} {round(c['elo'])}, 95 % interval {round(c['lo'])}–{round(c['hi'])}"
+                                                   if c else f"; {CK_TERM}: too few games") if ck is not None else "")
         out.append(f'<div class="mdb-row sdb-row{" is-1" if i == 0 else ""}" role="row">'
                    f'<span class="mdb-rank" role="cell">{rank}</span><span class="mdb-who" role="rowheader">{model_logo(site, m)}<strong>{E(m["name"])}</strong></span>'
-                   f'<span class="sdb-chart" role="cell" aria-label="95 % interval {ci}">{bar}</span>'
+                   f'<span class="sdb-chart" role="cell" aria-label="{lab}">{bar}</span>'
                    f'<span class="mdb-n sdb-elo" role="cell">{round(elo)}</span><span class="sdb-ci" role="cell">{ci}</span></div>')
         if mark and i + 1 < len(rows) and m["name"] in mark and rows[i + 1][1]["name"] not in mark:
             # a cut under the last of them, drawn by the row itself (an extra element would shift the row stripes)
@@ -325,8 +418,14 @@ def open_panel_plain(site: Site, d: dict, bar: bool) -> str:
           for k, r in enumerate((cl.get("rating") or {}).get("rows", []))]
     cont = cont_on(site)   # Chi 12-03 (side preview first): the Continual board's entry rule, stated where it applies
     cnames = tuple(x[1]["name"] for x in cr) if cont else ()
-    ep_t = sdb_board(site, ep, "Episodic Learning open board")
-    cl_t = sdb_board(site, cr, "Continual Learning open series")
+    ckd = ckpt(site)   # Checkpoint Evaluation of the open board (Chi 12-04): ticks only, on boards that have them
+    ck_e, ck_c = ck_rows(ckd, "episodic"), ck_rows(ckd, "continual")
+    ep_t = sdb_board(site, ep, "Episodic Learning open board", ck=ck_e)
+    cl_t = sdb_board(site, cr, "Continual Learning open series", ck=ck_c)
+    key_e, key_c = (SDB_KEY_CK if ck_e else SDB_KEY), (SDB_KEY_CK if ck_c else SDB_KEY)
+    flag_e, flag_c = (ck_flag(ckd, "episodic") if ck_e else ""), (ck_flag(ckd, "continual") if ck_c else "")
+    ck_ep = f" {E(ck_line(ckd, 'episodic'))}" if ck_e else ""
+    ck_cl = f" {E(ck_line(ckd, 'continual'))}" if ck_c else ""
     import entryfig2  # noqa: PLC0415  (the term for the program pool, site.json entry_term)
     def lib(h):   # the page says "program library" when entry_term is "library" (Chi 12-03)
         if entryfig2.term(site) != "library":
@@ -346,13 +445,13 @@ def open_panel_plain(site: Site, d: dict, bar: bool) -> str:
                if entryfig2.choice(site) in ("e4", "e4a") else "")
             + proto_fold
             + f'<section class="cl-board op-first"><h3 class="cl-h3">Episodic Learning · open board</h3>'
-            f'<p class="op-meta">Wheeled Soccer · {len(d["rows"])} models · {n_ep} official matches · updated {E(d.get("updated", ""))}</p>{ep_t}'
-            f'<p class="of-k sdb-k">{SDB_KEY}Bradley–Terry strength on an Elo scale, fitted on the official matches; higher is stronger.</p></section>'
+            f'<p class="op-meta">Wheeled Soccer · {len(d["rows"])} models · {n_ep} official matches · updated {E(d.get("updated", ""))}{flag_e}</p>{ep_t}'
+            f'<p class="of-k sdb-k">{key_e}Bradley–Terry strength on an Elo scale, fitted on the official matches; higher is stronger.{ck_ep}</p></section>'
             f'<section class="cl-board" id="ws-cont"><h3 class="cl-h3">Continual Learning · open series</h3>'
-            f'<p class="op-meta">Wheeled Soccer · {len((cl.get("rating") or {}).get("rows", []))} models · {n_cl} official matches · updated {E(cl.get("updated", ""))}</p>'
+            f'<p class="op-meta">Wheeled Soccer · {len((cl.get("rating") or {}).get("rows", []))} models · {n_cl} official matches · updated {E(cl.get("updated", ""))}{flag_c}</p>'
             f'{cl_t}'
-            f'<p class="of-k sdb-k">{SDB_KEY}Bradley–Terry strength fitted on the seven-match series between the agents, on the '
-            f'Episodic board\'s scale.</p></section>'
+            f'<p class="of-k sdb-k">{key_c}Bradley–Terry strength fitted on the seven-match series between the agents, on the '
+            f'Episodic board\'s scale.{ck_cl}</p></section>'
             f'{more}</div>')
 
 
