@@ -299,6 +299,7 @@
   "lifecycle": "full",
   "home_layout": "R2",
   "sport_wall": "",
+  "intro_grid_look": "photo",
   "rules_live": null,
   "_rules_note": "Sport-page Rules sections from data/rules.json; the three samples for Chi first (12-03), then null = all 18.",
   "open_plain": "bar",
