@@ -269,6 +269,10 @@ def intro_grid(site: Site, clips: dict) -> str:
              "sprint", "hurdles", "javelin", "stuntcar", "drone", "racing"]
     order = [x for x in order if x in site.sport_by_id] + [x for x in site.sport_by_id if x not in order]
 
+    import os  # noqa: PLC0415
+    # site.json intro_grid_look (EO_IG_LOOK): "" = line pictograms (clip on hover), "photo" = a simulation picture per tile
+    photo = os.environ.get("EO_IG_LOOK", str(site.cfg.get("intro_grid_look") or "")).strip().lower() == "photo"
+
     def tile(sid):
         s = site.sport_by_id[sid]
         c = clips.get(s["clips"][0]["id"]) if s["clips"] else None
@@ -278,6 +282,11 @@ def intro_grid(site: Site, clips: dict) -> str:
         media = (f'<video muted loop playsinline preload="none" data-hover-src="{E(c["web"])}" poster="{E(c["poster"])}"></video>' if c
                  else f'<img src="{E(site.murl(s["thumb"]["url"]))}" alt="" loading="lazy">')
         lab = f'{s["name"]} · {fname}' if fname else s["name"]
+        if photo:  # simulation picture as the tile's default face; the clip still plays on hover
+            still = E(c["poster"]) if c else E(site.murl(s["thumb"]["url"]))
+            return (f'<a class="ig-t ig-t--ic ig-t--photo{"" if c else " ig-t--still"}" href="{wall_href(site, s)}" data-hover aria-label="{E(lab)}" title="{E(lab)}">'
+                    f'<img class="ig-still" src="{still}" alt="" loading="lazy"><span class="ig-media">{media}</span>'
+                    f'{fmt_mark(f, "fm ig-fm") if f else ""}<span class="ig-name">{E(s["name"])}</span></a>')
         return (f'<a class="ig-t ig-t--ic{"" if c else " ig-t--still"}" href="{wall_href(site, s)}" data-hover aria-label="{E(lab)}" title="{E(lab)}">'
                 f'<span class="ig-media">{media}</span>{fmt_mark(f, "fm ig-fm") if f else ""}'
                 f'{icon(s["id"], "pic ig-pic")}<span class="ig-name">{E(s["name"])}</span></a>')
