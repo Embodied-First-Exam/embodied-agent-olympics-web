@@ -252,7 +252,7 @@ def short_pages(site: Site) -> list:
         img = og_image(site)
         html = (f'<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
                 f'<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>{E(title)}</title>\n'
-                f'<meta name="description" content="{E(desc)}">\n<meta name="robots" content="noindex">\n'
+                f'<meta name="description" content="{E(desc)}">\n'
                 f'<link rel="canonical" href="{E(abs_url("findings/"))}">\n'
                 f'<meta property="og:title" content="{E(title)}">\n<meta property="og:description" content="{E(desc)}">\n'
                 f'<meta property="og:type" content="website">\n<meta property="og:url" content="{E(abs_url("findings/" + slug + "/"))}">\n'

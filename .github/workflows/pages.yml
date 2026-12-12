@@ -43,3 +43,13 @@ jobs:
         uses: actions/deploy-pages@v5
         with:
           timeout: 1800000   # 30 min: a ~300 MB site with video takes longer than the 10-min default to sync
+
+      - name: Check that the live site stays open to every reader
+        run: |
+          u="${{ steps.deployment.outputs.page_url }}"
+          sleep 30
+          if curl -sfL "$u" | grep -qiE '<meta[^>]+name="robots"[^>]+noindex'; then echo "home page has noindex"; exit 1; fi
+          r=$(curl -sfL "${u}robots.txt")
+          if echo "$r" | grep -qiE '^Disallow: *[^ ]'; then echo "robots.txt has Disallow"; exit 1; fi
+          echo "$r" | grep -q "Sitemap:" || { echo "robots.txt names no sitemap"; exit 1; }
+          curl -sfL -o /dev/null "${u}sitemap.xml" && curl -sfL -o /dev/null "${u}llms.txt"
