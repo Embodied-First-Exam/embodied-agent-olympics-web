@@ -155,6 +155,9 @@ def build(base: str | None = None) -> int:
         page.write_text(f'<!doctype html><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="{target}">'
                         f'<script>location.replace("{target}"+location.hash)</script>'
                         f'<meta http-equiv="refresh" content="0; url={target}"><a href="{target}">Moved here</a>\n', encoding="utf-8")
+    for f in ROOT.glob("*.txt"):  # verification files at the site root (32 hex characters + .txt)
+        if re.fullmatch(r"[0-9a-f]{32}\.txt", f.name):
+            shutil.copy(f, DIST / f.name)
     if (ROOT / "favicon.ico").is_file():  # browsers ask the site root for /favicon.ico (16/32/48 px)
         shutil.copy(ROOT / "favicon.ico", DIST / "favicon.ico")
     from layout import abs_url, origin  # noqa: PLC0415
