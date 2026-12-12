@@ -1,10 +1,9 @@
-"""Machine-readable copies of the site, written by build.py after the pages:
+"""Files and page-head blocks written by build.py after the pages:
 
 - a JSON-LD block (schema.org) and, on /paper/, citation_* tags in every page head;
-- robots.txt (every agent allowed) and sitemap.xml (every page, with the build date);
+- robots.txt and sitemap.xml (every page, with the build date);
 - llms.txt (what the site is, one line per page) and llms-full.txt (the text of every page, as Markdown);
-- check(): stops the build when a page could not be read by outside readers (noindex, Disallow, a missing title,
-  description or canonical link, a page left out of the sitemap). Every page stays open to every reader, finished or not.
+- check(): stops the build when a page head or one of these files is incomplete.
 """
 from __future__ import annotations
 
@@ -21,7 +20,7 @@ AGENTS = ["*", "Googlebot", "Bingbot", "Applebot", "Applebot-Extended", "Google-
           "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Perplexity-User", "CCBot",
           "Meta-ExternalAgent", "Meta-ExternalFetcher", "Amazonbot", "DuckAssistBot", "MistralAI-User", "Bytespider"]
 EFE = "https://www.embodied-first-exam.ai/"
-# pages that would otherwise share the site's general description get their own (at most 160 characters)
+# pages that would otherwise share the site's general description get their own
 DESCRIPTIONS = {
     "": "Coding agents build, run and revise robot control systems in 18 sports, 16 of them in real time, and compete. "
         "Leaderboard, findings and paper.",
@@ -189,7 +188,7 @@ def text_copies(site, pages: list[tuple[str, str]], origin: str) -> tuple[str, s
 # ---- the check ----------------------------------------------------------------------------------------------------
 
 def check(dist: Path, origin: str) -> None:
-    """Every page open to outside readers; stops the build with the list of problems otherwise."""
+    """Stops the build with the list of problems."""
     bad = []
     robots = (dist / "robots.txt").read_text(encoding="utf-8") if (dist / "robots.txt").is_file() else ""
     if re.search(r"^\s*Disallow:\s*\S", robots, re.M | re.I):
@@ -218,4 +217,4 @@ def check(dist: Path, origin: str) -> None:
         if origin and not (dist / t).is_file():
             bad.append(f"{t} missing")
     if bad:
-        raise SystemExit("pages closed to outside readers:\n  " + "\n  ".join(bad))
+        raise SystemExit("page heads and site files:\n  " + "\n  ".join(bad))

@@ -44,7 +44,7 @@ jobs:
         with:
           timeout: 1800000   # 30 min: a ~300 MB site with video takes longer than the 10-min default to sync
 
-      - name: Check that the live site stays open to every reader
+      - name: Check the live site
         run: |
           u="${{ steps.deployment.outputs.page_url }}"
           sleep 30
