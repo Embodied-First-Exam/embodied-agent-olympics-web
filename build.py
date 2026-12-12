@@ -133,8 +133,11 @@ def build(base: str | None = None) -> int:
             return html
         return html.replace('<meta property="og:type" content="website">',
                             f'<link rel="canonical" href="{u}">\n<meta property="og:url" content="{u}">\n<meta property="og:type" content="website">', 1)
+    import pagefacts  # noqa: PLC0415
+    importlib.reload(pagefacts)
+    from layout import origin as _origin  # noqa: PLC0415
+    out = [(p, pagefacts.head_block(site, p, canon(p, h), _origin())) for p, h in out]
     for path, html in out:
-        html = canon(path, html)
         target = DIST / path if path.endswith(".html") else DIST / path / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(html, encoding="utf-8")
@@ -155,16 +158,20 @@ def build(base: str | None = None) -> int:
     if (ROOT / "favicon.ico").is_file():  # browsers ask the site root for /favicon.ico (16/32/48 px)
         shutil.copy(ROOT / "favicon.ico", DIST / "favicon.ico")
     from layout import abs_url, origin  # noqa: PLC0415
-    robots = "User-agent: *\nAllow: /\n"   # every page may be indexed
-    if origin():   # sitemap.xml: the indexable pages at the production address (no 404, no noindex forwarding pages)
-        locs = [abs_url(p) for p, h in out
-                if not p.endswith(".html") and 'name="robots" content="noindex"' not in h and not p.startswith("hd-check")]
-        (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                                          + "".join(f"  <url><loc>{u}</loc></url>\n" for u in locs) + "</urlset>\n", encoding="utf-8")
-        robots += f"Sitemap: {origin()}/sitemap.xml\n"
-    (DIST / "robots.txt").write_text(robots, encoding="utf-8")
+    o = origin()
+    listed = [(p, h) for p, h in out if not p.endswith(".html") and not p.startswith("hd-check")
+              and not pagefacts.forwards(h)]  # every page but 404 and the forwarding pages
+    if o:
+        (DIST / "sitemap.xml").write_text(pagefacts.sitemap_xml([abs_url(p) for p, _ in listed], pagefacts.build_date()),
+                                          encoding="utf-8")
+        short, full = pagefacts.text_copies(site, listed, o)
+        (DIST / "llms.txt").write_text(short, encoding="utf-8")
+        (DIST / "llms-full.txt").write_text(full, encoding="utf-8")
+    (DIST / "robots.txt").write_text(pagefacts.robots_txt(o), encoding="utf-8")
     if (ROOT / "CNAME").is_file():  # custom domain for GitHub Pages
         shutil.copy(ROOT / "CNAME", DIST / "CNAME")
+    if not maxq.on(cfg):
+        pagefacts.check(DIST, o)  # every page open to every outside reader (stops the build otherwise)
     return len(out)
 
 
