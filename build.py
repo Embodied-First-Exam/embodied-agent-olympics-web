@@ -171,7 +171,7 @@ def build(base: str | None = None) -> int:
     if (ROOT / "CNAME").is_file():  # custom domain for GitHub Pages
         shutil.copy(ROOT / "CNAME", DIST / "CNAME")
     if not maxq.on(cfg):
-        pagefacts.check(DIST, o)  # every page open to every outside reader (stops the build otherwise)
+        pagefacts.check(DIST, o)  # page heads and site files complete (stops the build otherwise)
     return len(out)
 
 
