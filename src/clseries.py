@@ -60,7 +60,7 @@ def L(en: str, tag: str = "span", cls: str = "") -> str:
 
 
 def _who(site: Site, name: str, sub: str = "") -> str:
-    lg = CHAMP_SVG if name == "Sumatra" else model_logo(site, {"name": name})
+    lg = model_logo(site, {"name": name}) or (CHAMP_SVG if name == "Sumatra" else "")
     return f'<span class="mt-model">{lg}<span class="clb-who"><strong>{E(name)}</strong>{sub}</span></span>'
 
 
@@ -363,7 +363,7 @@ def sdb_board(site: Site, rows: list, label: str, mark: tuple = (), mark_label: 
         lab = f"official 95 % interval {ci}" + ((f"; {CK_TERM} {round(c['elo'])}, 95 % interval {round(c['lo'])}–{round(c['hi'])}"
                                                    if c else f"; {CK_TERM}: too few games") if ck is not None else "")
         out.append(f'<div class="mdb-row sdb-row{" is-1" if i == 0 else ""}" role="row">'
-                   f'<span class="mdb-rank" role="cell">{rank}</span><span class="mdb-who" role="rowheader">{CHAMP_SVG if m["name"] == "Sumatra" else model_logo(site, m)}<strong>{E(m["name"])}</strong></span>'
+                   f'<span class="mdb-rank" role="cell">{rank}</span><span class="mdb-who" role="rowheader">{model_logo(site, m) or (CHAMP_SVG if m["name"] == "Sumatra" else "")}<strong>{E(m["name"])}</strong></span>'
                    f'<span class="sdb-chart" role="cell" aria-label="{lab}">{bar}</span>'
                    f'<span class="mdb-n sdb-elo" role="cell">{round(elo)}</span><span class="sdb-ci" role="cell">{ci}</span></div>')
         if mark and i + 1 < len(rows) and m["name"] in mark and rows[i + 1][1]["name"] not in mark:

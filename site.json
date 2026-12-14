@@ -77,6 +77,7 @@
   },
   "_links_note": "links: null = hidden (Docs until the docs site exists, Paper until arXiv). links_pending: the address is set but not public yet; the footer names it without a link. Delete the key when the repo is public.",
   "model_icons": {
+    "Sumatra": "tigers",
     "Claude Opus 5.5": "claude",
     "GPT-6 Astra": "openai",
     "Gemini 4 Argon": "gemini",
