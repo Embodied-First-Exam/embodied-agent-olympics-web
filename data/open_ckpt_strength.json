@@ -15,6 +15,16 @@
  "boards": {
   "episodic": [
    {
+    "entrant": "Sumatra",
+    "id": "sumatra-tigers-rt4",
+    "elo": 1608.5,
+    "lo": 1423.5,
+    "hi": 1958.9,
+    "games": 36,
+    "score": 29.5,
+    "official_rating": 1492
+   },
+   {
     "entrant": "GPT-6.2 Astra",
     "id": "astra62-sub",
     "elo": 1489.1,
@@ -126,5 +136,6 @@
   "score": "regulation goals (world scores); win 1, level 0.5, loss 0",
   "validity": "framework verdict valid + late-step p99 <= 50 ms and world lag p99 <= 0.5 s + world steps > 0, no no-show seat, each program >= 0.5 x its official live acts per step"
  },
- "attempts": 192
+ "attempts": 192,
+ "sumatra_note": "12-14 PREVIEW: Sumatra's row = variant (i) of /data/eo/openentry_1203/board/ckpt_sumatra.json: its 36 games (6 official matches x 3 seeds x 2 seat orders, all valid) rated against the ten published values held fixed; the ten rows are unchanged. Variant (ii), a joint refit of all eleven, gives Sumatra 1561.9 [1339.2, 1915.4] and moves every other row down by 28 to 65. Declared differences: runner (one game per node), Sumatra's side is the fixed entry, live matches on the neutral-prompt Task."
 }
