@@ -731,7 +731,10 @@ def records(site: Site, d: dict) -> str:
     tabs.append(("champ", medals.CONTINUOUS, champ_sub, champ_podium(site, sid) + team_note + champ))
     ob = openrank.load(sid)
     if ob.get("rows"):  # the open ranking (data/openrank_<sport>.json)
-        tabs.append(("open", "Open ranking", f'{len(ob["rows"])} models · open entry', openrank.block(site, ob, heading=False)))
+        import clseries  # noqa: PLC0415
+        cl2 = clseries.on(site) and sid == "soccer_ssl"   # the Leaderboard tab's two boards (Episodic + Continual Learning)
+        tabs.append(("open", "Open ranking", f'{len(ob["rows"])} models · open entry',
+                     clseries.open_panel(site, ob) if cl2 else openrank.block(site, ob, heading=False)))
     btns = "".join(f'<button type="button" class="tab{" is-on" if k == 0 else ""}" data-sptab="{t}" role="tab">{l}<small>{E(sub)}</small></button>'
                    for k, (t, l, sub, _) in enumerate(tabs))
     panels = "".join(f'<div class="sp-panel{" is-on" if k == 0 else ""}" data-sppanel="{t}">{body}</div>' for k, (t, _, _, body) in enumerate(tabs))
@@ -1045,4 +1048,4 @@ def render(site: Site, i: int, d: dict):
 <script type="application/json" data-pl-models>{json.dumps({m["name"]: {"short": SHORT.get(m["name"], m["name"]), "colour": m["video_colour"], "logo": model_logo(site, m, "sbo-logo")} for m in site.models})}</script>
 <script src="{site.asset('js/sport.js')}" defer></script>""")
     return f"sports/{slug(s)}/", page(site, path="sports/", title=s["name"], body=body, description=s["pitch"], dark_top=True,
-                                      body_class="sp", css=("css/sport.css",))
+                                      body_class="sp", css=("css/sport.css", "css/cl.css") if s["id"] == "soccer_ssl" and openrank.load(s["id"]).get("rows") else ("css/sport.css",))
