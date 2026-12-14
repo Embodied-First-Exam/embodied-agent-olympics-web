@@ -363,7 +363,7 @@ def sdb_board(site: Site, rows: list, label: str, mark: tuple = (), mark_label: 
         lab = f"official 95 % interval {ci}" + ((f"; {CK_TERM} {round(c['elo'])}, 95 % interval {round(c['lo'])}–{round(c['hi'])}"
                                                    if c else f"; {CK_TERM}: too few games") if ck is not None else "")
         out.append(f'<div class="mdb-row sdb-row{" is-1" if i == 0 else ""}" role="row">'
-                   f'<span class="mdb-rank" role="cell">{rank}</span><span class="mdb-who" role="rowheader">{model_logo(site, m) or (CHAMP_SVG if m["name"] == "Sumatra" else "")}<strong>{E(m["name"])}</strong></span>'
+                   f'<span class="mdb-rank" role="cell">{rank}</span><span class="mdb-who" role="rowheader">{model_logo(site, m) or (CHAMP_SVG if m["name"] == "Sumatra" else "")}<strong>{E(m["name"])}</strong>{f' <a class="sdb-tag" href="{E(m["url"])}" target="_blank" rel="noopener">{E(m["tag"])} <span aria-hidden="true">↗</span></a>' if m.get("tag") and m.get("url") else ""}</span>'
                    f'<span class="sdb-chart" role="cell" aria-label="{lab}">{bar}</span>'
                    f'<span class="mdb-n sdb-elo" role="cell">{round(elo)}</span><span class="sdb-ci" role="cell">{ci}</span></div>')
         if mark and i + 1 < len(rows) and m["name"] in mark and rows[i + 1][1]["name"] not in mark:
@@ -428,6 +428,8 @@ def open_panel_plain(site: Site, d: dict, bar: bool) -> str:
     flag_e, flag_c = (ck_flag(ckd, "episodic") if ck_e else ""), (ck_flag(ckd, "continual") if ck_c else "")
     ck_ep = f" {E(ck_line(ckd, 'episodic'))}" if ck_e else ""
     ck_cl = f" {E(ck_line(ckd, 'continual'))}" if ck_c else ""
+    about = "".join(f'<p class="of-k sdb-k sdb-about"><strong>{E(m["name"])}</strong>: {E(m["about"])} <a href="{E(m["url"])}" target="_blank" rel="noopener">{E(m["url"].split("//")[-1].strip("/"))} ↗</a></p>'
+                    for m in d.get("new_models") or [] if m.get("about") and any(r["model"] == m["name"] for r in d["rows"]))
     import entryfig2  # noqa: PLC0415  (the term for the program pool, site.json entry_term)
     def lib(h):   # the page says "program library" when entry_term is "library" (Chi 12-03)
         if entryfig2.term(site) != "library":
@@ -448,7 +450,7 @@ def open_panel_plain(site: Site, d: dict, bar: bool) -> str:
             + proto_fold
             + f'<section class="cl-board op-first"><h3 class="cl-h3">Episodic Learning · open board</h3>'
             f'<p class="op-meta">Wheeled Soccer · {len(d["rows"])} models · {n_ep} official matches · updated {E(d.get("updated", ""))}{flag_e}</p>{ep_t}'
-            f'<p class="of-k sdb-k">{key_e}Bradley–Terry strength on an Elo scale, fitted on the official matches; higher is stronger.{ck_ep}</p></section>'
+            f'<p class="of-k sdb-k">{key_e}Bradley–Terry strength on an Elo scale, fitted on the official matches; higher is stronger.{ck_ep}</p>{about}</section>'
             f'<section class="cl-board" id="ws-cont"><h3 class="cl-h3">Continual Learning · open series</h3>'
             f'<p class="op-meta">Wheeled Soccer · {len(crate.get("rows", []))} {"entrants" if champ else "models"} · {n_cl} official matches · updated {E(cl.get("updated", ""))}{flag_c}</p>'
             f'{cl_t}'

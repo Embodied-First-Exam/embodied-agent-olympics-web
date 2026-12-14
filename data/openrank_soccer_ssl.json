@@ -310,7 +310,10 @@
    "maker": "TIGERs Mannheim",
    "harness": "champion software, fixed program",
    "colour": "#C8102E",
-   "entry": "sumatra-tigers-rt4@v1"
+   "entry": "sumatra-tigers-rt4@v1",
+   "tag": "Champion software · TIGERs Mannheim",
+   "url": "https://tigers-mannheim.de/",
+   "about": "Sumatra is the match software of TIGERs Mannheim, champions of the RoboCup Small Size League. It is a fixed program written by a human team; it does not change between or during matches. It entered through the same protocol as the models, as a reference for human engineering."
   }
  ],
  "continual": {
