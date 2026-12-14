@@ -71,7 +71,7 @@ def entries(site: Site, d: dict) -> str:
         ms = "".join(f'<li><b class="or-{"w" if r == "W" else "l"}">{E(r)}</b> {E(sc)} v {E(model_name(o))}</li>' for o, sc, r in e["matches"])
         rows.append(f'<div class="or-e"><h4>{E(e["model"])} <small>joined {E(e["joined"])} · {E(e["version"])}</small></h4>'
                     f'<p><span class="kicker">Placement</span> {E(e["placement"])}</p><ul>{ms}</ul>'
-                    f'<p class="or-c">Confirmed {E(e["confirmed"])}.</p></div>')
+                    f'<p class="or-c">Confirmed {E(e["confirmed"])}.</p>{f"<p class=or-c>{E(e['note'])}</p>" if e.get("note") else ""}</div>')
     how = "".join(f"<li>{E(x)}</li>" for x in d.get("how") or [])
     return (f'<details class="or-how"><summary>How a new model enters, and the three entries</summary>'
             f'<ol class="or-steps">{how}</ol><div class="or-es">{"".join(rows)}</div>'

@@ -363,7 +363,7 @@ def sdb_board(site: Site, rows: list, label: str, mark: tuple = (), mark_label: 
         lab = f"official 95 % interval {ci}" + ((f"; {CK_TERM} {round(c['elo'])}, 95 % interval {round(c['lo'])}–{round(c['hi'])}"
                                                    if c else f"; {CK_TERM}: too few games") if ck is not None else "")
         out.append(f'<div class="mdb-row sdb-row{" is-1" if i == 0 else ""}" role="row">'
-                   f'<span class="mdb-rank" role="cell">{rank}</span><span class="mdb-who" role="rowheader">{model_logo(site, m)}<strong>{E(m["name"])}</strong></span>'
+                   f'<span class="mdb-rank" role="cell">{rank}</span><span class="mdb-who" role="rowheader">{CHAMP_SVG if m["name"] == "Sumatra" else model_logo(site, m)}<strong>{E(m["name"])}</strong></span>'
                    f'<span class="sdb-chart" role="cell" aria-label="{lab}">{bar}</span>'
                    f'<span class="mdb-n sdb-elo" role="cell">{round(elo)}</span><span class="sdb-ci" role="cell">{ci}</span></div>')
         if mark and i + 1 < len(rows) and m["name"] in mark and rows[i + 1][1]["name"] not in mark:
@@ -406,8 +406,10 @@ def open_panel_plain(site: Site, d: dict, bar: bool) -> str:
     by = openrank._models(site, d)
     rec = records(d) or {}
     cl = load()
+    champ = str(_sw(site, "cl_board_champion") or "").strip().lower() in ("1", "true", "on", "yes")   # Chi 12-14 (preview)
+    crate = (cl.get("rating_b") if champ else None) or cl.get("rating") or {}
     n_ep = sum(r["matches"] for r in d["rows"]) // 2
-    n_cl = sum(r["matches"] for r in (cl.get("rating") or {}).get("rows", [])) // 2   # the rated series among the agents
+    n_cl = sum(r["matches"] for r in crate.get("rows", [])) // 2   # the rated series
     counters = "".join(f'<div><b>{E(v)}</b><span>{E(k)}</span></div>' for k, v in (
         ("Sport", "Wheeled Soccer"), ("Models on the board", str(len(d["rows"]))),
         ("Official matches counted", f"{n_ep} Episodic · {n_cl} Continual"), ("Last updated", d.get("updated", ""))))
@@ -415,7 +417,7 @@ def open_panel_plain(site: Site, d: dict, bar: bool) -> str:
     scale = (int(top / 250) + 1) * 250   # the fold's boards keep their own axis
     ep = [(r["rank"], by.get(r["model"], {"name": r["model"]}), r["elo"], r["elo"] - r["pm"], r["elo"] + r["pm"]) for r in d["rows"]]
     cr = [(k + 1, by.get(r["entrant"], {"name": r["entrant"]}), r["elo"], r["lo"], r["hi"])
-          for k, r in enumerate((cl.get("rating") or {}).get("rows", []))]
+          for k, r in enumerate(crate.get("rows", []))]
     cont = cont_on(site)   # Chi 12-03 (side preview first): the Continual board's entry rule, stated where it applies
     cnames = tuple(x[1]["name"] for x in cr) if cont else ()
     ckd = ckpt(site)   # Checkpoint Evaluation of the open board (Chi 12-04): ticks only, on boards that have them
@@ -448,10 +450,11 @@ def open_panel_plain(site: Site, d: dict, bar: bool) -> str:
             f'<p class="op-meta">Wheeled Soccer · {len(d["rows"])} models · {n_ep} official matches · updated {E(d.get("updated", ""))}{flag_e}</p>{ep_t}'
             f'<p class="of-k sdb-k">{key_e}Bradley–Terry strength on an Elo scale, fitted on the official matches; higher is stronger.{ck_ep}</p></section>'
             f'<section class="cl-board" id="ws-cont"><h3 class="cl-h3">Continual Learning · open series</h3>'
-            f'<p class="op-meta">Wheeled Soccer · {len((cl.get("rating") or {}).get("rows", []))} models · {n_cl} official matches · updated {E(cl.get("updated", ""))}{flag_c}</p>'
+            f'<p class="op-meta">Wheeled Soccer · {len(crate.get("rows", []))} {"entrants" if champ else "models"} · {n_cl} official matches · updated {E(cl.get("updated", ""))}{flag_c}</p>'
             f'{cl_t}'
-            f'<p class="of-k sdb-k">{key_c}Bradley–Terry strength fitted on the seven-match series between the agents, on the '
-            f'Episodic board\'s scale.{ck_cl}</p></section>'
+            f'<p class="of-k sdb-k">{key_c}Bradley–Terry strength fitted on the seven-match series'
+            + (", each agent's series against Sumatra included; Sumatra is a fixed program, so it is rated here and has no adaptation index. On the " if champ else " between the agents, on the ")
+            + f'Episodic board\'s scale.{ck_cl}</p></section>'
             f'{more}</div>')
 
 
