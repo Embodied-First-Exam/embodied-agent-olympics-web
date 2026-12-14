@@ -16,6 +16,16 @@
   "episodic": [],
   "continual": [
    {
+    "entrant": "Sumatra",
+    "id": "sumatra",
+    "elo": 1327.8,
+    "lo": 1256.5,
+    "hi": 1412.9,
+    "games": 168,
+    "score": 142.5,
+    "official_rating": 1222
+   },
+   {
     "entrant": "GPT-6.2 Astra",
     "id": "astra62-sub",
     "elo": 1130.3,
@@ -70,5 +80,6 @@
   "nodes": "Quest quest13 / quest14 Xeon Platinum 8592+ (own, borrowed nrt4945, borrowed byn3936) and MBZUAI CPU nodes: {\"quest\": 39, \"mbz\": 62, \"questch\": 23, \"questml\": 44}; S2f entirely on MBZUAI; machine class passed the registered cross-class check (A-21)",
   "score": "regulation goals, win 1 / level 0.5 / loss 0 (as the Episodic tick); primary_score_variant = ADAPTX primary score A-04 (shoot-out win counts as a win)",
   "validity": "ADAPTX blind gate (A-15 / A-24 machine-pause rule); all games valid (voids replayed)"
- }
+ },
+ "sumatra_note": "12-14 PREVIEW: Sumatra's row = variant (i) of /data/eo/openentry_1203/board/ckpt_sumatra_continual.json: the 168 released champion-series replay games (each agent's 7 saved versions x 8 games against the champion software, adaptx_release_1130/C{1,2,3}f_curve.csv; Sumatra 142.5 of 168) rated against the three published values held fixed; the three rows are unchanged. Joint fit of all four (336 games, mean of the three agents = 1000): Sumatra 1323.5 [1249.9, 1412.8], GPT-6.2 1108.3, Fable 1060.8, Carbon 830.9. Condition differences: curve games 8 seeds in one seat order (diagonal 4 seeds x 2 orders); the champion series' own Sumatra seat; sites."
 }
