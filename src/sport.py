@@ -717,7 +717,8 @@ def records(site: Site, d: dict) -> str:
     champ_sub = "Round robin and play-offs · medals" if d.get("format") != "solo" else "Medal series · 3 matches"
     sid = d.get("sport")
     em = medals.episodic_medals(site)
-    # Chi 12-03: Episodic Learning first (the default tab), Continual Learning second, then the open ranking if any
+    # Chi 12-03: Episodic Learning, then Continual Learning; Chi 12-15: a sport with an open ranking shows that tab first
+    # (the default on load), then Episodic Learning and Continual Learning; other sports keep Episodic Learning first
     tabs = []
     pb = medals.paper_board(site, sid)
     if pb and pb.get("records") and oa:  # the paper's board with its match records in the sport-page data
@@ -735,7 +736,9 @@ def records(site: Site, d: dict) -> str:
         cl2 = clseries.on(site) and sid == "soccer_ssl"   # the Leaderboard tab's two boards (Episodic + Continual Learning)
         tabs.append(("open", "Open ranking", f'{len(ob["rows"])} entrants · open entry',
                      clseries.open_panel(site, ob) if cl2 else openrank.block(site, ob, heading=False)))
-    btns = "".join(f'<button type="button" class="tab{" is-on" if k == 0 else ""}" data-sptab="{t}" role="tab">{l}<small>{E(sub)}</small></button>'
+        tabs.insert(0, tabs.pop())   # Chi 12-15: Open ranking first
+    btns = "".join(f'<button type="button" class="tab{" is-on" if k == 0 else ""}" data-sptab="{t}" role="tab" '
+                   f'aria-selected="{"true" if k == 0 else "false"}">{l}<small>{E(sub)}</small></button>'
                    for k, (t, l, sub, _) in enumerate(tabs))
     panels = "".join(f'<div class="sp-panel{" is-on" if k == 0 else ""}" data-sppanel="{t}">{body}</div>' for k, (t, _, _, body) in enumerate(tabs))
     rp = ("Click a result or a knockout card to play the full match: unedited, in real time." if site.cfg.get("replay_base")

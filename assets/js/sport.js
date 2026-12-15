@@ -3,14 +3,30 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-  /* Continual Learning (Championship) / Episodic Learning (Open Arena) tabs */
+  /* record tabs (Open ranking first where a sport has one, then Episodic Learning and Continual Learning); the first is
+     on at load. A hash naming a tab (#open, #episodic / #arena, #continual / #champ) or an element inside a panel opens it. */
+  const SPALIAS = { episodic: "arena", continual: "champ" };
+  const spPick = (g, key) => {
+    const b = $$("[data-sptab]", g).find((x) => x.dataset.sptab === key);
+    if (!b) return false;
+    $$("[data-sptab]", g).forEach((x) => { x.classList.toggle("is-on", x === b); x.setAttribute("aria-selected", x === b); });
+    $$("[data-sppanel]", g.parentElement).forEach((p) => p.classList.toggle("is-on", p.dataset.sppanel === key));
+    return true;
+  };
+  const spHash = () => {
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (!h) return;
+    const el = document.getElementById(h), pn = el && el.closest("[data-sppanel]");
+    $$("[data-sptabs]").forEach((g) => {
+      if (pn && g.parentElement.contains(pn)) { spPick(g, pn.dataset.sppanel); el.scrollIntoView(); }
+      else if (spPick(g, SPALIAS[h] || h)) { const r = g.closest(".sp-block"); if (r) r.scrollIntoView(); }
+    });
+  };
   $$("[data-sptabs]").forEach((g) => {
-    const box = g.parentElement;
-    $$("[data-sptab]", g).forEach((b) => b.addEventListener("click", () => {
-      $$("[data-sptab]", g).forEach((x) => { x.classList.toggle("is-on", x === b); x.setAttribute("aria-selected", x === b); });
-      $$("[data-sppanel]", box).forEach((p) => p.classList.toggle("is-on", p.dataset.sppanel === b.dataset.sptab));
-    }));
+    $$("[data-sptab]", g).forEach((b) => b.addEventListener("click", () => spPick(g, b.dataset.sptab)));
   });
+  spHash();
+  addEventListener("hashchange", spHash);
 
   /* model selector (How they built it) */
   $$("[data-msel]").forEach((b) => b.addEventListener("click", () => {
