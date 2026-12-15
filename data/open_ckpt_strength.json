@@ -17,112 +17,167 @@
    {
     "entrant": "Sumatra",
     "id": "sumatra-tigers-rt4",
-    "elo": 1608.5,
-    "lo": 1423.5,
-    "hi": 1958.9,
+    "elo": 1503.0,
+    "lo": 1318.0,
+    "hi": 1853.4,
     "games": 36,
     "score": 29.5,
-    "official_rating": 1492
+    "official_rating": 1492,
+    "unshifted": {
+     "elo": 1608.5,
+     "lo": 1423.5,
+     "hi": 1958.9
+    }
    },
    {
     "entrant": "GPT-6.2 Astra",
     "id": "astra62-sub",
-    "elo": 1489.1,
-    "lo": 1297.5,
-    "hi": 1725.7,
+    "elo": 1383.6,
+    "lo": 1192.0,
+    "hi": 1620.2,
     "games": 24,
     "score": 20.0,
-    "official_rating": 1537
+    "official_rating": 1537,
+    "unshifted": {
+     "elo": 1489.1,
+     "lo": 1297.5,
+     "hi": 1725.7
+    }
    },
    {
     "entrant": "Claude Fable 5.2",
     "id": "fable52-cc322",
-    "elo": 1422.5,
-    "lo": 1186.6,
-    "hi": 1789.6,
+    "elo": 1317.0,
+    "lo": 1081.1,
+    "hi": 1684.1,
     "games": 54,
     "score": 44.5,
-    "official_rating": 1424
+    "official_rating": 1424,
+    "unshifted": {
+     "elo": 1422.5,
+     "lo": 1186.6,
+     "hi": 1789.6
+    }
    },
    {
     "entrant": "Gemini 4 Carbon",
     "id": "gemini-carbon",
-    "elo": 1303.5,
-    "lo": 1018.8,
-    "hi": 1664.4,
+    "elo": 1198.0,
+    "lo": 913.3,
+    "hi": 1558.9,
     "games": 30,
     "score": 19.5,
-    "official_rating": 1307
+    "official_rating": 1307,
+    "unshifted": {
+     "elo": 1303.5,
+     "lo": 1018.8,
+     "hi": 1664.4
+    }
    },
    {
     "entrant": "Gemini 4 Neon",
     "id": "gemini-neon",
-    "elo": 1214.3,
-    "lo": 829.2,
-    "hi": 1555.9,
+    "elo": 1108.8,
+    "lo": 723.7,
+    "hi": 1450.4,
     "games": 30,
     "score": 15.5,
-    "official_rating": 1168
+    "official_rating": 1168,
+    "unshifted": {
+     "elo": 1214.3,
+     "lo": 829.2,
+     "hi": 1555.9
+    }
    },
    {
     "entrant": "Gemini 4 Argon",
     "id": "gemini",
-    "elo": 1184.0,
-    "lo": 853.8,
-    "hi": 1565.7,
+    "elo": 1078.5,
+    "lo": 748.3,
+    "hi": 1460.2,
     "games": 54,
     "score": 32.5,
-    "official_rating": 954
+    "official_rating": 954,
+    "unshifted": {
+     "elo": 1184.0,
+     "lo": 853.8,
+     "hi": 1565.7
+    }
    },
    {
     "entrant": "Claude Opus 5.5",
     "id": "opus",
-    "elo": 1173.7,
-    "lo": 939.4,
-    "hi": 1421.3,
+    "elo": 1068.2,
+    "lo": 833.9,
+    "hi": 1315.8,
     "games": 48,
     "score": 26.0,
-    "official_rating": 1060
+    "official_rating": 1060,
+    "unshifted": {
+     "elo": 1173.7,
+     "lo": 939.4,
+     "hi": 1421.3
+    }
    },
    {
     "entrant": "GPT-6 Astra",
     "id": "astra-sub",
-    "elo": 929.4,
-    "lo": 642.4,
-    "hi": 1117.6,
+    "elo": 823.9,
+    "lo": 536.9,
+    "hi": 1012.1,
     "games": 48,
     "score": 16.0,
-    "official_rating": 844
+    "official_rating": 844,
+    "unshifted": {
+     "elo": 929.4,
+     "lo": 642.4,
+     "hi": 1117.6
+    }
    },
    {
     "entrant": "Kimi 3.1 Pro",
     "id": "kimi",
-    "elo": 716.1,
-    "lo": 440.8,
-    "hi": 994.2,
+    "elo": 610.6,
+    "lo": 335.3,
+    "hi": 888.7,
     "games": 30,
     "score": 11.5,
-    "official_rating": 739
+    "official_rating": 739,
+    "unshifted": {
+     "elo": 716.1,
+     "lo": 440.8,
+     "hi": 994.2
+    }
    },
    {
     "entrant": "DeepSeek V4.1 Flash",
     "id": "deepseek-flash-sh",
-    "elo": 371.8,
-    "lo": 39.5,
-    "hi": 629.2,
+    "elo": 266.3,
+    "lo": -66.0,
+    "hi": 523.7,
     "games": 36,
     "score": 5.0,
-    "official_rating": 382
+    "official_rating": 382,
+    "unshifted": {
+     "elo": 371.8,
+     "lo": 39.5,
+     "hi": 629.2
+    }
    },
    {
     "entrant": "GLM 5.3 Flash",
     "id": "glm-flash-sh",
-    "elo": 195.8,
-    "lo": 9.6,
-    "hi": 609.4,
+    "elo": 90.3,
+    "lo": -95.9,
+    "hi": 503.9,
     "games": 30,
     "score": 1.5,
-    "official_rating": 586
+    "official_rating": 586,
+    "unshifted": {
+     "elo": 195.8,
+     "lo": 9.6,
+     "hi": 609.4
+    }
    }
   ],
   "continual": []
@@ -137,5 +192,7 @@
   "validity": "framework verdict valid + late-step p99 <= 50 ms and world lag p99 <= 0.5 s + world steps > 0, no no-show seat, each program >= 0.5 x its official live acts per step"
  },
  "attempts": 192,
- "sumatra_note": "12-14: Sumatra's row = variant (i) of /data/eo/openentry_1203/board/ckpt_sumatra.json: its 36 games (6 official matches x 3 seeds x 2 seat orders, all valid) rated against the ten published values held fixed; the ten rows are unchanged. Variant (ii), a joint refit of all eleven, gives Sumatra 1561.9 [1339.2, 1915.4] and moves every other row down by 28 to 65. Declared differences: runner (one game per node), Sumatra's side is the fixed entry, live matches on the neutral-prompt Task."
+ "sumatra_note": "12-14: Sumatra's row = variant (i) of /data/eo/openentry_1203/board/ckpt_sumatra.json: its 36 games (6 official matches x 3 seeds x 2 seat orders, all valid) rated against the ten published values held fixed; the ten rows are unchanged. Variant (ii), a joint refit of all eleven, gives Sumatra 1561.9 [1339.2, 1915.4] and moves every other row down by 28 to 65. Declared differences: runner (one game per node), Sumatra's side is the fixed entry, live matches on the neutral-prompt Task.",
+ "anchor_shift": -105.53,
+ "anchor_note": "12-15: elo / lo / hi of every row (Sumatra's included) shifted by anchor_shift = -105.53 so that the mean of the ten models fitted before Sumatra equals their mean on the current official board (table_after_333.json); the fit's own values (mean of those entrants = 1000) are kept per row under 'unshifted'. A constant shift changes no order and no interval width."
 }
