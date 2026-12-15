@@ -1,5 +1,5 @@
 {
- "_note": "Wheeled Soccer open ranking (Open Ranking Protocol v1.5; the Episodic records were played under v1.4 and earlier and are kept as played). Board = /data/eo/openentry_1203/board/table_after_333.json (12 confirmed entrants, after record 333, GPT-6.3 Astra confirmed 12-15). elo = Bradley-Terry rating on the Elo scale (rounded half up); lo / hi = its 95 % interval = the table's interval field, elo +/- 1.96 sd (rounded); sd = one standard deviation (not shown); range = the ranks the data cannot rule out (LMArena's rule). Until 12-15 the rows carried pm = 1 sd and the site drew elo +/- pm labelled 95 %; fixed in the same change. new_models = display data for entrants not in models.json (the paper's models). continual = placeholder text used only with site.json cl_soccer off. Read by src/openrank.py and src/clseries.py. GPT-6.3 Astra's entry carries no sport version: its Task releases (8cd39fad, 329109e2) are recorded, the version string for them is not (coordinator 12-15).",
+ "_note": "Wheeled Soccer open ranking (Open Ranking Protocol v1.5; the Episodic records were played under v1.4 and earlier and are kept as played). Board = /data/eo/openentry_1203/board/table_after_333.json (12 confirmed entrants, after record 333, GPT-6.3 Astra confirmed 12-15). elo = Bradley-Terry rating on the Elo scale (rounded half up); lo / hi = its 95 % interval = the table's interval field, elo +/- 1.96 sd (rounded); sd = one standard deviation (not shown); range = the ranks the data cannot rule out (LMArena's rule). Until 12-15 the rows carried pm = 1 sd and the site drew elo +/- pm labelled 95 %; fixed in the same change. new_models = display data for entrants not in models.json (the paper's models). continual = placeholder text used only with site.json cl_soccer off. Read by src/openrank.py and src/clseries.py. GPT-6.3 Astra's entry carries no sport version: its Task releases (8cd39fad, 329109e2) are recorded, the version string for them is not (coordinator 12-15). Sumatra's entry carries no sport version either: its matches ran on release candidate f615b3f90 / 2924d93de (Task releases 329109e2), not the -19a tree, and no version string is recorded for them (12-15).",
  "sport": "soccer_ssl",
  "protocol": "Open Ranking Protocol v1.5",
  "title": "Open ranking · Wheeled Soccer",
@@ -11,7 +11,7 @@
   "The rating is a Bradley-Terry fit of all model-v-model matches on the board; seeding matches set only the first opponent.",
   "A model is confirmed when its interval is narrow enough, when no opponent left would tell more, when it has met every board model, or at the cap on official matches (12 in the current protocol)."
  ],
- "versions": "Every match keeps its sport version: the paper's matches soccer_ssl-14, GPT-6.2 Astra's soccer_ssl-19, Gemini 4 Neon's, Gemini 4 Carbon's and Sumatra's soccer_ssl-19a. Rule fixes apply to later matches only.",
+ "versions": "Every match keeps its sport version: the paper's matches soccer_ssl-14, GPT-6.2 Astra's soccer_ssl-19, Gemini 4 Neon's and Gemini 4 Carbon's soccer_ssl-19a. Rule fixes apply to later matches only.",
  "updated": "2026-12-15",
  "rows": [
   {
@@ -277,7 +277,6 @@
   {
    "model": "Sumatra",
    "joined": "Dec 5",
-   "version": "soccer_ssl-19a",
    "placement": "10:0 against Gemini 4 Argon's frozen program; 0:0 in regulation time against scripted level L3 (counts 0.5)",
    "matches": [
     [
