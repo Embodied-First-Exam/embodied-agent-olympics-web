@@ -173,7 +173,7 @@ def board2_rated(site: Site, d: dict, scale: int, champion: bool = False) -> str
             + L("The record of every match (win 1, draw 0.5), the champion software included; a record, not a ranking.", "p", "cl-fine")
             + pts[m1:m2] + '</details>')
     return (f'<section class="cl-board" id="ws-continual"><h3 class="cl-h3">{L("Continual Learning")}</h3>'
-            + L((f"Release v1.0.1 series: {_and([r['entrant'] for r in R['rows'] if r['entrant'] != 'Sumatra'])}, and the champion software as a reference. "
+            + L((f"Release v1.0.1 series: {_and([r['entrant'] for r in R['rows'] if r['entrant'] != 'Sumatra'])}, and the champion software. "
                  "Each series is seven matches between two entrants; an agent " if champion else
                  "Release v1.0.1 series: GPT-6.2 Astra, Claude Fable 5.2 and Gemini 4 Carbon. Each pair plays a series of seven matches; an agent ")
                 + "keeps its workspace from match to match, and the program it leaves after each match is saved.", "p", "cl-sub")
@@ -394,7 +394,7 @@ def sdb_board(site: Site, rows: list, label: str, mark: tuple = (), mark_label: 
         bar = (f'<svg class="of-bar sdb-bar{" sdb-bar--both" if ck is not None else ""}" viewBox="0 0 {SDB_W} 30" '
                f'preserveAspectRatio="none" aria-hidden="true">{grid}{marks}</svg>')
         ci = f'{_num(lo)}–{_num(hi)}'
-        lab = f"official 95 % interval {ci}" + ((f"; {CK_TERM} {round(c['elo'])}, 95 % interval {round(c['lo'])}–{round(c['hi'])}"
+        lab = f"official 95 % interval {ci}" + ((f"; {CK_TERM} {_num(c['elo'])}, 95 % interval {_num(c['lo'])}–{_num(c['hi'])}"
                                                    if c else f"; {CK_TERM}: too few games") if ck is not None else "")
         out.append(f'<div class="mdb-row sdb-row{" is-1" if i == 0 else ""}" role="row">'
                    f'<span class="mdb-rank" role="cell">{rank}</span><span class="mdb-who" role="rowheader">{model_logo(site, m) or (CHAMP_SVG if m["name"] == "Sumatra" else "")}<strong>{E(m["name"])}</strong>{f' <a class="sdb-tag" href="{E(m["url"])}" target="_blank" rel="noopener">{E(m["tag"])} <span aria-hidden="true">↗</span></a>' if m.get("tag") and m.get("url") else ""}</span>'
