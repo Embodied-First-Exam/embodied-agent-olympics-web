@@ -45,13 +45,13 @@ def table(site: Site, d: dict) -> str:
     after the interval; rank range kept. One neutral bar colour (Chi 11-25)."""
     import clseries  # noqa: PLC0415  (the Checkpoint Evaluation tick, Chi 12-04)
     by = _models(site, d)
-    top = max(r["elo"] + r["pm"] for r in d["rows"])
+    top = max(clseries.ci95(r)[1] for r in d["rows"])
     scale = (int(top / 250) + 1) * 250  # axis end: the next 250 above the highest interval end
     pc = lambda v: max(0.0, min(100.0, v / scale * 100))  # noqa: E731
     ticks = "".join(f'<span style="left:{pc(t):.2f}%">{t}</span>' for t in range(0, scale + 1, 500))
     body = []
     for r in d["rows"]:
-        lo, hi = r["elo"] - r["pm"], r["elo"] + r["pm"]
+        lo, hi = clseries.ci95(r)
         body.append(
             f'<tr><td class="mt-rank">{r["rank"]}</td><td>{_who(site, by.get(r["model"], {"name": r["model"]}), r.get("new") and not _no_new(site))}</td>'
             f'<td class="orb-c"><div class="orb"><i class="orb-bar" style="width:{pc(r["elo"]):.2f}%"></i>'
@@ -60,9 +60,15 @@ def table(site: Site, d: dict) -> str:
             f'<td class="or-k">{r["range"][0]}–{r["range"][1]}</td></tr>')
     return (f'<div class="mt-wrap"><table class="mt mt--home or-t or-t--bar"><thead><tr><th>#</th><th>AI agent</th>'
             f'<th class="orb-c"><span class="orb-ax">{ticks}</span></th><th>Rank range</th></tr></thead><tbody>{"".join(body)}</tbody></table></div>'
-            f'<p class="rp-note">{len(d["rows"])} models, all confirmed · {E(d["protocol"])} · Bradley–Terry rating on the Elo scale. '
+            f'<p class="rp-note">{len(d["rows"])} entrants, all confirmed · {E(d["protocol"])} · Bradley–Terry rating on the Elo scale. '
             f'Bars start at Elo 0 (the scale has no natural zero; differences between models are what counts); the line on each bar is the '
             f'95 % interval, the number is the rating. Rank range = the places the matches cannot yet rule out. Updated {E(d.get("updated", ""))}.{clseries.orb_ck_note(site)}</p>')
+
+
+def n_entries(d: dict) -> str:
+    """The number of entries in words (the fold's summary line)."""
+    n = len(d.get("entries") or [])
+    return ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")[n] if n <= 10 else str(n)
 
 
 def entries(site: Site, d: dict) -> str:
@@ -73,7 +79,7 @@ def entries(site: Site, d: dict) -> str:
                     f'<p><span class="kicker">Placement</span> {E(e["placement"])}</p><ul>{ms}</ul>'
                     f'<p class="or-c">Confirmed {E(e["confirmed"])}.</p>{f"<p class=or-c>{E(e['note'])}</p>" if e.get("note") else ""}</div>')
     how = "".join(f"<li>{E(x)}</li>" for x in d.get("how") or [])
-    return (f'<details class="or-how"><summary>How a new model enters, and the three entries</summary>'
+    return (f'<details class="or-how"><summary>How a new model enters, and the {n_entries(d)} entries</summary>'
             f'<ol class="or-steps">{how}</ol><div class="or-es">{"".join(rows)}</div>'
             f'<p class="rp-note">{E(d.get("not_played", ""))} {E(d.get("versions", ""))}</p></details>')
 
@@ -104,7 +110,7 @@ def home_section(site: Site) -> str:
 <section class="pg pgr2 pglb" data-inview id="open-ranking" data-snav="Open ranking">
   <div class="wrap">
     <header class="ch-head ch-head--k"><h2>{E(d["title"])}</h2>
-      <p class="lbx-def">Open entry · {len(d["rows"])} models · Episodic Learning, a fresh workspace every match</p></header>
+      <p class="lbx-def">Open entry · {len(d["rows"])} entrants · Episodic Learning, a fresh workspace every match</p></header>
     {block(site, d)}
   </div>
 </section>""")
