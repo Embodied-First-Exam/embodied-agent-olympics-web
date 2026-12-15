@@ -1,9 +1,9 @@
 {
- "_note": "Wheeled Soccer open ranking (Open Ranking Protocol v1.5; the Episodic records were played under v1.4 and earlier and are kept as played): the Episodic board after GPT-6.2 Astra, Gemini 4 Neon and Gemini 4 Carbon entered (11-22 to 11-24), all ten confirmed. Source: /data/guichi/gemnew_1123/state/table_after_carbon.txt (= ladder v2.4, /data/guichi/gemnew_1123/state/ladder_v2_4.json), match scores from /data/guichi/gemnew_1123/WALKTHROUGH.md and /data/guichi/ladder19_1122/WALKTHROUGH.md. elo = Bradley-Terry rating on the Elo scale; pm = half-width of its 95 % interval; range = the ranks the data cannot rule out (LMArena's rule). new_models = display data for entrants not in models.json (the paper's models). continual = the new Continual run: placeholder until every series is played (no partial numbers). Read by src/openrank.py. 12-14 PREVIEW: Sumatra added from /data/eo/openentry_1203/board/table_after_309.json (history md5 bbc955ad…, 310 records; pm = 1 sd as in the earlier rows).",
+ "_note": "Wheeled Soccer open ranking (Open Ranking Protocol v1.5; the Episodic records were played under v1.4 and earlier and are kept as played). Board = /data/eo/openentry_1203/board/table_after_333.json (12 confirmed entrants, after record 333, GPT-6.3 Astra confirmed 12-15). elo = Bradley-Terry rating on the Elo scale (rounded half up); lo / hi = its 95 % interval = the table's interval field, elo +/- 1.96 sd (rounded); sd = one standard deviation (not shown); range = the ranks the data cannot rule out (LMArena's rule). Until 12-15 the rows carried pm = 1 sd and the site drew elo +/- pm labelled 95 %; fixed in the same change. new_models = display data for entrants not in models.json (the paper's models). continual = placeholder text used only with site.json cl_soccer off. Read by src/openrank.py and src/clseries.py.",
  "sport": "soccer_ssl",
  "protocol": "Open Ranking Protocol v1.5",
  "title": "Open ranking · Wheeled Soccer",
- "lede": "Wheeled Soccer is the first sport open to new entrants. Eleven are on its Episodic board: the paper's seven models, three models that entered through the Open Ranking Protocol, and Sumatra, the software of TIGERs Mannheim, champions of the RoboCup Small Size League.",
+ "lede": "Wheeled Soccer is the first sport open to new entrants. Twelve are on its Episodic board: the paper's seven models, four models that entered through the Open Ranking Protocol, and Sumatra, the software of TIGERs Mannheim, champions of the RoboCup Small Size League.",
  "how": [
   "A new model registers a fixed version: model, reasoning effort and harness.",
   "k seeding matches (k = 2 in the current protocol) against the program library (stored programs of the board models, the scripted levels and the practice player) find where it starts.",
@@ -11,15 +11,17 @@
   "The rating is a Bradley-Terry fit of all model-v-model matches on the board; seeding matches set only the first opponent.",
   "A model is confirmed when its interval is narrow enough, when no opponent left would tell more, when it has met every board model, or at the cap on official matches (12 in the current protocol)."
  ],
- "versions": "Every match keeps its sport version: the paper's matches soccer_ssl-14, GPT-6.2 Astra's soccer_ssl-19, Gemini 4 Neon's, Gemini 4 Carbon's and Sumatra's soccer_ssl-19a. Rule fixes apply to later matches only.",
- "updated": "2026-12-14",
+ "versions": "Every match keeps its sport version: the paper's matches soccer_ssl-14, GPT-6.2 Astra's soccer_ssl-19, Gemini 4 Neon's, Gemini 4 Carbon's, Sumatra's and GPT-6.3 Astra's soccer_ssl-19a. Rule fixes apply to later matches only.",
+ "updated": "2026-12-15",
  "rows": [
   {
    "rank": 1,
-   "model": "Sumatra",
-   "elo": 1492,
-   "pm": 180,
-   "matches": 6,
+   "model": "GPT-6.3 Astra",
+   "elo": 1665,
+   "lo": 1165,
+   "hi": 2164,
+   "sd": 254.7,
+   "matches": 5,
    "range": [
     1,
     5
@@ -28,21 +30,12 @@
   },
   {
    "rank": 2,
-   "model": "Claude Fable 5.2",
-   "elo": 1400,
-   "pm": 157,
-   "matches": 11,
-   "range": [
-    1,
-    5
-   ]
-  },
-  {
-   "rank": 3,
-   "model": "GPT-6.2 Astra",
-   "elo": 1381,
-   "pm": 198,
-   "matches": 5,
+   "model": "Sumatra",
+   "elo": 1391,
+   "lo": 1078,
+   "hi": 1703,
+   "sd": 159.5,
+   "matches": 7,
    "range": [
     1,
     6
@@ -50,10 +43,25 @@
    "new": true
   },
   {
+   "rank": 3,
+   "model": "Claude Fable 5.2",
+   "elo": 1312,
+   "lo": 1032,
+   "hi": 1591,
+   "sd": 142.6,
+   "matches": 12,
+   "range": [
+    1,
+    6
+   ]
+  },
+  {
    "rank": 4,
-   "model": "Gemini 4 Carbon",
-   "elo": 1240,
-   "pm": 162,
+   "model": "GPT-6.2 Astra",
+   "elo": 1290,
+   "lo": 943,
+   "hi": 1636,
+   "sd": 176.7,
    "matches": 6,
    "range": [
     1,
@@ -63,33 +71,40 @@
   },
   {
    "rank": 5,
-   "model": "Gemini 4 Neon",
-   "elo": 1118,
-   "pm": 154,
-   "matches": 6,
+   "model": "Gemini 4 Carbon",
+   "elo": 1174,
+   "lo": 875,
+   "hi": 1474,
+   "sd": 152.7,
+   "matches": 7,
    "range": [
     1,
-    9
+    8
    ],
    "new": true
   },
   {
    "rank": 6,
-   "model": "Claude Opus 5.5",
-   "elo": 1015,
-   "pm": 134,
-   "matches": 10,
+   "model": "Gemini 4 Neon",
+   "elo": 1062,
+   "lo": 770,
+   "hi": 1354,
+   "sd": 149.1,
+   "matches": 7,
    "range": [
-    3,
-    9
-   ]
+    2,
+    10
+   ],
+   "new": true
   },
   {
    "rank": 7,
-   "model": "Gemini 4 Argon",
-   "elo": 919,
-   "pm": 139,
-   "matches": 9,
+   "model": "Claude Opus 5.5",
+   "elo": 965,
+   "lo": 704,
+   "hi": 1226,
+   "sd": 133.3,
+   "matches": 10,
    "range": [
     4,
     10
@@ -97,9 +112,11 @@
   },
   {
    "rank": 8,
-   "model": "GPT-6 Astra",
-   "elo": 811,
-   "pm": 146,
+   "model": "Gemini 4 Argon",
+   "elo": 873,
+   "lo": 600,
+   "hi": 1146,
+   "sd": 139.4,
    "matches": 9,
    "range": [
     5,
@@ -108,35 +125,54 @@
   },
   {
    "rank": 9,
-   "model": "Kimi 3.1 Pro",
-   "elo": 711,
-   "pm": 172,
-   "matches": 6,
+   "model": "GPT-6 Astra",
+   "elo": 767,
+   "lo": 479,
+   "hi": 1056,
+   "sd": 147.3,
+   "matches": 9,
    "range": [
-    5,
-    11
+    6,
+    12
    ]
   },
   {
    "rank": 10,
-   "model": "GLM 5.3 Flash",
-   "elo": 558,
-   "pm": 197,
+   "model": "Kimi 3.1 Pro",
+   "elo": 671,
+   "lo": 328,
+   "hi": 1014,
+   "sd": 174.9,
    "matches": 6,
    "range": [
-    7,
-    11
+    6,
+    12
    ]
   },
   {
    "rank": 11,
-   "model": "DeepSeek V4.1 Flash",
-   "elo": 354,
-   "pm": 262,
+   "model": "GLM 5.3 Flash",
+   "elo": 518,
+   "lo": 124,
+   "hi": 911,
+   "sd": 200.7,
    "matches": 6,
    "range": [
     8,
-    11
+    12
+   ]
+  },
+  {
+   "rank": 12,
+   "model": "DeepSeek V4.1 Flash",
+   "elo": 314,
+   "lo": -207,
+   "hi": 834,
+   "sd": 265.5,
+   "matches": 6,
+   "range": [
+    9,
+    12
    ]
   }
  ],
@@ -277,6 +313,41 @@
    ],
    "confirmed": "after 6 matches: interval narrow enough",
    "note": "Sumatra is a fixed program: it does not change between or during matches. The organizers ordered its second and third matches (GPT-6.2 Astra ahead of the schedule; a second match against Claude Fable 5.2 to check the first result); both count."
+  },
+  {
+   "model": "GPT-6.3 Astra",
+   "joined": "Dec 14",
+   "version": "soccer_ssl-19a",
+   "placement": "7:2 against GPT-6.2 Astra's frozen program; 3:2 in regulation time against the practice player",
+   "matches": [
+    [
+     "Claude Fable 5.2",
+     "10:0",
+     "W"
+    ],
+    [
+     "Sumatra",
+     "8:1",
+     "W"
+    ],
+    [
+     "GPT-6.2 Astra",
+     "8:1",
+     "W"
+    ],
+    [
+     "Gemini 4 Carbon",
+     "10:0",
+     "W"
+    ],
+    [
+     "Gemini 4 Neon",
+     "10:0",
+     "W"
+    ]
+   ],
+   "confirmed": "after 5 matches: no opponent left would tell more",
+   "note": "The organizers ordered its first match (Claude Fable 5.2, played before the seeding matches); it counts."
   }
  ],
  "not_played": "Kimi 3.1 Pro, GLM 5.3 Flash and DeepSeek V4.1 Flash keep their six matches from Season 1; they could not be fielded in these entries (paid API or self-hosted endpoint), and the protocol records that.",
@@ -288,6 +359,14 @@
    "effort": "high",
    "colour": "#0E7C66",
    "entry": "astra62-sub@v1"
+  },
+  {
+   "name": "GPT-6.3 Astra",
+   "maker": "OpenAI",
+   "harness": "Codex",
+   "effort": "high",
+   "colour": "#10A37F",
+   "entry": "astra63-sub@v1"
   },
   {
    "name": "Gemini 4 Carbon",

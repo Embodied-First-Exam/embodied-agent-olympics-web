@@ -137,5 +137,5 @@
   "validity": "framework verdict valid + late-step p99 <= 50 ms and world lag p99 <= 0.5 s + world steps > 0, no no-show seat, each program >= 0.5 x its official live acts per step"
  },
  "attempts": 192,
- "sumatra_note": "12-14 PREVIEW: Sumatra's row = variant (i) of /data/eo/openentry_1203/board/ckpt_sumatra.json: its 36 games (6 official matches x 3 seeds x 2 seat orders, all valid) rated against the ten published values held fixed; the ten rows are unchanged. Variant (ii), a joint refit of all eleven, gives Sumatra 1561.9 [1339.2, 1915.4] and moves every other row down by 28 to 65. Declared differences: runner (one game per node), Sumatra's side is the fixed entry, live matches on the neutral-prompt Task."
+ "sumatra_note": "12-14: Sumatra's row = variant (i) of /data/eo/openentry_1203/board/ckpt_sumatra.json: its 36 games (6 official matches x 3 seeds x 2 seat orders, all valid) rated against the ten published values held fixed; the ten rows are unchanged. Variant (ii), a joint refit of all eleven, gives Sumatra 1561.9 [1339.2, 1915.4] and moves every other row down by 28 to 65. Declared differences: runner (one game per node), Sumatra's side is the fixed entry, live matches on the neutral-prompt Task."
 }
