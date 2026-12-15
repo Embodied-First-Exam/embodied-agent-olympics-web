@@ -15,6 +15,21 @@
  "boards": {
   "episodic": [
    {
+    "entrant": "GPT-6.3 Astra",
+    "id": "astra63-sub",
+    "elo": 2061.2,
+    "lo": 1912.8,
+    "hi": 2157.5,
+    "games": 30,
+    "score": 30.0,
+    "official_rating": 1665,
+    "unshifted": {
+     "elo": 2166.7,
+     "lo": 2018.3,
+     "hi": 2263.0
+    }
+   },
+   {
     "entrant": "Sumatra",
     "id": "sumatra-tigers-rt4",
     "elo": 1503.0,
@@ -194,5 +209,6 @@
  "attempts": 192,
  "sumatra_note": "12-14: Sumatra's row = variant (i) of /data/eo/openentry_1203/board/ckpt_sumatra.json: its 36 games (6 official matches x 3 seeds x 2 seat orders, all valid) rated against the ten published values held fixed; the ten rows are unchanged. Variant (ii), a joint refit of all eleven, gives Sumatra 1561.9 [1339.2, 1915.4] and moves every other row down by 28 to 65. Declared differences: runner (one game per node), Sumatra's side is the fixed entry, live matches on the neutral-prompt Task.",
  "anchor_shift": -105.53,
- "anchor_note": "12-15: elo / lo / hi of every row (Sumatra's included) shifted by anchor_shift = -105.53 so that the mean of the ten models fitted before Sumatra equals their mean on the current official board (table_after_333.json); the fit's own values (mean of those entrants = 1000) are kept per row under 'unshifted'. A constant shift changes no order and no interval width."
+ "anchor_note": "12-15: elo / lo / hi of every row (Sumatra's included) shifted by anchor_shift = -105.53 so that the mean of the ten models fitted before Sumatra equals their mean on the current official board (table_after_333.json); the fit's own values (mean of those entrants = 1000) are kept per row under 'unshifted'. A constant shift changes no order and no interval width.",
+ "gpt63_note": "12-15: GPT-6.3 Astra's row = variant (i) of /data/eo/openentry_1203/board/ckpt_gpt63.json: its 30 games (5 official matches x 3 seeds x 2 seat orders, all valid, 30 wins) rated against the ten published values held fixed plus Sumatra at its variant-(i) value; other rows unchanged; shifted by anchor_shift like every row. 30 of 30 won: the estimate is bounded by the half-win prior."
 }
