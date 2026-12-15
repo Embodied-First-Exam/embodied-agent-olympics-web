@@ -267,3 +267,9 @@ h3.cr-h{font:600 clamp(20px,1.7vw,24px) var(--f-sans)!important;letter-spacing:-
   .st--race th:first-child,.st--race td:first-child{padding-left:0!important}
   .st--race td{font-size:14px}
   .st--race th .th-rp .rp{padding:4px 5px!important;font-size:12.5px!important}}
+/* a card whose labels differ in length: every row keeps the same bar track (src/boards.py sport_card; 12-15) */
+.bc-rows--lab{grid-template-columns:22px 20px 150px minmax(24px,1fr) minmax(5ch,auto);column-gap:10px}
+.bc-rows--lab>.bc-row{grid-column:1 / -1;grid-template-columns:subgrid}
+.bc-rows--lab .bc-row em{white-space:nowrap}
+@media (max-width:1280px){.bc-rows--lab{grid-template-columns:22px 20px 132px minmax(16px,1fr) minmax(4ch,auto)}}
+.bc-row em .bc-new{font-size:11px;font-weight:500;color:var(--fg-2);margin-left:3px;letter-spacing:.02em}

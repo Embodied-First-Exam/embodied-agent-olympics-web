@@ -66,6 +66,11 @@ def _fmt(v) -> str:
     return format(v, ".2f" if abs(v) >= 1 else ".4f")
 
 
+def _lab(text: str) -> str:
+    """A card's value label; the extended board's "new" mark as a small word, so it takes little of the row (12-15)."""
+    return E(text).replace(" · new", ' <small class="bc-new">new</small>')
+
+
 def sport_card(site: Site, s: dict, rows: list, unit: str, href: str | None = None, tag: str = "", medals: bool = False,
                foot: str = "") -> str:
     """rows: [(rank, model name, value | None, label | None)]; the bar is value / best value.
@@ -82,8 +87,11 @@ def sport_card(site: Site, s: dict, rows: list, unit: str, href: str | None = No
         items.append(
             f'<li class="bc-row{" is-1" if rank == 1 else ""}" style="{_colour(m)}" title="{E(_tip(m))}">{r}{model_logo(site, m)}'
             f'<b>{E(model_name(m))}</b><span class="bc-bar"><i style="width:{w * 100:.1f}%"></i></span>'
-            f'<em>{E(label if label is not None else _fmt(v))}</em></li>')
-    return _card(site, s, f'<ol class="bc-rows{"" if vals else " bc-rows--plain"}">{"".join(items)}</ol>{foot}', unit, href, tag)
+            f'<em>{_lab(label if label is not None else _fmt(v))}</em></li>')
+    # one label width for every row of the card (12-15): a longer label ("1665 · new") must not shrink its row's bar track
+    labs = [label if label is not None else _fmt(v) for _, _, v, label in rows]
+    lab = len({len(x) for x in labs}) > 1   # the rows then share one column grid (CSS subgrid), so the bar tracks match
+    return _card(site, s, f'<ol class="bc-rows{"" if vals else " bc-rows--plain"}{" bc-rows--lab" if lab else ""}">{"".join(items)}</ol>{foot}', unit, href, tag)
 
 
 def podium_card(site: Site, s: dict, podium: list, final: str = "", href: str | None = None, tag: str = "",
