@@ -95,7 +95,7 @@ def arena_panel(site: Site, fallback_boards: str) -> str:
         ob = openrank.load(s["id"])
         if ob.get("rows"):  # an extended board (Open Ranking Protocol): its current entries, new models marked
             rows = [(r["rank"], r["model"], r["elo"], f'{r["elo"]} · new' if r.get("new") else None) for r in ob["rows"]]
-            foot = f'<p class="bc-foot">Extended board · {len(rows)} models · Elo. Medals: the original seven-model round robin.</p>'
+            foot = f'<p class="bc-foot">Extended board · {len(rows)} entrants · Elo. Medals: the original seven-model round robin.</p>'
             cards.append(boards.sport_card(site, s, rows, "Elo", site.sport_url(s) + "#records", '<span class="bc-tag">Extended</span>', foot=foot))
             continue
         pb = paper_board(site, s["id"])

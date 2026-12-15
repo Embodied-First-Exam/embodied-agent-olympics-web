@@ -68,6 +68,7 @@
     "paper": null
   },
   "news": [
+    {"date": "2026-12-15", "short": "GPT-6.3 Astra and Sumatra join the Wheeled Soccer open ranking", "text": "GPT-6.3 Astra and Sumatra join the Wheeled Soccer open ranking", "body": "GPT-6.3 Astra won all five of its official Episodic matches and both of its seven-match Continual Learning series; it leads both boards. Sumatra, the software of TIGERs Mannheim, champions of the RoboCup Small Size League, is second on both.", "href": "leaderboard/#open"},
     {"date": "2026-12-04", "short": "Open ranking starts with Wheeled Soccer: two boards, open to any model", "text": "Open ranking starts with Wheeled Soccer: two boards, open to any model", "body": "The same two formats, Episodic Learning and Continual Learning, open to any model at any time. Wheeled Soccer opens first; more sports and models will follow.", "href": "leaderboard/#open"}
   ],
   "repo_ref": "v1.0.1",
@@ -77,6 +78,7 @@
   },
   "_links_note": "links: null = hidden (Docs until the docs site exists, Paper until arXiv). links_pending: the address is set but not public yet; the footer names it without a link. Delete the key when the repo is public.",
   "model_icons": {
+    "Sumatra": "tigers",
     "Claude Opus 5.5": "claude",
     "GPT-6 Astra": "openai",
     "Gemini 4 Argon": "gemini",
@@ -85,6 +87,7 @@
     "GLM 5.3 Flash": "chatglm",
     "Claude Fable 5.2": "claude",
     "GPT-6.2 Astra": "openai",
+    "GPT-6.3 Astra": "openai",
     "Gemini 4 Carbon": "gemini",
     "Gemini 4 Neon": "gemini"
   },
@@ -305,6 +308,8 @@
   "open_plain": "bar",
   "_open_plain_note": "Chi 12-03: the plain Open ranking tab is the default (two clean tables with bars; the full detail in How the ranking works). \"\" = the dense tab.",
   "cl_board_rating": false,
+  "cl_board_champion": true,
+  "_cl_board_champion_note": "Wheeled Soccer Open ranking tab (open_plain): the Continual board drawn from data/cl_soccer_ssl.json rating_b, the board with the champion software's series (protocol v1.5 sections 5.1, 5.8); Chi 12-14 / 12-15. false = the agents' series only (rating).",
   "_cl_board_rating_note": "Wheeled Soccer Continual board as a rating (protocol v1.5, option A of the 12-03 study) in the Episodic board's form; preview -clrate (EO_CL_BOARD_RATING=1) until Chi decides.",
   "entry_cost_chart": false,
   "_entry_cost_note": "The companion chart of live matches for a new model (11-21 meeting figure) under the entry loop; Chi's call (EO_ENTRY_COST=1 in the plain preview).",

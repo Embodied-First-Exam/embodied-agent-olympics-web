@@ -306,7 +306,7 @@ DETAILS = [
         "The estimate only chooses opponents; it never enters the rating.",  # 4.3, 4.4
         "Each official match is against the board model that tells most about its level, a neighbour first; every match starts from a fresh workspace.",  # 4.3, 1
         "It is confirmed when its interval is narrow enough after at least 4 matches, when no opponent would tell more, when it has met every board model, or after 12 matches.",  # 4.5
-        "Its rating comes only from official matches between models.",  # 1, 4.4
+        "Its rating comes only from official matches between board entrants.",  # 1, 4.4 (12-15: the champion software is an entrant)
         "The open Episodic board continues Wheeled Soccer's Season 1 board: those matches count, and each new player adds its own.",  # 4.8 founding
     ]),
     ("How the library grows", [
@@ -319,7 +319,7 @@ DETAILS = [
         "The top three of the Episodic board founded it: one seven-match series for each pair.",  # 5.5, 5.3
         "A later player can enter once it is confirmed in the Episodic top four and above the easiest scripted level, with one series against each of its two nearest Continual players.",  # 5.1, 5.2
         "Each series starts from an empty workspace, which then carries over through its seven matches.",  # 5.3
-        "Series against the champion software are measurements shown apart, outside the rating.",  # 5.8, 5.10
+        "Series against the champion software count for the rating like any other series.",  # 5.1 rule 5 (protocol change of 12-15), 5.8, 5.10
     ]),
 ]
 

@@ -25,11 +25,19 @@ DATA = ROOT / "data" / "cl_soccer_ssl.json"
 # the Leaderboard's opening line when the switch is on (replaces the three-sentence open-ranking explanation)
 INTRO = ("One board per sport. Wheeled Soccer is the first open to new models: its Open ranking tab holds an Episodic "
          "Learning board of ten models and a Continual Learning board of seven-match series.")
-HARNESS = {"GPT-6.2 Astra": ("OpenAI", "Codex"), "Claude Fable 5.2": ("Anthropic", "Claude Code"),
+HARNESS = {"GPT-6.3 Astra": ("OpenAI", "Codex"), "GPT-6.2 Astra": ("OpenAI", "Codex"), "Claude Fable 5.2": ("Anthropic", "Claude Code"),
            "Gemini 4 Carbon": ("Google", "Antigravity CLI")}
 CHAMP_SVG = ('<svg class="mlogo" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" '
              'stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 '
              '2.5 3.5M17 6h2.5A2.5 2.5 0 0 1 17 9.5"/><path d="M12 13v4M8.5 20h7M9.5 17h5"/></svg>')
+
+
+def ci95(r: dict) -> tuple:
+    """A board row's 95 % interval: its lo / hi (data/openrank_soccer_ssl.json since 12-15: the rating table's interval,
+    elo +/- 1.96 sd). A row with only pm (older data) keeps elo +/- pm."""
+    if "lo" in r and "hi" in r:
+        return r["lo"], r["hi"]
+    return r["elo"] - r["pm"], r["elo"] + r["pm"]
 
 
 def _sw(site: Site, key: str):
@@ -60,7 +68,7 @@ def L(en: str, tag: str = "span", cls: str = "") -> str:
 
 
 def _who(site: Site, name: str, sub: str = "") -> str:
-    lg = CHAMP_SVG if name == "Sumatra" else model_logo(site, {"name": name})
+    lg = model_logo(site, {"name": name}) or (CHAMP_SVG if name == "Sumatra" else "")
     return f'<span class="mt-model">{lg}<span class="clb-who"><strong>{E(name)}</strong>{sub}</span></span>'
 
 
@@ -160,13 +168,15 @@ def board2_rated(site: Site, d: dict, scale: int, champion: bool = False) -> str
         for c in d.get("csi", []))
     pts = board2(site, d)
     m1, m2 = pts.find('<div class="mt-wrap'), pts.find('</table></div>') + len('</table></div>')
-    fold = (f'<details class="cl-how"><summary>{L("All 42 matches as a points table")}</summary>'
+    n_all = sum(r["played"] for r in d.get("rows") or []) // 2
+    fold = (f'<details class="cl-how"><summary>{L(f"All {n_all} matches as a points table")}</summary>'
             + L("The record of every match (win 1, draw 0.5), the champion software included; a record, not a ranking.", "p", "cl-fine")
             + pts[m1:m2] + '</details>')
     return (f'<section class="cl-board" id="ws-continual"><h3 class="cl-h3">{L("Continual Learning")}</h3>'
-            + L(("Release v1.0.1 series: GPT-6.2 Astra, Claude Fable 5.2 and Gemini 4 Carbon, and the champion software as a reference. " if champion else
-                 "Release v1.0.1 series: GPT-6.2 Astra, Claude Fable 5.2 and Gemini 4 Carbon. ") + "Each pair plays a series of seven matches; an agent "
-                "keeps its workspace from match to match, and the program it leaves after each match is saved.", "p", "cl-sub")
+            + L((f"Release v1.0.1 series: {_and([r['entrant'] for r in R['rows'] if r['entrant'] != 'Sumatra'])}, and the champion software. "
+                 "Each series is seven matches between two entrants; an agent " if champion else
+                 "Release v1.0.1 series: GPT-6.2 Astra, Claude Fable 5.2 and Gemini 4 Carbon. Each pair plays a series of seven matches; an agent ")
+                + "keeps its workspace from match to match, and the program it leaves after each match is saved.", "p", "cl-sub")
             + f'<div class="mt-wrap clb-mt"><table class="mt clb-t cl-ep"><thead>{head}</thead><tbody>{"".join(body)}</tbody></table></div>'
             + L((f'{E(R.get("note", ""))} {E(R.get("how", ""))} Line on each bar: 95 % interval.'.replace("  ", " ")
                  + ("" if champion else orb_ck_note(site, "continual"))), "p", "cl-fine")
@@ -175,6 +185,10 @@ def board2_rated(site: Site, d: dict, scale: int, champion: bool = False) -> str
                 "three pairs of agents, and it depends on the opponents each agent faced.")
             + f'</p><ul class="cl-gain">{csi}</ul></div>'
             + champ_t + fold + '</section>')
+
+
+def _and(names: list) -> str:
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
 
 
 def records(d: dict) -> dict | None:
@@ -212,13 +226,13 @@ def episodic(site: Site, d: dict) -> str:
     import openrank  # noqa: PLC0415
     by = openrank._models(site, d)
     rec = records(d)
-    top = max(r["elo"] + r["pm"] for r in d["rows"])
+    top = max(ci95(r)[1] for r in d["rows"])
     scale = (int(top / 250) + 1) * 250
     pc = lambda v: max(0.0, min(100.0, v / scale * 100))  # noqa: E731
     ticks = "".join(f'<span style="left:{pc(t):.2f}%">{t}</span>' for t in range(0, scale + 1, 500))
     body = []
     for r in d["rows"]:
-        lo, hi = r["elo"] - r["pm"], r["elo"] + r["pm"]
+        lo, hi = ci95(r)
         m = by.get(r["model"], {"name": r["model"]})
         sub = " · ".join(x for x in (m.get("harness"), f'{m["effort"]} effort' if m.get("effort") else None) if x)
         rc = ""
@@ -337,14 +351,34 @@ SDB_LO, SDB_HI, SDB_W, SDB_TICKS = 100.0, 1850.0, 260, [400, 700, 1000, 1300, 16
 SDB_KEY = '<span class="of-key"><i class="of-key-dot"></i>rating <i class="of-key-ci"></i>95 % interval</span>'
 
 
-def sdb_board(site: Site, rows: list, label: str, mark: tuple = (), mark_label: str = "", ck: dict | None = None) -> str:
+def _num(v: float) -> str:
+    """A rounded rating for the text column; a negative value gets a minus sign (DeepSeek's interval starts below 0)."""
+    n = round(v)
+    return f"−{-n}" if n < 0 else str(n)
+
+
+def sdb_domain(*boards) -> tuple:
+    """The open boards' common axis (12-15): the default 100-1850 with its five ticks, widened in steps of 250 until every
+    95 % interval (official and Checkpoint Evaluation) fits, ticks then every 500. boards: (rows, ck) pairs."""
+    vals = [v for rows, ck in boards for (_r, m, elo, lo, hi) in rows
+            for v in (lo, hi, *((ck or {}).get(m["name"], {}).get(k) for k in ("lo", "hi"))) if v is not None]
+    lo_d = min([SDB_LO] + [(v // 250) * 250 for v in vals])
+    hi_d = max([SDB_HI] + [-(-v // 250) * 250 for v in vals])
+    if (lo_d, hi_d) == (SDB_LO, SDB_HI):
+        return SDB_LO, SDB_HI, SDB_TICKS
+    return lo_d, hi_d, [t for t in range(int(-(-lo_d // 500) * 500), int(hi_d) + 1, 500) if lo_d < t < hi_d]
+
+
+def sdb_board(site: Site, rows: list, label: str, mark: tuple = (), mark_label: str = "", ck: dict | None = None,
+              dom: tuple | None = None) -> str:
     """rows: (rank, model dict, elo, lo, hi). Same markup and axis ticks as the Strength view (domain from 100 so the
-    lowest open interval fits)."""
-    sx = lambda v: max(0.0, min(SDB_W, (v - SDB_LO) / (SDB_HI - SDB_LO) * SDB_W))  # noqa: E731
-    axis = "".join(f'<span style="left:{sx(t) / SDB_W * 100:.2f}%">{t}</span>' for t in SDB_TICKS)
+    lowest open interval fits; dom = (lo, hi, ticks) from sdb_domain when an interval reaches past it)."""
+    d_lo, d_hi, d_ticks = dom or (SDB_LO, SDB_HI, SDB_TICKS)
+    sx = lambda v: max(0.0, min(SDB_W, (v - d_lo) / (d_hi - d_lo) * SDB_W))  # noqa: E731
+    axis = "".join(f'<span style="left:{sx(t) / SDB_W * 100:.2f}%">{t}</span>' for t in d_ticks)
     out = []
     for i, (rank, m, elo, lo, hi) in enumerate(rows):
-        grid = "".join(f'<line x1="{sx(t):.1f}" x2="{sx(t):.1f}" y1="0" y2="30" class="of-g{" of-g--ref" if t == 1000 else ""}"/>' for t in SDB_TICKS)
+        grid = "".join(f'<line x1="{sx(t):.1f}" x2="{sx(t):.1f}" y1="0" y2="30" class="of-g{" of-g--ref" if t == 1000 else ""}"/>' for t in d_ticks)
         c = ck.get(m["name"]) if ck is not None else None
         if ck is None:
             marks = (f'<rect x="{sx(lo):.1f}" y="10" width="{sx(hi) - sx(lo):.1f}" height="10" rx="5" class="of-ci"/>'
@@ -359,11 +393,11 @@ def sdb_board(site: Site, rows: list, label: str, mark: tuple = (), mark_label: 
             marks += f'<line x1="{sx(elo):.1f}" x2="{sx(elo):.1f}" y1="9.5" y2="9.5" class="of-dot"/>'
         bar = (f'<svg class="of-bar sdb-bar{" sdb-bar--both" if ck is not None else ""}" viewBox="0 0 {SDB_W} 30" '
                f'preserveAspectRatio="none" aria-hidden="true">{grid}{marks}</svg>')
-        ci = f'{round(lo)}–{round(hi)}'
-        lab = f"official 95 % interval {ci}" + ((f"; {CK_TERM} {round(c['elo'])}, 95 % interval {round(c['lo'])}–{round(c['hi'])}"
+        ci = f'{_num(lo)}–{_num(hi)}'
+        lab = f"official 95 % interval {ci}" + ((f"; {CK_TERM} {_num(c['elo'])}, 95 % interval {_num(c['lo'])}–{_num(c['hi'])}"
                                                    if c else f"; {CK_TERM}: too few games") if ck is not None else "")
         out.append(f'<div class="mdb-row sdb-row{" is-1" if i == 0 else ""}" role="row">'
-                   f'<span class="mdb-rank" role="cell">{rank}</span><span class="mdb-who" role="rowheader">{model_logo(site, m)}<strong>{E(m["name"])}</strong></span>'
+                   f'<span class="mdb-rank" role="cell">{rank}</span><span class="mdb-who" role="rowheader">{model_logo(site, m) or (CHAMP_SVG if m["name"] == "Sumatra" else "")}<strong>{E(m["name"])}</strong>{f' <a class="sdb-tag" href="{E(m["url"])}" target="_blank" rel="noopener">{E(m["tag"])} <span aria-hidden="true">↗</span></a>' if m.get("tag") and m.get("url") else ""}</span>'
                    f'<span class="sdb-chart" role="cell" aria-label="{lab}">{bar}</span>'
                    f'<span class="mdb-n sdb-elo" role="cell">{round(elo)}</span><span class="sdb-ci" role="cell">{ci}</span></div>')
         if mark and i + 1 < len(rows) and m["name"] in mark and rows[i + 1][1]["name"] not in mark:
@@ -379,7 +413,7 @@ def sdb_board(site: Site, rows: list, label: str, mark: tuple = (), mark_label: 
 # Open Ranking Protocol v1.5 (release/v1.0.1): 5.1 eligibility (confirmed on the Episodic board, Episodic rank within the
 # top 4, ladder level at or above the L1 rung), 5.5 founding (the Episodic top 3 play a triangle of seven-match series;
 # a later model joins from the top 4 with one series against each of its 2 nearest Continual models, 5.2), 5.3 K = 7;
-# the champion-software series are research measurements outside the rating (5.8, 5.10).
+# the champion-software series count for the rating (5.1 rule 5 of the 12-15 protocol change; before it 5.8, 5.10 kept them apart).
 CONT_LINE = ("The top three of the Episodic board play a seven-match series against each other; a later model joins once "
              "it reaches the Episodic top four.")
 CONT_NEXT = "The top of this board goes on to Continual Learning"
@@ -406,26 +440,31 @@ def open_panel_plain(site: Site, d: dict, bar: bool) -> str:
     by = openrank._models(site, d)
     rec = records(d) or {}
     cl = load()
+    champ = str(_sw(site, "cl_board_champion") or "").strip().lower() in ("1", "true", "on", "yes")   # Chi 12-14 (preview)
+    crate = (cl.get("rating_b") if champ else None) or cl.get("rating") or {}
     n_ep = sum(r["matches"] for r in d["rows"]) // 2
-    n_cl = sum(r["matches"] for r in (cl.get("rating") or {}).get("rows", [])) // 2   # the rated series among the agents
+    n_cl = sum(r["matches"] for r in crate.get("rows", [])) // 2   # the rated series
     counters = "".join(f'<div><b>{E(v)}</b><span>{E(k)}</span></div>' for k, v in (
         ("Sport", "Wheeled Soccer"), ("Models on the board", str(len(d["rows"]))),
         ("Official matches counted", f"{n_ep} Episodic · {n_cl} Continual"), ("Last updated", d.get("updated", ""))))
-    top = max(r["elo"] + r["pm"] for r in d["rows"])
+    top = max(ci95(r)[1] for r in d["rows"])
     scale = (int(top / 250) + 1) * 250   # the fold's boards keep their own axis
-    ep = [(r["rank"], by.get(r["model"], {"name": r["model"]}), r["elo"], r["elo"] - r["pm"], r["elo"] + r["pm"]) for r in d["rows"]]
+    ep = [(r["rank"], by.get(r["model"], {"name": r["model"]}), r["elo"], *ci95(r)) for r in d["rows"]]
     cr = [(k + 1, by.get(r["entrant"], {"name": r["entrant"]}), r["elo"], r["lo"], r["hi"])
-          for k, r in enumerate((cl.get("rating") or {}).get("rows", []))]
+          for k, r in enumerate(crate.get("rows", []))]
     cont = cont_on(site)   # Chi 12-03 (side preview first): the Continual board's entry rule, stated where it applies
     cnames = tuple(x[1]["name"] for x in cr) if cont else ()
     ckd = ckpt(site)   # Checkpoint Evaluation of the open board (Chi 12-04): ticks only, on boards that have them
     ck_e, ck_c = ck_rows(ckd, "episodic"), ck_rows(ckd, "continual")
-    ep_t = sdb_board(site, ep, "Episodic Learning open board", ck=ck_e)
-    cl_t = sdb_board(site, cr, "Continual Learning open series", ck=ck_c)
+    dom = sdb_domain((ep, ck_e), (cr, ck_c))   # one axis for both boards (12-15: GPT-6.3 Astra's interval reaches 2164)
+    ep_t = sdb_board(site, ep, "Episodic Learning open board", ck=ck_e, dom=dom)
+    cl_t = sdb_board(site, cr, "Continual Learning open series", ck=ck_c, dom=dom)
     key_e, key_c = (SDB_KEY_CK if ck_e else SDB_KEY), (SDB_KEY_CK if ck_c else SDB_KEY)
     flag_e, flag_c = (ck_flag(ckd, "episodic") if ck_e else ""), (ck_flag(ckd, "continual") if ck_c else "")
     ck_ep = f" {E(ck_line(ckd, 'episodic'))}" if ck_e else ""
     ck_cl = f" {E(ck_line(ckd, 'continual'))}" if ck_c else ""
+    about = "".join(f'<p class="of-k sdb-k sdb-about"><strong>{E(m["name"])}</strong>: {E(m["about"])} <a href="{E(m["url"])}" target="_blank" rel="noopener">{E(m["url"].split("//")[-1].strip("/"))} ↗</a></p>'
+                    for m in d.get("new_models") or [] if m.get("about") and any(r["model"] == m["name"] for r in d["rows"]))
     import entryfig2  # noqa: PLC0415  (the term for the program pool, site.json entry_term)
     def lib(h):   # the page says "program library" when entry_term is "library" (Chi 12-03)
         if entryfig2.term(site) != "library":
@@ -438,20 +477,21 @@ def open_panel_plain(site: Site, d: dict, bar: bool) -> str:
     proto_fold = (f'<details class="lbx-how op-fold op-proto" id="protocol-details"><summary>{L("Details")}</summary>'
                   f'<div class="op-more-in">{proto}</div></details>') if proto else ""
     more = (f'<details class="lbx-how op-fold" id="ranking-how"><summary>{L("How these boards are made" if proto else "How the ranking works")}</summary>'
-            f'<div class="op-more-in">{lib(episodic(site, d))}{board2_rated(site, cl, scale)}</div></details>')
+            f'<div class="op-more-in">{lib(episodic(site, d))}{board2_rated(site, cl, scale, champ)}</div></details>')
     return (f'<div class="clx op" id="ws-boards">'
             f'<div class="op-entry" id="how-a-model-enters">{entry_diagram(site)}</div>'
             + (f'<p class="op-next"><a href="#ws-cont">{E(entryfig4.CONT_NOTE)} <span aria-hidden="true">↓</span></a></p>'
                if entryfig2.choice(site) in ("e4", "e4a") else "")
             + proto_fold
             + f'<section class="cl-board op-first"><h3 class="cl-h3">Episodic Learning · open board</h3>'
-            f'<p class="op-meta">Wheeled Soccer · {len(d["rows"])} models · {n_ep} official matches · updated {E(d.get("updated", ""))}{flag_e}</p>{ep_t}'
-            f'<p class="of-k sdb-k">{key_e}Bradley–Terry strength on an Elo scale, fitted on the official matches; higher is stronger.{ck_ep}</p></section>'
+            f'<p class="op-meta">Wheeled Soccer · {len(d["rows"])} entrants · {n_ep} official matches · updated {E(d.get("updated", ""))}{flag_e}</p>{ep_t}'
+            f'<p class="of-k sdb-k">{key_e}Bradley–Terry strength on an Elo scale, fitted on the official matches; higher is stronger.{ck_ep}</p>{about}</section>'
             f'<section class="cl-board" id="ws-cont"><h3 class="cl-h3">Continual Learning · open series</h3>'
-            f'<p class="op-meta">Wheeled Soccer · {len((cl.get("rating") or {}).get("rows", []))} models · {n_cl} official matches · updated {E(cl.get("updated", ""))}{flag_c}</p>'
+            f'<p class="op-meta">Wheeled Soccer · {len(crate.get("rows", []))} {"entrants" if champ else "models"} · {n_cl} official matches · updated {E(cl.get("updated", ""))}{flag_c}</p>'
             f'{cl_t}'
-            f'<p class="of-k sdb-k">{key_c}Bradley–Terry strength fitted on the seven-match series between the agents, on the '
-            f'Episodic board\'s scale.{ck_cl}</p></section>'
+            f'<p class="of-k sdb-k">{key_c}Bradley–Terry strength fitted on the seven-match series'
+            + (", the series against Sumatra included, on the " if champ else " between the agents, on the ")
+            + f'Episodic board\'s scale.{ck_cl}</p></section>'
             f'{more}</div>')
 
 
@@ -461,7 +501,7 @@ def open_panel(site: Site, d: dict) -> str:
     if plain(site):
         return open_panel_plain(site, d, plain(site) == "bar")
     if rated(site):
-        top = max(r["elo"] + r["pm"] for r in d["rows"])
+        top = max(ci95(r)[1] for r in d["rows"])
         cont = board2_rated(site, load(), (int(top / 250) + 1) * 250, rated(site) == "champion")   # the Episodic board's axis
     else:
         cont = board2(site, load())
@@ -601,5 +641,5 @@ def enters_fold(site: Site, d: dict) -> str:
     import re as _re  # noqa: PLC0415
     import openrank  # noqa: PLC0415
     inner = _re.sub(r'^<details class="or-how"><summary>.*?</summary>', "", openrank.entries(site, d), flags=_re.S)
-    return ('<details class="or-how cl-enters"><summary>' + L("How a new model enters, and the three entries")
+    return ('<details class="or-how cl-enters"><summary>' + L(f"How a new model enters, and the {openrank.n_entries(d)} entries")
             + '</summary>' + (entry_cost(site) if plain(site) else library_fig(site)) + inner)

@@ -733,7 +733,7 @@ def records(site: Site, d: dict) -> str:
     if ob.get("rows"):  # the open ranking (data/openrank_<sport>.json)
         import clseries  # noqa: PLC0415
         cl2 = clseries.on(site) and sid == "soccer_ssl"   # the Leaderboard tab's two boards (Episodic + Continual Learning)
-        tabs.append(("open", "Open ranking", f'{len(ob["rows"])} models · open entry',
+        tabs.append(("open", "Open ranking", f'{len(ob["rows"])} entrants · open entry',
                      clseries.open_panel(site, ob) if cl2 else openrank.block(site, ob, heading=False)))
     btns = "".join(f'<button type="button" class="tab{" is-on" if k == 0 else ""}" data-sptab="{t}" role="tab">{l}<small>{E(sub)}</small></button>'
                    for k, (t, l, sub, _) in enumerate(tabs))
