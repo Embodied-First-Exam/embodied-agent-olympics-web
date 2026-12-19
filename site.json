@@ -9,7 +9,9 @@
   "edition": null,
   "edition_ordinal": "Season 1",
   "tagline": "AI Agents as Autonomous Embodied Competitors.",
-  "home_title": "Embodied Olympics: Benchmarking Agentic Robots in Real-Time Competition",
+  "home_title": "Embodied Olympics: A Real-Time Agent Benchmark for Robots",
+  "og_title": "Embodied Olympics: Benchmarking Agentic Robots in Real-Time Competition",
+  "_og_title_note": "og:title and twitter:title of the home page (the paper title); home_title is its <title>.",
   "tagline_candidates": [
     "AI Agents as Autonomous Embodied Competitors.",
     "AI Agents Build Embodied Athletes.",
@@ -73,9 +75,7 @@
   ],
   "repo_ref": "v1.0.1",
   "_repo_ref_note": "the git ref of repository file links (src/entryfig4.repo_file): links.code + /blob/<repo_ref>/<path>; shown only when code is not in links_pending",
-  "links_pending": {
-    "code": "coming soon"
-  },
+  "links_pending": {},
   "_links_note": "links: null = hidden (Docs until the docs site exists, Paper until arXiv). links_pending: the address is set but not public yet; the footer names it without a link. Delete the key when the repo is public.",
   "model_icons": {
     "Sumatra": "tigers",
@@ -335,7 +335,7 @@
     {"id": "sprint_r1107", "in": 7, "out": 15.5, "speed": [[13.5, 15.53, "0.5×"]], "speed_src": "render plan mediaunify/drafts/sprint_r1107/plan.json", "speed_conf": "high"},
     {"id": "hurdles_r1107", "in": 0, "out": 7.7, "speed": [[7.7, 10.6, "0.5×"]], "speed_src": "render plan mediaunify/drafts/hurdles_r1107/plan.json", "speed_conf": "high"}
   ],
-  "hero_buttons": {"paper": {"href": null, "_note": "arXiv URL next week; until then the hosted PDF"}, "code": {"href": "https://github.com/mll-lab-nu/embodied-olympics", "_note": "public repo, not public yet"}},
+  "hero_buttons": {"paper": {"href": null, "_note": "arXiv URL next week; until then the hosted PDF"}, "code": {"href": "https://github.com/mll-lab-nu/embodied-olympics", "_note": "public repo"}},
   "sport_wall_copy": [
     {"h": "18 sports. One benchmark.", "p": "Solo, duel, team and race, played in real time by robot athletes that AI agents build."},
     {"h": "Every sport, in motion.", "p": "Humanoids, wheeled robots, cars and drones in 18 sports of real-time physical competition."},

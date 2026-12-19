@@ -53,3 +53,14 @@ jobs:
           if echo "$r" | grep -qiE '^Disallow: *[^ ]'; then echo "robots.txt has Disallow"; exit 1; fi
           echo "$r" | grep -q "Sitemap:" || { echo "robots.txt names no sitemap"; exit 1; }
           curl -sfL -o /dev/null "${u}sitemap.xml" && curl -sfL -o /dev/null "${u}llms.txt"
+
+      - name: Notify IndexNow of the sitemap pages
+        continue-on-error: true
+        run: |
+          host="embodied-olympics.embodied-first-exam.ai"
+          key="2b2dccb92e92497944db0eca5cb4455f"
+          urls=$(curl -sfL "https://${host}/sitemap.xml" | grep -o '<loc>[^<]*</loc>' | sed -e 's/<loc>//' -e 's/<\/loc>//')
+          [ -n "$urls" ] || { echo "no sitemap URLs"; exit 0; }
+          body=$(printf '%s\n' "$urls" | python3 -c 'import json,sys; print(json.dumps({"host": sys.argv[1], "key": sys.argv[2], "keyLocation": "https://" + sys.argv[1] + "/" + sys.argv[2] + ".txt", "urlList": [u.strip() for u in sys.stdin if u.strip()]}))' "$host" "$key")
+          curl -sS -o /dev/null -w "IndexNow: HTTP %{http_code}\n" -X POST "https://api.indexnow.org/indexnow" \
+            -H "Content-Type: application/json; charset=utf-8" --data "$body"

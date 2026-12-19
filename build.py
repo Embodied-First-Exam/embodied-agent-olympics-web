@@ -150,9 +150,10 @@ def build(base: str | None = None) -> int:
         if old.startswith("_"):
             continue
         target = site.url(new)
+        canonical = layout.abs_url(new) or target  # the production address of the new page
         page = DIST / old / "index.html"
         page.parent.mkdir(parents=True, exist_ok=True)
-        page.write_text(f'<!doctype html><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="{target}">'
+        page.write_text(f'<!doctype html><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="{canonical}">'
                         f'<script>location.replace("{target}"+location.hash)</script>'
                         f'<meta http-equiv="refresh" content="0; url={target}"><a href="{target}">Moved here</a>\n', encoding="utf-8")
     for f in ROOT.glob("*.txt"):  # verification files at the site root (32 hex characters + .txt)

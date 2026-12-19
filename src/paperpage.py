@@ -82,5 +82,6 @@ def paper_page(site: Site):
 </div></section>
 <script>document.querySelectorAll("[data-copy]").forEach(function(b){{b.addEventListener("click",function(){{var t=document.getElementById(b.dataset.copy).textContent;
 (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){{b.textContent="Copied";setTimeout(function(){{b.textContent="Copy"}},1600)}},function(){{var r=document.createRange();r.selectNodeContents(document.getElementById(b.dataset.copy));var s=getSelection();s.removeAllRanges();s.addRange(r)}})}})}});</script>"""
-    return "paper/", page(site, path="paper/", title="Paper", body=body,
-                          description=f"{TITLE}. The paper (PDF): abstract, authors, BibTeX.")
+    return "paper/", page(site, path="paper/", title="Agentic Robots in Real-Time Competition", body=body,
+                          description="Paper: Embodied Olympics, Benchmarking Agentic Robots in Real-Time Competition. "
+                                      "Abstract, authors, PDF and BibTeX for the real-time embodied agent benchmark.")

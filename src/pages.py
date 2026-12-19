@@ -50,6 +50,32 @@ def best_still(site: Site, s: dict) -> str:
     return site.murl((s.get("still") or s["thumb"])["url"])
 
 
+def robot_kind(s: dict) -> str:
+    """The sport's robot type, from sports.json body: Humanoid, Wheeled Robot, Drone or Race Car ("" if none fits)."""
+    b = (s.get("body") or "").lower()
+    for word, kind in (("humanoid", "Humanoid"), ("wheeled", "Wheeled Robot"), ("quad", "Drone"), ("single-seater", "Race Car")):
+        if word in b:
+            return kind
+    return ""
+
+
+def real_time(s: dict) -> bool:
+    """A sport whose match runs in real time (every sport but the turn-based ones)."""
+    return "turn-based" not in (s.get("kind") or "").lower()
+
+
+def sport_head(s: dict) -> tuple[str, str]:
+    """(title, description) of a sport page's head: the robot type before the name unless the name already says it; the
+    pitch plus one line on how the match is played, without that line when the description would pass 160 characters."""
+    kind, name = robot_kind(s), s["name"]
+    title = f"{kind} {name}" if kind in ("Humanoid", "Wheeled Robot") and kind.split()[0].lower() not in name.lower() else name
+    match = "match" if "head-to-head" in (s.get("kind") or "").lower() else "event"
+    tail = (f" Coding agents write the control program; the {match} runs in real time." if real_time(s)
+            else " Coding agents write the control program for this event.")
+    desc = s["pitch"] + tail
+    return title, (desc if len(desc) <= 160 else s["pitch"])
+
+
 def phead(title: str, lead: str = "", extra: str = "") -> str:
     return (f'<section class="phead"><div class="wrap"><h1 class="display">{title}</h1>'
             f'{f"<p class=lead>{E(lead)}</p>" if lead else ""}{extra}</div></section>')
@@ -122,7 +148,7 @@ def sports_index(site: Site):
     body = phead(f"{len(site.sports)} sports", "Real time · Realistic robot limits · Realistic sensors · Real sport rules · Low-level control")
     body += f'<section class="band so-band"><div class="wrap">{sportsoverview.table(site)}</div></section>'
     body += f'<section class="band" style="padding-top:0"><div class="wrap">{"".join(groups)}</div></section>'
-    return "sports/", page(site, path="sports/", title="Sports", body=body)
+    return "sports/", page(site, path="sports/", title="18 Robot Sports for Coding Agents", body=body)
 
 
 # ---------------------------------------------------------------- Sport page
@@ -151,7 +177,7 @@ def sport_page(site: Site, i: int):
         tag = (f'<span class="tag shero-tag">Official match · {E(c["match"])}</span>' if c.get("match")
                else '<span class="tag shero-tag">Development replay</span>')
     else:
-        media = f'<img src="{E(best_still(site, s))}" alt="">'
+        media = f'<img src="{E(best_still(site, s))}" alt="{E(s["name"])} in Embodied Olympics">'
         tag = ''
 
     bs = next((r for r in site.results.get("by_sport", []) if r["sport"] == s["id"]), {})
@@ -171,7 +197,9 @@ def sport_page(site: Site, i: int):
 <section class="band band--line"><div class="wrap split2">
   <h2 class="h2">Podium.</h2><div class="podium">{pod}</div>
 </div></section>"""
-    return f"sports/{slug(s)}/", page(site, path="sports/", title=s["name"], body=body, description=s["pitch"], dark_top=True)
+    t, d = sport_head(s)
+    return f"sports/{slug(s)}/", page(site, path="sports/", title=t, body=body, description=d, dark_top=True,
+                                      og_image_path=best_still(site, s), og_image_alt=f"{s['name']} in Embodied Olympics")
 
 
 # ---------------------------------------------------------------- The Match
@@ -274,7 +302,7 @@ def results(site: Site):
   <div class="panel is-on" data-panel="arena"><p class="lb-line">{E(medals.EPISODIC_LINE)}</p>{edp("arena")}{medals.view_switch([("medals", "Medals", medals.episodic_medal_block(site)), ("strength", "Strength", paperfigs.strength(site, "episodic")), ("win", "Win rate", medals.mode_win_table(site, "arena", played=True)), ("h2h", "Head-to-head", story.h2h_matrix(site, d, order, 0, "episodic-lb"))])}{story.board_fold(site, "episodic")}<h3 class="lb-h3">Every sport</h3>{medals.arena_panel(site, boards)}</div>
   </div>
 </div></section>"""
-    return "leaderboard/", page(site, path="leaderboard/", title="Leaderboard", body=body, css=("css/cl.css",) if clseries.on(site) else ())
+    return "leaderboard/", page(site, path="leaderboard/", title="Real-Time Robot Agent Leaderboard", body=body, css=("css/cl.css",) if clseries.on(site) else ())
 
 
 # ---------------------------------------------------------------- Documents
@@ -324,7 +352,7 @@ def watch(site: Site):
   <div class="wgrid">{tiles}</div>
   <script type="application/json" data-wclips>{json.dumps({c['id']: c for c in clips})}</script>
 </div></section>"""
-    return "watch/", page(site, path="watch/", title="Watch", body=body)
+    return "watch/", page(site, path="watch/", title="Watch Robot Matches by Coding Agents", body=body)
 
 
 def not_found(site: Site):

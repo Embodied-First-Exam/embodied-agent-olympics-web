@@ -198,7 +198,7 @@ def findings_page(site: Site):
     head = '<section class="phead fd-phead"><div class="wrap"><h1 class="display">Findings</h1></div></section>'
     body = (head + f'<div class="fd-layout">{side_nav(nav, "Parts of the findings")}'
             f'<div class="fd-main">{"".join(out)}</div></div>' + side_js())
-    return "findings/", page(site, path="findings/", title="Findings", body=body)
+    return "findings/", page(site, path="findings/", title="Can Agents Self-Improve by Competing?", body=body)
 
 
 def side_nav(nav: list, label: str) -> str:
@@ -249,7 +249,7 @@ def short_pages(site: Site) -> list:
         desc = SHORT_DESC.get(slug) or f'{wording(d, t["head"])} {t["line"]}'
         title = f"Findings: {label} · {name}"
         to = site.url("findings/") + "#" + anchor
-        img = og_image(site)
+        img = og_image(site)[0]
         html = (f'<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
                 f'<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>{E(title)}</title>\n'
                 f'<meta name="description" content="{E(desc)}">\n'

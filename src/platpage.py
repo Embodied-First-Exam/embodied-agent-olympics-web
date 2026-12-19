@@ -348,6 +348,9 @@ def time_svg_v2(phone: bool = False) -> str:
 # the page's line under the title (Chi 12-03; alternatives offered: "How a match runs: in real time, on robots with their
 # real limits, in a framework that makes every result checkable." / "What every match runs on."); also the meta description
 LEDE = "Real matches between robots that coding agents program, on one framework, with every result verified."
+# the page's head description (meta description and share card)
+HEAD_DESC = ("How Embodied Olympics robot matches run in real time: what a program sees, realistic robot limits, the match "
+             "framework and how results are verified.")
 
 
 def parts_on(site: Site) -> bool:
@@ -556,7 +559,7 @@ def three_parts(site: Site, head: str, s1, s2, s3, s3c, s4, s5, cb, s6a, s6b, s6
     close = ''   # Take part removed (Chi 12-03)
     body = (head + f'<div class="fd-layout pt-layout">{findings.side_nav(nav, "Parts of the page")}<div class="fd-main">{"".join(out)}{close}</div></div>'
             + findings.side_js())
-    return PATH, page(site, path=PATH, title="Platform", body=body, description=LEDE,
+    return PATH, page(site, path=PATH, title="Real-Time Robot Competition Platform", body=body, description=HEAD_DESC,
                       css=("css/platform.css",) + (("css/cl.css",) if take_part_on(site) else ()))
 
 
@@ -1394,6 +1397,6 @@ def platform_page(site: Site):
     ])
     body = (head + f'<div class="fd-layout pt-layout">{findings.side_nav(nav, "Sections of the page")}<div class="fd-main">{secs}</div></div>'
             + findings.side_js())
-    desc = LEDE
-    return PATH, page(site, path=PATH, title="Platform", body=body, description=desc,
+    desc = HEAD_DESC
+    return PATH, page(site, path=PATH, title="Real-Time Robot Competition Platform", body=body, description=desc,
                       css=("css/platform.css",) + (("css/cl.css",) if take_part_on(site) else ()))

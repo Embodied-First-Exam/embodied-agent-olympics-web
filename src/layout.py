@@ -194,11 +194,18 @@ NAV = [
 
 
 def page(site: Site, *, path: str, title: str | None, body: str, description: str | None = None,
-         dark_top: bool = False, body_class: str = "", css: tuple = ()) -> str:
-    """Wrap a page body in the full document."""
+         dark_top: bool = False, body_class: str = "", css: tuple = (), og_image_path: str | None = None,
+         og_image_alt: str | None = None) -> str:
+    """Wrap a page body in the full document. og_image_path: a page's own share image (a site URL path, e.g. a sport's
+    still); default OG_IMAGE."""
     cfg = site.cfg
     full_title = f"{title} · {cfg['name']}" if title else (cfg.get("home_title") or f"{cfg['name']} — {cfg['tagline']}")
+    share_title = full_title if title else (cfg.get("og_title") or full_title)
     desc = description or cfg["description"]
+    img_url, img_w, img_h = og_image(site, og_image_path)
+    img_alt = og_image_alt or OG_IMAGE_ALT
+    img_size = (f'<meta property="og:image:width" content="{img_w}">\n<meta property="og:image:height" content="{img_h}">\n'
+                if img_w and img_h else "")
     nav = "".join(
         f'<a href="{site.url(p)}"{" aria-current=page" if path.startswith(p) else ""}>{E(label)}</a>'
         for p, label in NAV + ([("how-it-works/", "How it works")] if re.search(r"-pc$", os.environ.get("EO_PAPER_FIG2", cfg.get("paper_fig2") or "")) else [])
@@ -220,14 +227,17 @@ def page(site: Site, *, path: str, title: str | None, body: str, description: st
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{E(full_title)}</title>
 <meta name="description" content="{E(desc)}">
-<meta property="og:title" content="{E(full_title)}">
+<meta property="og:title" content="{E(share_title)}">
 <meta property="og:description" content="{E(desc)}">
 <meta property="og:type" content="website">
-<meta property="og:image" content="{E(og_image(site))}">
+<meta property="og:site_name" content="{E(cfg['name'])}">
+<meta property="og:image" content="{E(img_url)}">
+{img_size}<meta property="og:image:alt" content="{E(img_alt)}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{E(full_title)}">
+<meta name="twitter:title" content="{E(share_title)}">
 <meta name="twitter:description" content="{E(desc)}">
-<meta name="twitter:image" content="{E(og_image(site))}">
+<meta name="twitter:image" content="{E(img_url)}">
+<meta name="twitter:image:alt" content="{E(img_alt)}">
 <meta name="theme-color" content="#F4F3EF">
 {"<meta http-equiv=\"Cache-Control\" content=\"no-cache\">" if site.cfg.get("preview_max_quality") or __import__("os").environ.get("EO_PREVIEW_MAXQ") else ""}
 <script>(function(){{var t="light";try{{t=localStorage.getItem("eo-theme")||"light"}}catch(e){{}}if(t==="light")document.documentElement.dataset.theme="light"}})()</script>
@@ -294,11 +304,39 @@ def abs_url(path: str) -> str:
     return (o + "/" + path.lstrip("/")) if o else ""
 
 
-def og_image(site: Site) -> str:
-    """Absolute URL of the share image: the custom domain (CNAME) + the page's base path."""
+OG_IMAGE_ALT = "A Wheeled Soccer match in Embodied Olympics, eleven robots a side"
+
+
+def jpeg_size(f: Path) -> tuple[int, int]:
+    """(width, height) of a JPEG file from its SOF marker, (0, 0) if it cannot be read."""
+    try:
+        b = f.read_bytes()
+    except OSError:
+        return 0, 0
+    i = 2
+    while i + 9 < len(b) and b[:2] == b"\xff\xd8":
+        if b[i] != 0xFF:
+            return 0, 0
+        m, n = b[i + 1], int.from_bytes(b[i + 2:i + 4], "big")
+        if m in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+            return int.from_bytes(b[i + 7:i + 9], "big"), int.from_bytes(b[i + 5:i + 7], "big")
+        i += 2 + n
+    return 0, 0
+
+
+def og_image(site: Site, path: str | None = None) -> tuple[str, int, int]:
+    """(absolute URL, width, height) of the share image: the custom domain (CNAME) + the page's base path. path: a site
+    URL path of a local image (from Site.murl / Site.url), else OG_IMAGE."""
+    if path and path.startswith("http"):
+        return path, 0, 0
     f = ROOT / "CNAME"
     host = f.read_text(encoding="utf-8").strip() if f.is_file() else ""
-    return (f"https://{host}" if host else "") + site.url(OG_IMAGE)
+    url = path or site.url(OG_IMAGE)
+    base = site.url("")
+    rel = url.split("?", 1)[0]
+    rel = rel[len(base):] if rel.startswith(base) else rel.lstrip("/")
+    w, h = jpeg_size(ROOT / rel) if rel.lower().endswith((".jpg", ".jpeg")) else (0, 0)
+    return (f"https://{host}" if host else "") + url, w, h
 
 
 def _platform_nav(cfg: dict) -> bool:
@@ -319,6 +357,11 @@ def model_vars(site: Site) -> str:
     return f':root{{{dark}}}:root[data-theme="light"]{{{light}}}:root[data-theme="light"] .sbo,:root[data-theme="light"] .stagebg,:root[data-theme="light"] .shero{{{dark}}}'
 
 
+# the sibling sites of the Embodied First Exam, in the footer's resources column
+FAMILY = [("https://www.embodied-first-exam.ai/", "Embodied First Exam"), ("https://roboarc.embodied-first-exam.ai/", "RoboARC"),
+          ("https://www.embodied-first-exam.ai/blogs/embodied-olympics/", "Blog post")]
+
+
 def footer(site: Site) -> str:
     cfg = site.cfg
     explore = "".join(f'<li><a href="{site.url(p)}">{E(l)}</a></li>' for p, l in NAV + ([("platform/", "Platform")] if _platform_nav(cfg) else []) + [("watch/", "Watch")])
@@ -326,7 +369,8 @@ def footer(site: Site) -> str:
     pp = paperpage.href(site)
     res = ((f'<li><a href="{E(pp)}">Paper</a></li>' if pp else "")
            + "".join(f"<li>{x}</li>" for k, l in [("docs", "Docs"), ("code", "Code"), ("paper", "Paper")]
-                     if not (k == "paper" and pp) and (x := site.ext_link(k, l))))
+                     if not (k == "paper" and pp) and (x := site.ext_link(k, l)))
+           + "".join(f'<li><a href="{E(h)}">{E(l)}</a></li>' for h, l in FAMILY))
     return f"""
 <footer class="foot">
   <div class="wrap">

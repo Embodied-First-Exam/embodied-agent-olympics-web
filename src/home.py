@@ -1345,7 +1345,7 @@ def team_section(site: Site) -> str:
     li = []
     for m in d["members"]:
         mk = f'<sup>{E(m["marks"])}</sup>' if m.get("marks") else ""
-        pic = (f'<img src="{site.vasset(m["photo"])}" alt="" width="256" height="256" loading="lazy" decoding="async">' if m.get("photo")
+        pic = (f'<img src="{site.vasset(m["photo"])}" alt="{E(m["name"])}" width="256" height="256" loading="lazy" decoding="async">' if m.get("photo")
                else f'<i class="tm-ph" aria-hidden="true">{E(m.get("initials") or "")}</i>')
         inner = (f'{pic}<b>{E(m["name"])}{mk}</b>'
                  f'<span title="{E(m.get("affiliation_full") or m["affiliation"])}">{E(m["affiliation"])}</span>')

@@ -239,7 +239,7 @@ def overview(site: Site, s: dict, d: dict) -> str:
         tag = (f'<span class="tag shero-tag">Official match · {E(c["match"])}</span>' if c.get("match")
                else '<span class="tag shero-tag">Development replay</span>')
     else:
-        media = f'<img src="{E(best_still(site, s))}" alt="">'
+        media = f'<img src="{E(best_still(site, s))}" alt="{E(s["name"])} in Embodied Olympics">'
         tag = ''
     band_out = f'\n<section class="sp-specband{fc}"><div class="wrap"><dl class="spec sp-spec">{spec}</dl></div></section>'
     return f"""
@@ -1050,5 +1050,8 @@ def render(site: Site, i: int, d: dict):
 </dialog>
 <script type="application/json" data-pl-models>{json.dumps({m["name"]: {"short": SHORT.get(m["name"], m["name"]), "colour": m["video_colour"], "logo": model_logo(site, m, "sbo-logo")} for m in site.models})}</script>
 <script src="{site.asset('js/sport.js')}" defer></script>""")
-    return f"sports/{slug(s)}/", page(site, path="sports/", title=s["name"], body=body, description=s["pitch"], dark_top=True,
+    from pages import best_still, sport_head  # noqa: PLC0415
+    t, desc = sport_head(s)
+    return f"sports/{slug(s)}/", page(site, path="sports/", title=t, body=body, description=desc, dark_top=True,
+                                      og_image_path=best_still(site, s), og_image_alt=f"{s['name']} in Embodied Olympics",
                                       body_class="sp", css=("css/sport.css", "css/cl.css") if s["id"] == "soccer_ssl" and openrank.load(s["id"]).get("rows") else ("css/sport.css",))
