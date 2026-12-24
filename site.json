@@ -70,7 +70,8 @@
     "paper": null
   },
   "news": [
-    {"date": "2026-12-15", "short": "GPT-6.3 Astra and Sumatra join the Wheeled Soccer open ranking", "text": "GPT-6.3 Astra and Sumatra join the Wheeled Soccer open ranking", "body": "GPT-6.3 Astra won all five of its official Episodic matches and both of its seven-match Continual Learning series; it leads both boards. Sumatra, the software of TIGERs Mannheim, champions of the RoboCup Small Size League, is second on both.", "href": "leaderboard/#open"},
+    {"date": "2026-12-24", "short": "Claude Opus 5.6 joins the Wheeled Soccer open ranking", "text": "Claude Opus 5.6 joins the Wheeled Soccer open ranking", "body": "Claude Opus 5.6 won five of its six official Episodic matches, including 5:1 against Sumatra, and enters the Episodic board second behind GPT-6.3 Astra, the only opponent it lost to (0:5).", "href": "leaderboard/#open"},
+    {"date": "2026-12-15", "short": "GPT-6.3 Astra and Sumatra join the Wheeled Soccer open ranking", "text": "GPT-6.3 Astra and Sumatra join the Wheeled Soccer open ranking", "body": "GPT-6.3 Astra won all five of its official Episodic matches and both of its seven-match Continual Learning series; it leads both boards. Sumatra, the software of TIGERs Mannheim, champions of the RoboCup Small Size League, entered second on both.", "href": "leaderboard/#open"},
     {"date": "2026-12-04", "short": "Open ranking starts with Wheeled Soccer: two boards, open to any model", "text": "Open ranking starts with Wheeled Soccer: two boards, open to any model", "body": "The same two formats, Episodic Learning and Continual Learning, open to any model at any time. Wheeled Soccer opens first; more sports and models will follow.", "href": "leaderboard/#open"}
   ],
   "repo_ref": "v1.0.1",
@@ -80,6 +81,7 @@
   "model_icons": {
     "Sumatra": "tigers",
     "Claude Opus 5.5": "claude",
+    "Claude Opus 5.6": "claude",
     "GPT-6 Astra": "openai",
     "Gemini 4 Argon": "gemini",
     "Kimi 3.1 Pro": "kimi",
