@@ -16,11 +16,26 @@
   "episodic": [],
   "continual": [
    {
+    "entrant": "Claude Opus 5.6",
+    "id": "opus56-cc355",
+    "elo": 1465.6,
+    "lo": 1393.2,
+    "hi": 1569.9,
+    "games": 112,
+    "score": 80.5,
+    "official_rating": 1273,
+    "unshifted": {
+     "elo": 1721.2,
+     "lo": 1648.8,
+     "hi": 1825.5
+    }
+   },
+   {
     "entrant": "GPT-6.3 Astra",
     "id": "astra63-sub",
-    "elo": 1518.1,
-    "lo": 1361.3,
-    "hi": 1723.5,
+    "elo": 1449.7,
+    "lo": 1292.9,
+    "hi": 1655.1,
     "games": 112,
     "score": 105.5,
     "official_rating": 1478,
@@ -33,9 +48,9 @@
    {
     "entrant": "Sumatra",
     "id": "sumatra",
-    "elo": 1140.6,
-    "lo": 1069.3,
-    "hi": 1225.7,
+    "elo": 1072.2,
+    "lo": 1000.9,
+    "hi": 1157.3,
     "games": 168,
     "score": 142.5,
     "official_rating": 1222,
@@ -48,16 +63,16 @@
    {
     "entrant": "GPT-6.2 Astra",
     "id": "astra62-sub",
-    "elo": 943.1,
-    "lo": 878.1,
-    "hi": 1029.3,
+    "elo": 874.7,
+    "lo": 809.7,
+    "hi": 960.9,
     "games": 112,
     "score": 82.5,
     "official_rating": 1034,
     "primary_score_variant": {
-     "elo": 937.4,
-     "lo": 867.7,
-     "hi": 1039.6
+     "elo": 869.0,
+     "lo": 799.3,
+     "hi": 971.2
     },
     "unshifted": {
      "elo": 1130.3,
@@ -73,16 +88,16 @@
    {
     "entrant": "Claude Fable 5.2",
     "id": "fable52-cc322",
-    "elo": 863.0,
-    "lo": 813.0,
-    "hi": 920.1,
+    "elo": 794.6,
+    "lo": 744.6,
+    "hi": 851.7,
     "games": 112,
     "score": 66.0,
     "official_rating": 1100,
     "primary_score_variant": {
-     "elo": 878.8,
-     "lo": 825.6,
-     "hi": 952.2
+     "elo": 810.4,
+     "lo": 757.2,
+     "hi": 883.8
     },
     "unshifted": {
      "elo": 1050.2,
@@ -98,16 +113,16 @@
    {
     "entrant": "Gemini 4 Carbon",
     "id": "gemini-carbon",
-    "elo": 632.2,
-    "lo": 524.0,
-    "hi": 704.5,
+    "elo": 563.8,
+    "lo": 455.6,
+    "hi": 636.1,
     "games": 112,
     "score": 19.5,
     "official_rating": 866,
     "primary_score_variant": {
-     "elo": 622.2,
-     "lo": 480.7,
-     "hi": 704.6
+     "elo": 553.8,
+     "lo": 412.3,
+     "hi": 636.2
     },
     "unshifted": {
      "elo": 819.4,
@@ -132,7 +147,8 @@
   "validity": "ADAPTX blind gate (A-15 / A-24 machine-pause rule); all games valid (voids replayed)"
  },
  "sumatra_note": "12-14: Sumatra's row = variant (i) of /data/eo/openentry_1203/board/ckpt_sumatra_continual.json: the 168 released champion-series replay games (each agent's 7 saved versions x 8 games against the champion software, adaptx_release_1130/C{1,2,3}f_curve.csv; Sumatra 142.5 of 168) rated against the three published values held fixed; the three rows are unchanged. Joint fit of all four (336 games, mean of the three agents = 1000): Sumatra 1323.5 [1249.9, 1412.8], GPT-6.2 1108.3, Fable 1060.8, Carbon 830.9. Condition differences: curve games 8 seeds in one seat order (diagonal 4 seeds x 2 orders); the champion series' own Sumatra seat; sites.",
- "anchor_shift": -187.17,
- "anchor_note": "12-15: elo / lo / hi of every row (Sumatra's included) shifted by anchor_shift = -187.17 so that the mean of the three agents equals their mean on the current official board (continual_table_1215.json); the fit's own values (mean of those entrants = 1000) are kept per row under 'unshifted'. A constant shift changes no order and no interval width.",
- "gpt63_note": "12-15: GPT-6.3 Astra's row = variant (i), regulation, of /data/eo/openentry_1203/board/ckpt_gpt63_continual.json: 112 games (CS1 v the champion software and CS2 v Claude Fable 5.2, 7 saved versions x 8 games each; 105.5 of 112) rated against the three published values held fixed plus Sumatra; other rows unchanged; shifted by anchor_shift like every row."
+ "anchor_shift": -255.57,
+ "anchor_note": "12-24: elo / lo / hi of every row (Sumatra's included) shifted by anchor_shift = -255.57 so that the mean of the three agents equals their mean on the current official board (continual_table_1224.json); the fit's own values (mean of those entrants = 1000) are kept per row under 'unshifted'. A constant shift changes no order and no interval width.",
+ "gpt63_note": "12-15: GPT-6.3 Astra's row = variant (i), regulation, of /data/eo/openentry_1203/board/ckpt_gpt63_continual.json: 112 games (CS1 v the champion software and CS2 v Claude Fable 5.2, 7 saved versions x 8 games each; 105.5 of 112) rated against the three published values held fixed plus Sumatra; other rows unchanged; shifted by anchor_shift like every row.",
+ "opus56_note": "12-25: Claude Opus 5.6's row = variant (i), regulation, of /data/eo/openentry_1203/board/ckpt_continual_opus56.json: 112 games (CS3 v GPT-6.3 Astra 24.5 of 56, CS4 v the champion software 56 of 56; 7 saved versions x 8 games each; 80.5 of 112) rated against the published values of GPT-6.3 Astra and Sumatra held fixed; other rows unchanged; shifted by anchor_shift like every row. GPT-6.3 Astra's row does not include CS3 (with it: 1747.3 before the shift, a variant only)."
 }

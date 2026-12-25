@@ -1,16 +1,24 @@
 {
- "updated": "2026-12-15",
- "_updated_note": "the last series on the board (CS2, GPT-6.3 Astra v Claude Fable 5.2) ended 2026-12-15 00:27 CT (openentry_1203 handoff)",
- "_note": "Continual Learning, Wheeled Soccer v1.0.1: standings of the paper's three agent-v-agent series (S1f GPT-6.2 Astra v Claude Fable 5.2, S2f Gemini 4 Carbon v Claude Fable 5.2, S3f2 GPT-6.2 Astra v Gemini 4 Carbon) and the three champion-software series (C1f-C3f); numbers from /data/eo/players_1203/continual_board_options.md, section 'With the paper's series set' (12-03, Chi); the CSI values of the paper. 12-15: rating_b = the board with the champion software and GPT-6.3 Astra (continual_table_1215.json); rows (points table) and rating.champion extended with the series CS1 (GPT-6.3 Astra v Sumatra) and CS2 (GPT-6.3 Astra v Claude Fable 5.2).",
+ "updated": "2026-12-24",
+ "_updated_note": "the last series on the board (CS4, Claude Opus 5.6 v Sumatra) ended 2026-12-24 18:22 CT (openentry_1203 handoff)",
+ "_note": "Continual Learning, Wheeled Soccer v1.0.1: standings of the paper's three agent-v-agent series (S1f GPT-6.2 Astra v Claude Fable 5.2, S2f Gemini 4 Carbon v Claude Fable 5.2, S3f2 GPT-6.2 Astra v Gemini 4 Carbon) and the three champion-software series (C1f-C3f); numbers from /data/eo/players_1203/continual_board_options.md, section 'With the paper's series set' (12-03, Chi); the CSI values of the paper. 12-15: rating_b = the board with the champion software and GPT-6.3 Astra (continual_table_1215.json); rows (points table) and rating.champion extended with the series CS1 (GPT-6.3 Astra v Sumatra) and CS2 (GPT-6.3 Astra v Claude Fable 5.2). 12-24: rating_b, rows and rating.champion extended with the series CS3 (Claude Opus 5.6 v GPT-6.3 Astra, 12-22) and CS4 (Claude Opus 5.6 v Sumatra, 12-24); continual_table_1224.json.",
  "release": "v1.0.1",
  "rows": [
   {
    "entrant": "GPT-6.3 Astra",
+   "played": 21,
+   "of": 21,
+   "W": 20,
+   "D": 0,
+   "L": 1
+  },
+  {
+   "entrant": "Claude Opus 5.6",
    "played": 14,
    "of": 14,
-   "W": 14,
+   "W": 8,
    "D": 0,
-   "L": 0
+   "L": 6
   },
   {
    "entrant": "GPT-6.2 Astra",
@@ -38,11 +46,11 @@
   },
   {
    "entrant": "Sumatra",
-   "played": 28,
-   "of": 28,
+   "played": 35,
+   "of": 35,
    "W": 17,
    "D": 2,
-   "L": 9
+   "L": 16
   }
  ],
  "csi": [
@@ -143,6 +151,13 @@
     "goals": "23:1"
    },
    {
+    "entrant": "Claude Opus 5.6",
+    "W": 7,
+    "D": 0,
+    "L": 0,
+    "goals": "42:2"
+   },
+   {
     "entrant": "GPT-6.2 Astra",
     "W": 2,
     "D": 0,
@@ -166,52 +181,70 @@
   ]
  },
  "rating_b": {
-  "_note": "The Continual board with the champion software and GPT-6.3 Astra: /data/eo/openentry_1203/board/continual_table_1215.json (8 official series of K = 7 in history_v15_continual.json, 57 records; Open Ranking Protocol v1.5 sections 5.1 and 5.8: series against the champion software count for the rating); copied, not recomputed. lo / hi = interval95. Drawn when site.json cl_board_champion is on (Chi 12-14 / 12-15).",
+  "_note": "The Continual board after GPT-6.3 Astra v Claude Opus 5.6 (CS3) and Claude Opus 5.6 v Sumatra (CS4): /data/eo/openentry_1203/board/continual_table_1224.json (10 official series of K = 7 in history_v15_continual.json, 73 records; Open Ranking Protocol v1.5 sections 5.1 and 5.8: series against the champion software count for the rating); copied, not recomputed. lo / hi = interval95. A shoot-out win counts as a win. Drawn when site.json cl_board_champion is on (Chi 12-14 / 12-15).",
   "rows": [
    {
     "entrant": "GPT-6.3 Astra",
-    "elo": 1478,
-    "lo": 1064,
-    "hi": 1891,
+    "elo": 1507,
+    "lo": 1148,
+    "hi": 1866,
     "range": [
      1,
      2
     ],
     "series": [
-     2,
+     3,
      0
     ],
-    "matches": 14,
-    "W": 14,
+    "matches": 21,
+    "W": 20,
     "D": 0,
-    "L": 0
+    "L": 1
+   },
+   {
+    "entrant": "Claude Opus 5.6",
+    "elo": 1273,
+    "lo": 969,
+    "hi": 1576,
+    "range": [
+     1,
+     3
+    ],
+    "series": [
+     1,
+     1
+    ],
+    "matches": 14,
+    "W": 8,
+    "D": 0,
+    "L": 6
    },
    {
     "entrant": "Sumatra",
-    "elo": 1084,
-    "lo": 886,
-    "hi": 1282,
-    "range": [
-     1,
-     4
-    ],
-    "series": [
-     3,
-     1
-    ],
-    "matches": 28,
-    "W": 17,
-    "D": 2,
-    "L": 9
-   },
-   {
-    "entrant": "Claude Fable 5.2",
-    "elo": 895,
-    "lo": 701,
-    "hi": 1090,
+    "elo": 987,
+    "lo": 799,
+    "hi": 1175,
     "range": [
      2,
      5
+    ],
+    "series": [
+     3,
+     2
+    ],
+    "matches": 35,
+    "W": 17,
+    "D": 2,
+    "L": 16
+   },
+   {
+    "entrant": "Claude Fable 5.2",
+    "elo": 829,
+    "lo": 610,
+    "hi": 1047,
+    "range": [
+     3,
+     6
     ],
     "series": [
      2,
@@ -224,12 +257,12 @@
    },
    {
     "entrant": "GPT-6.2 Astra",
-    "elo": 875,
-    "lo": 668,
-    "hi": 1082,
+    "elo": 805,
+    "lo": 579,
+    "hi": 1032,
     "range": [
-     2,
-     5
+     3,
+     6
     ],
     "series": [
      1,
@@ -242,12 +275,12 @@
    },
    {
     "entrant": "Gemini 4 Carbon",
-    "elo": 668,
-    "lo": 426,
-    "hi": 911,
+    "elo": 599,
+    "lo": 336,
+    "hi": 863,
     "range": [
-     3,
-     5
+     4,
+     6
     ],
     "series": [
      0,
@@ -259,6 +292,6 @@
     "L": 18
    }
   ],
-  "note": "Eight series of seven matches; each series counts as one comparison, on the same scale as the Episodic board."
+  "note": "Ten series of seven matches; each series counts as one comparison, on the same scale as the Episodic board."
  }
 }
