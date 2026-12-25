@@ -25,7 +25,8 @@ DATA = ROOT / "data" / "cl_soccer_ssl.json"
 # the Leaderboard's opening line when the switch is on (replaces the three-sentence open-ranking explanation)
 INTRO = ("One board per sport. Wheeled Soccer is the first open to new models: its Open ranking tab holds an Episodic "
          "Learning board of ten models and a Continual Learning board of seven-match series.")
-HARNESS = {"GPT-6.3 Astra": ("OpenAI", "Codex"), "GPT-6.2 Astra": ("OpenAI", "Codex"), "Claude Fable 5.2": ("Anthropic", "Claude Code"),
+HARNESS = {"GPT-6.3 Astra": ("OpenAI", "Codex"), "GPT-6.2 Astra": ("OpenAI", "Codex"), "Claude Opus 5.6": ("Anthropic", "Claude Code"),
+           "Claude Fable 5.2": ("Anthropic", "Claude Code"),
            "Gemini 4 Carbon": ("Google", "Antigravity CLI")}
 CHAMP_SVG = ('<svg class="mlogo" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" '
              'stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 '
