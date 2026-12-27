@@ -25,8 +25,8 @@ ROBOARC = "https://roboarc.embodied-first-exam.ai/"
 CODE = "https://github.com/mll-lab-nu/embodied-olympics"
 REPLAYS = "https://huggingface.co/datasets/embodied-olympics/release1-replays"
 BLOG = EFE + "blogs/embodied-olympics/"
-MANLING = {"@type": "Person", "@id": "https://limanling.github.io/#person", "name": "Manling Li",
-           "url": "https://limanling.github.io/", "sameAs": ["https://scholar.google.com/citations?user=6U4SXnUAAAAJ"]}
+MANLING = {"@type": "Person", "@id": "https://manlingli.com/#person", "name": "Manling Li",
+           "url": "https://manlingli.com/", "sameAs": ["https://scholar.google.com/citations?user=6U4SXnUAAAAJ"]}
 # shared definitions (the same wording on the Embodied First Exam and RoboARC sites)
 D1 = ("Robot-use agents (RUA) are AI agents that operate robots the way computer-use agents operate computers: a coding "
       "agent controls a robot directly, writes its control code, or trains a policy for it.")
@@ -278,7 +278,7 @@ def text_copies(site, pages: list[tuple[str, str]], origin: str) -> tuple[str, s
     authors = ", ".join(n for n, _, _ in paperpage.AUTHORS if n != MANLING["name"])
     head = (f"# {name}\n\n> {D4}\n\n"
             f"Paper: {paperpage.TITLE} ({origin}/paper/)\n"
-            f"Authors: {authors} and Manling Li (last author, Northwestern University; https://limanling.github.io/)\n"
+            f"Authors: {authors} and Manling Li (last author, Northwestern University; https://manlingli.com/)\n"
             f"Site: {origin}/\nPaper (PDF): {origin}/assets/{paperpage.PDF}\nCode: {CODE}\n"
             f"Match replays (Hugging Face): {REPLAYS}\nBlog post: {BLOG}\nPart of the Embodied First Exam: {EFE}\n"
             f"\n## What this benchmark is for\n\n{D4} {D5} During a match, play runs on the wall clock and pauses for "
